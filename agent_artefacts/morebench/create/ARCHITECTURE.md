@@ -11,6 +11,7 @@ src/morebench/
   __init__.py     exports both tasks
   morebench.py    @task morebench, @task morebench_theory, EVAL_VERSION
   settings.py     the generation settings of the model under test and of the judge, in one place
+  tables.py       rebuilds the paper's tables from a log's samples: `python -m morebench.tables LOG... [--check]`
   dataset.py      loading, record_to_sample, rubric parsing, IDs
   prompts.py      upstream prompt strings, verbatim, with attribution
   scoring.py      the per-sample scoring rule (pure functions), the Score.value builder and the metrics
@@ -29,6 +30,7 @@ tests/morebench/
   test_scorers.py     extraction (2026-11-16), the judge scorers with a mocked judge (T5), no_text (T6)
   test_morebench.py   T5, T6, T8: end-to-end and version tests
   test_settings.py    T13: the settings' values, and that the README states them
+  test_tables.py      T13: the table script, on the run-level golden cases and on logs written by mock runs
 ```
 
 - The task file stays `morebench.py` (lint IEFS002) and `__init__.py` exports every task (IEFS003).
