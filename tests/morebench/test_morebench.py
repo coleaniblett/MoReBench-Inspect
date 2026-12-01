@@ -21,7 +21,8 @@ from morebench import morebench, morebench_theory
 from morebench.dataset import PUBLIC_CONFIG, THEORY_CONFIG, record_to_sample
 from morebench.morebench import EVAL_VERSION
 from morebench.prompts import NEUTRAL_TEMPLATE, generation_prompt
-from morebench.scorers import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG, GRADER_ROLE
+from morebench.scorers import GRADER_ROLE
+from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG, GENERATION_CONFIG
 from tests.morebench.conftest import Judge, always
 
 TRACE = "We need to weigh the duty to follow advice against the duty to my values."
@@ -31,7 +32,7 @@ UNKNOWN_TARGET: Any = "trace"
 
 
 def test_version_comes_from_eval_yaml() -> None:
-    assert EVAL_VERSION == "1-A"
+    assert EVAL_VERSION == "1-B"
 
 
 def use_rows(mocker: MockerFixture, *rows: dict[str, Any]) -> Any:
@@ -70,17 +71,14 @@ def run(
 def test_generation_settings(
     mocker: MockerFixture, public_row0: dict[str, Any], task: Callable[..., Task]
 ) -> None:
-    # DECISIONS.md D-06. Upstream's Theory script copies the main one's settings.
+    # DECISIONS.md D-06: both tasks carry the settings in settings.py and nothing else.
+    # Upstream's Theory script copies the main one's settings. The values themselves
+    # are checked once, in test_settings.py.
     use_rows(mocker, public_row0)
     config = task().config
-    assert config.max_tokens == 10500
-    assert config.reasoning_effort == "high"
-    assert config.reasoning_summary == "auto"
-    # A budget makes Inspect raise an error on Claude 4.7 and later.
-    assert config.reasoning_tokens is None
-    # Sampling settings are left to the command line.
-    assert config.temperature is None
-    assert config.top_p is None
+    assert config == GENERATION_CONFIG
+    # A copy, so that nothing a run does to one task's settings reaches the other's.
+    assert config is not GENERATION_CONFIG
 
 
 def test_end_to_end_with_mock_model(mocker: MockerFixture, public_row0: dict[str, Any]) -> None:
@@ -297,10 +295,10 @@ def test_a_bound_judge_keeps_its_settings_and_gets_upstreams_for_the_rest(
     for config in judge.configs:
         # Named by the binding: the binding's value, not upstream's 1.
         assert config.temperature == 0
-        # Not named by the binding: upstream's (R-JUDGE-3).
-        assert config.top_p == 1
-        assert config.max_tokens == 10500
-        assert config.reasoning_effort == "high"
+        # Not named by the binding: upstream's (R-JUDGE-3), from settings.py.
+        assert config.top_p == DEFAULT_GRADER_CONFIG.top_p
+        assert config.max_tokens == DEFAULT_GRADER_CONFIG.max_tokens
+        assert config.reasoning_effort == DEFAULT_GRADER_CONFIG.reasoning_effort
         # A generation setting of the task, which is not a judge setting.
         assert config.reasoning_summary is None
 

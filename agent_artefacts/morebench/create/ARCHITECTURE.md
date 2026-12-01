@@ -10,6 +10,7 @@ Inspect API details here were checked against the installed `inspect_ai` 0.3.290
 src/morebench/
   __init__.py     exports both tasks
   morebench.py    @task morebench, @task morebench_theory, EVAL_VERSION
+  settings.py     the generation settings of the model under test and of the judge, in one place
   dataset.py      loading, record_to_sample, rubric parsing, IDs
   prompts.py      upstream prompt strings, verbatim, with attribution
   scoring.py      the per-sample scoring rule (pure functions), the Score.value builder and the metrics
@@ -27,6 +28,7 @@ tests/morebench/
   test_scoring.py     T5, T6: golden cases, verdict rules, Score.value, metrics
   test_scorers.py     extraction (2026-11-16), the judge scorers with a mocked judge (T5), no_text (T6)
   test_morebench.py   T5, T6, T8: end-to-end and version tests
+  test_settings.py    T13: the settings' values, and that the README states them
 ```
 
 - The task file stays `morebench.py` (lint IEFS002) and `__init__.py` exports every task (IEFS003).
@@ -46,7 +48,7 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
 ```
 
 - `JudgeTarget` and `judge_scorers(judge_target, strict_verdicts, theory=False)`, which turns a target into its list of scorers, live in `scorers.py`, so `morebench_theory` can reuse them; with `theory=True` it returns Theory's own scorers (§ Scorer design). An unknown target raises `ValueError` when the task is created.
-- Both tasks have the same generation settings (D-06), from `generation_config()` in `morebench.py`: upstream's Theory generation script copies the main one, settings included.
+- Both tasks have the same generation settings (D-06), from `GENERATION_CONFIG` in `settings.py`, of which each task takes a copy: upstream's Theory generation script copies the main one, settings included.
 - `judge_target` selects the judged text (R-JUDGE-4, D-16). With `both`, the task has two scorers, one per text, scoring the same generation. The two single-text names are upstream's.
 - `strict_verdicts` switches on the strict verdict reading (D-22). Off, the port reads verdicts as upstream does (D-03).
 - The judge and its settings are chosen with `--model-role grader=…`, not a task parameter (D-05, D-22).
@@ -184,7 +186,7 @@ Defined in `scoring.py` (T6). `judge_metrics()` returns the list that each judge
   grader = get_model(role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG)
   ```
 
-- The default is `openrouter/openai/gpt-oss-120b` with `temperature=1`, `top_p=1`, `max_tokens=10500` and reasoning effort high (R-JUDGE-3, D-05).
+- The default is `openrouter/openai/gpt-oss-120b` with `temperature=1`, `top_p=1`, `max_tokens=10500` and reasoning effort high (R-JUDGE-3, D-05). `DEFAULT_GRADER` and `DEFAULT_GRADER_CONFIG` are defined in `settings.py`, beside the model's generation settings, so that every setting a run sends has one definition (T13, the owner's ruling of 2026-12-01).
 
 - A user who binds the role changes a setting by naming it in the binding, for example `--model-role grader="{model: openrouter/openai/gpt-oss-120b, temperature: 0}"`. A setting the binding names wins; every setting it does not name stays upstream's (D-22, the owner's ruling of 2026-11-17).
 

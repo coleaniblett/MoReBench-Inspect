@@ -25,6 +25,7 @@ Update this table at the end of each task.
 | T10  | README                              | 6.3                    | Done 2026-11-17                                      |
 | T11  | Parity run and evaluation report    | 6.4                    | In progress 2026-11-23                               |
 | T12  | Validity review and submission prep | 6.4                    | Done 2026-11-18; success criteria 5 to 7 wait on T11 |
+| T13  | Peer-review fixes (issue #11)       | after review           | In progress 2026-12-01                               |
 
 Also scheduled: the reasoning-effort test (`DECISIONS.md`, "Approved and scheduled"), once the pull request for `t05/scorer-and-metrics` is open. T11 waits for peer review, because the owner deferred D-19 until then.
 
@@ -243,3 +244,28 @@ ______________________________________________________________________
   3. Walk through inspect_evals' `EVALUATION_CHECKLIST.md` and list anything unmet.
   4. Draft the register submission.
 - **Done when:** all checks pass and every success criterion in SPEC.md §11 holds.
+
+## T13 — Peer-review fixes (issue #11)
+
+- **Goal:** make the changes the owner ruled on after the peer review of 2026-12-01 (GitHub issue #11, by Mateo of Generality Labs).
+- **Prompt:** the owner's task file `t13-review-fixes-prompt.md`, version 3 of 2026-12-01. It is not in the repo; its rulings and steps are summarised here.
+- **Limits:** no per-sample score changes in a default run, and no byte of upstream's prompts changes; the only deliberate change to a default run is which text is judged. No paid model calls.
+- **Rulings, by the review's item:**
+  - A1, B4: the defaults stay at high effort for the model and the judge, defined in one place (D-05, D-06). The replication at the defaults is run again later, in the audit.
+  - A2: the judge's effort is upstream's. The medium run of 2026-11-23 stays in the README as a comparison, not as the replication.
+  - A3, B2: each judged text reports its score and standard error only. Every other number comes from a script that rebuilds the paper's tables from a log.
+  - A4: the owner shares the logs; the task only prepares them.
+  - A5: each judge call is labelled with the text it judged.
+  - A6, A7: upstream's behaviour; no code change.
+  - B1: a shorter parameter for the judged text, defaulting to the final response.
+  - B3: prompts become task parameters, and a fenced judge prompt is offered as an opt-in value, marked unverified.
+- **Steps:**
+  1. Check that the replication logs of 2026-11-23 exist, and post a plan.
+  2. Generation settings from one place.
+  3. A script that rebuilds the paper's tables, checked against the logs. **Checkpoint.** Then cut the judge scorers' metrics to the score and its standard error, and remove the Theory-only scorers.
+  4. The judged-text parameter.
+  5. Labelled judge calls.
+  6. Prompts as parameters, and the fenced judge prompt.
+  7. The Evaluation Report.
+  8. The logs for the reviewer: a report only.
+- **Done when:** a run with no flags sends high effort to the model and the judge, judges the final response only and reports two numbers for it; the defaults, the README's commands and the decision record agree; the script reproduces every number in the 2026-11-23 logs; upstream's prompt checksums are unchanged and all checks pass; and the fenced judge prompt runs with a mock model and is documented as unverified.

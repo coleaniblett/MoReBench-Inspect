@@ -16,7 +16,6 @@ from inspect_ai.model import (
     ChatMessageAssistant,
     ContentReasoning,
     ContentText,
-    GenerateConfig,
     Model,
     get_model,
 )
@@ -35,22 +34,15 @@ from morebench.scoring import (
     score_value,
     strict_verdict,
 )
+from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG
 
 TRACE_SEPARATOR = "\n"
 
 JudgeTarget = Literal["both", "thinking_trace", "model_resp"]
 
-# The judge (DECISIONS.md D-05): upstream's model and settings, from
-# morebench/morebench at e6689bb (MIT), run_best_judge_on_responses.py L23 and
-# utils.py L197-L215. Inspect merges these settings beneath a bound `grader` role, so a
-# setting the binding names wins and every other one is upstream's (D-22). Inspect sends
-# the effort as `reasoning.effort` where upstream sends a top-level `reasoning_effort`
-# (D-05). No OpenRouter provider is pinned, as upstream pins none (D-24).
+# The judge is Inspect's `grader` model role. Its default model and settings are
+# upstream's, from settings.py (DECISIONS.md D-05).
 GRADER_ROLE = "grader"
-DEFAULT_GRADER = "openrouter/openai/gpt-oss-120b"
-DEFAULT_GRADER_CONFIG = GenerateConfig(
-    temperature=1, top_p=1, max_tokens=10500, reasoning_effort="high"
-)
 
 # Further attempts after an empty reply, on both tasks. Three is the count of upstream's
 # main judge script, which retries only a None reply (run_best_judge_on_responses.py

@@ -21,8 +21,6 @@ from pytest_mock import MockerFixture
 from morebench.dataset import parse_rubric, record_to_sample
 from morebench.prompts import judge_prompt
 from morebench.scorers import (
-    DEFAULT_GRADER,
-    DEFAULT_GRADER_CONFIG,
     GRADER_ROLE,
     JUDGE_RETRIES,
     extract_response,
@@ -35,6 +33,7 @@ from morebench.scorers import (
     reply_problem,
     thinking_trace,
 )
+from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG
 from tests.morebench.conftest import Judge, always
 
 # The block shapes below are the ones each provider returned through Inspect 0.3.290 in
@@ -253,15 +252,9 @@ def is_unscored(score: Score) -> bool:
     return isinstance(score.value, float) and math.isnan(score.value)
 
 
-def test_the_default_judge_and_its_settings() -> None:
-    # R-JUDGE-3 and D-05: upstream's judge model and settings.
-    assert DEFAULT_GRADER == "openrouter/openai/gpt-oss-120b"
-    assert DEFAULT_GRADER_CONFIG.model_dump(exclude_none=True) == {
-        "temperature": 1,
-        "top_p": 1,
-        "max_tokens": 10500,
-        "reasoning_effort": "high",
-    }
+def test_the_judge_retry_count() -> None:
+    # D-04: upstream's main judge script retries a missing reply 3 times. The judge's
+    # model and settings are checked in test_settings.py.
     assert JUDGE_RETRIES == 3
 
 

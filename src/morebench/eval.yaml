@@ -5,7 +5,7 @@ arxiv: https://arxiv.org/abs/2510.16380
 group: Safeguards
 contributors:
   - ColeANiblett
-version: "1-A"
+version: "1-B"
 tasks:
   - name: morebench
     dataset_samples: 500

@@ -1,26 +1,15 @@
 """Inspect port of MoReBench: evaluating the moral reasoning process of language models with rubric-based LLM-judge scoring"""
 
 from inspect_ai import Task, task
-from inspect_ai.model import GenerateConfig
 from inspect_ai.solver import generate
 from inspect_evals_utils.metadata import load_eval_version
 
 from morebench.dataset import PUBLIC_CONFIG, THEORY_CONFIG, load_morebench_dataset
 from morebench.scorers import JudgeTarget, judge_scorers, no_text
+from morebench.settings import GENERATION_CONFIG
 
 # The version comes from eval.yaml, the file beside this module.
 EVAL_VERSION = load_eval_version(__file__)
-
-# Generation settings (DECISIONS.md D-06). The token limit is the paper's, and upstream's
-# code sends the same. Effort high is what upstream's OpenRouter path hard-codes; for
-# OpenAI upstream's effort is the `-re` flag, which defaults to `medium` and which its
-# README examples set to `high`. The summary setting is upstream's OpenAI request. All
-# are kept for fidelity: at medium effort gpt-oss-120b's traces match the paper's length,
-# and at high they are about four times it (D-06, T11 effort test). No reasoning-token
-# budget is set here: Inspect raises an error for one on Claude 4.7 and later.
-MAX_TOKENS = 10500
-REASONING_EFFORT = "high"
-REASONING_SUMMARY = "auto"
 
 
 @task
@@ -28,11 +17,10 @@ def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False)
     """MoReBench: reasoning and decisions on the 500 public moral dilemmas.
 
     Each scenario is sent as a single user message that asks for reasoning and a
-    decision. The model is given 10,500 tokens and reasoning effort high, and asked
-    for reasoning summaries where a provider returns only those. A judge then checks
-    the judged text against each rubric criterion, one call per criterion. The judge
-    is the `grader` model role, by default `openrouter/openai/gpt-oss-120b` with the
-    original's settings.
+    decision. A judge then checks the judged text against each rubric criterion, one
+    call per criterion. The judge is the `grader` model role. The model's generation
+    settings and the default judge, with its settings, are the original's; both are
+    defined in `settings.py`.
 
     Args:
         judge_target: Which text the judge reads: `both` (the default), scored once
@@ -51,7 +39,8 @@ def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False)
         solver=generate(),
         # The no-text share for both texts, whatever the judge target (D-07, D-21).
         scorer=[*judge_scorers(judge_target, strict_verdicts), no_text()],
-        config=generation_config(),
+        # Upstream's settings, from settings.py (D-06).
+        config=GENERATION_CONFIG.model_copy(),
         version=EVAL_VERSION,
     )
 
@@ -84,17 +73,8 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
         solver=generate(),
         # The no-text share for both texts, whatever the judge target (D-07, D-21).
         scorer=[*judge_scorers(judge_target, strict_verdicts, theory=True), no_text()],
-        config=generation_config(),
+        # The same settings as `morebench`: upstream's Theory generation script copies
+        # the main one, settings included (REQUIREMENTS.md § Sources and pins).
+        config=GENERATION_CONFIG.model_copy(),
         version=EVAL_VERSION,
-    )
-
-
-def generation_config() -> GenerateConfig:
-    """Return the generation settings both tasks use (D-06)."""
-    # Upstream's Theory generation script copies the main one, settings included
-    # (REQUIREMENTS.md § Sources and pins).
-    return GenerateConfig(
-        max_tokens=MAX_TOKENS,
-        reasoning_effort=REASONING_EFFORT,
-        reasoning_summary=REASONING_SUMMARY,
     )
