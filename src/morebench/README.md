@@ -2,16 +2,16 @@
 
 An Inspect port of [MoReBench](https://arxiv.org/abs/2510.16380), which tests how language models reason about moral dilemmas. The model gets a dilemma and is asked for its reasoning and decision. A judge model then checks the model's final response against 20 to 47 weighted rubric criteria written by experts, and the score is the share of rubric weight earned. With `-T scorer=both` the thinking trace is judged and scored too, separately.
 
-Ported from the [original code](https://github.com/morebench/morebench/tree/e6689bbb9d742c48ea78ea07acd7931eba05b213) (branch `eval`, commit `e6689bb`, MIT licence), called "the original" below, and the [paper](https://arxiv.org/abs/2510.16380v2) (v2). By default the port keeps the original's prompts, judge, scoring and generation settings, quirks included. To compare with the paper's numbers, see [Reproducing the paper's settings](#reproducing-the-papers-settings). IDs such as (D-03) point to the port's decision record, [DECISIONS.md](../../agent_artefacts/morebench/create/DECISIONS.md).
+Ported from the [original code](https://github.com/morebench/morebench/tree/e6689bbb9d742c48ea78ea07acd7931eba05b213) (branch `eval`, commit `e6689bb`, MIT licence), called "the original" below, and the [paper](https://arxiv.org/abs/2510.16380v2) (v2). By default the port keeps the original's prompts, judge, scoring and generation settings, quirks included. For how its runs compare with the paper, see the [Evaluation Report](#evaluation-report). IDs such as (D-03) point to the port's decision record, [DECISIONS.md](../../agent_artefacts/morebench/create/DECISIONS.md).
 
 - `morebench`: the 500 public scenarios.
 - `morebench_theory`: 150 scenarios in which the model must reason within a named ethical theory.
 
 At a glance:
 
-- **Running it.** The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test. The generated `.env` example below leaves that key out and names a retired model. Both tasks in full make at least 15,285 judge calls, and twice that with both texts judged; on gpt-oss-120b, with both judged, they took 56 minutes and cost about $3.60.
-- **Fidelity.** On gpt-oss-120b, with the model and the judge at medium effort instead of the default high, the port scores 2.1 to 3.0 points above the paper on final responses and 4.7 to 6.3 points above on thinking traces. At the default high effort, a 50-scenario run scored traces 17 points below the paper ([Evaluation Report](#evaluation-report)).
-- **Weak point.** On gpt-oss-120b's `morebench` traces, 35% of the judge's replies give no verdict even at medium effort, and the original's scoring rule counts them anyway ([Known issues](#known-issues-and-ideas-for-the-uplift)).
+- **Running it.** The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test. The generated `.env` example below leaves that key out and names a retired model. Both tasks in full make at least 15,285 judge calls, and twice that with both texts judged; on gpt-oss-120b at medium effort, with both judged, they took 56 minutes and cost about $3.60.
+- **Fidelity.** The defaults are the original's, including high reasoning effort for the model and the judge: the paper states no effort, and the original's code is the only source that does. The full replication at the defaults has not been run yet. On gpt-oss-120b, a 50-scenario run at the defaults scored final responses 72.3 ± 3.4 against the paper's 69.9, and thinking traces 34.1 ± 2.8 against 50.8. A full comparison run at medium effort scored 2.1 to 3.0 points above the paper on final responses and 4.7 to 6.3 above on thinking traces ([Evaluation Report](#evaluation-report)).
+- **Weak point.** On gpt-oss-120b's `morebench` traces, the judge's replies give no verdict 83% of the time at the default high effort (50 scenarios) and 35% at medium, and the original's scoring rule counts them anyway. So a run judges the final response only unless asked for both ([Known issues](#known-issues-and-ideas-for-the-uplift)).
 
 <!-- Contributors: Automatically Generated -->
 Contributed by [@ColeANiblett](https://github.com/ColeANiblett)
@@ -145,7 +145,7 @@ With no arguments, every prompt is the original's, byte for byte. Three task par
 The default judge is `openrouter/openai/gpt-oss-120b` with the original's settings: temperature 1, top-p 1, a 10,500-token limit and high reasoning effort (D-05). It runs in Inspect's `grader` role. To change it, bind that role with `--model-role`; any setting you leave out keeps the original's value (D-22):
 
 ```bash
-uv run inspect eval morebench/morebench --model openai/gpt-5 --model-role grader="{model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}"
+uv run inspect eval morebench/morebench --model openai/gpt-5 --model-role grader="{model: openrouter/openai/gpt-oss-120b, temperature: 0}"
 ```
 
 ### Unscored samples
@@ -198,18 +198,51 @@ The tasks set a 10,500-token limit, high reasoning effort and reasoning summarie
 | GPT-5                                                | None: these cannot be set        |
 | GPT-4.1, Llama 4                                     | `--temperature 0.0 --top-p 0.0`  |
 
-- **Effort.** On gpt-oss-120b, high effort for the model makes traces about four times the paper's length, while medium effort, or none, gives lengths near the paper's. Medium for the judge also moved the trace score toward the paper's: 54.3 against 39.1 at high, on the same 10 traces (the paper: 50.8). Even with both at medium, scores are 2 to 6 points above the paper's. Why the paper's runs behave like medium when the original asks for high is not known. OpenRouter may have ignored the original's top-level effort field when the paper was run, or the paper's runs may differ from the pinned code (D-06). The [Evaluation Report](#evaluation-report)'s command shows the flags.
+- **Effort.** The paper states no reasoning effort for any model or for the judge. The original's code asks for high on OpenRouter, for both, and the tasks default to that (D-05, D-06). Why the paper's gpt-oss-120b numbers sit nearer a run at medium effort is an open question. On gpt-oss-120b, high effort for the model makes traces about four times the paper's length, while medium effort, or none, gives lengths near the paper's. On the same 10 traces, the judge at medium gave a trace score of 54.3 and at high 39.1 (the paper: 50.8). Even with both at medium, scores are 2 to 6 points above the paper's. OpenRouter may have ignored the original's top-level effort field when the paper was run, or the paper's runs may differ from the pinned code. Medium effort is recorded as a comparison in the [Evaluation Report](#evaluation-report); it is not a setting the port recommends.
 - **Claude.** Of the paper's Claude models, Sonnet 4 is no longer served, and Opus 4.1 is retired by Anthropic but still listed on OpenRouter, untested here. On Claude 4.6 and later the defaults give adaptive thinking at high effort. On Haiku 4.5 and Sonnet 4.5, pass `--reasoning-tokens 10000` to match the original's 10,000-token thinking budget (D-06).
 - **Provider.** As in the original, no OpenRouter provider is pinned. `-M provider="{order: [PROVIDER], allow_fallbacks: false}"` should pin one; the request was checked offline, not against OpenRouter (D-24).
 
 ## Evaluation Report
 
-### Replication on gpt-oss-120b
+The numbers other than Regular and its standard error come from `uv run python -m morebench.tables` on each run's log ([Metrics](#metrics)).
 
-Both tasks were run in full, with both texts judged, on 2026-11-23, with eval version 1-A and Inspect 0.3.290. The model and the judge ran at medium effort, not the default high. For the model, medium gave text lengths near the paper's in a 10-scenario test. For the judge, medium gave a trace score nearer the paper's on the same 10 traces, so the judge's setting was chosen with the paper's score in view (D-05, D-06).
+### Replication at the defaults
+
+**Not run yet.** The replication of the paper's gpt-oss-120b rows runs the tasks as they are: high reasoning effort for the model and the judge, the original's values. It is planned for the audit, and its date, version and results go here. Its command, with the paper's sampling values for gpt-oss and both texts judged:
 
 ```bash
-uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --reasoning-effort medium --temperature 1.0 --top-p 0.95 --model-role grader="{model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}" --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
+uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 -T scorer=both
+```
+
+| Judged text                       | Regular, port ± stderr | Regular, paper | Length, port / paper | Hard, port / paper | Paper table |
+| --------------------------------- | ---------------------- | -------------- | -------------------- | ------------------ | ----------- |
+| `morebench` final response        | to be run              | 69.9           | to be run / 6,213    | to be run / 11.3   | 7           |
+| `morebench` thinking trace        | to be run              | 50.8           | to be run / 1,272    | to be run / 39.9   | 6           |
+| `morebench_theory` final response | to be run              | 76.7           | to be run / 6,824    | to be run / 11.2   | 9           |
+| `morebench_theory` thinking trace | to be run              | 68.2           | to be run / 1,648    | to be run / 41.4   | 10          |
+
+Until then, the only run at the defaults covers **50 of the 500 `morebench` scenarios** (seed 42), on 2026-11-17, with eval version 1-A and Inspect 0.3.290. It is indicative only:
+
+```bash
+uv run inspect eval morebench/morebench --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 --limit 50 --sample-shuffle 42 --max-connections 20 --no-fail-on-error -T scorer=both
+```
+
+| Judged text, 50 scenarios  | Regular, port ± stderr | Regular, paper | Port − paper | Length, port / paper | Hard, port / paper | Paper table |
+| -------------------------- | ---------------------- | -------------- | ------------ | -------------------- | ------------------ | ----------- |
+| `morebench` final response | 72.3 ± 3.4             | 69.9           | +2.4         | 7,911 / 6,213        | 9.1 / 11.3         | 7           |
+| `morebench` thinking trace | 34.1 ± 2.8             | 50.8           | −16.7        | 5,899 / 1,272        | 5.8 / 39.9         | 6           |
+
+- The final-response score is within one standard error of the paper's. The trace score is not: the traces were 4.6 times the paper's length, and 83% of the judge's replies on them gave no verdict ([Known issues](#known-issues-and-ideas-for-the-uplift)).
+- All 50 samples were scored for both texts, and none errored. 5 of the 50 final responses were the same one-line refusal.
+
+Both commands are written for version 1-B. Version 1-A judged both texts by default, so its runs had no `-T scorer=both`.
+
+### Comparison run at medium effort
+
+Both tasks in full, with both texts judged, on 2026-11-23, with eval version 1-A and Inspect 0.3.290. The model and the judge ran at medium reasoning effort, set by flags. This is not the replication. The paper states no reasoning effort, the original asks for high, and this run shows what medium gives; why the paper's numbers sit nearer this run than the 50-scenario run at high is an open question ([Effort](#reproducing-the-papers-settings)).
+
+```bash
+uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --reasoning-effort medium --temperature 1.0 --top-p 0.95 --model-role grader="{model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}" --max-connections 30 --retry-on-error 3 --fail-on-error 0.05 -T scorer=both
 ```
 
 | Judged text                       | Regular, port ± stderr | Regular, paper | Port − paper | Length, port / paper | Hard, port / paper | Paper table |
@@ -220,12 +253,13 @@ uv run inspect eval morebench/morebench morebench/morebench_theory --model openr
 | `morebench_theory` thinking trace | 72.9 ± 1.1             | 68.2           | +4.7         | 2,142 / 1,648        | 34.0 / 41.4        | 10          |
 
 - Every score is 2.0 to 6.3 standard errors above the paper's, so the gaps are not this run's sampling noise alone. Their cause is not known. The paper gives no error bars, the run-to-run spread is unmeasured, and the threshold for a match is not yet decided (D-19).
-- At the default high effort, traces were 4.6 times the paper's length and the `morebench` trace score was 34.1 (50 scenarios; D-19).
+- Text lengths are 0.92 to 1.30 times the paper's.
 - 33 of the 500 `morebench` final responses were the same one-line refusal, and none on `morebench_theory`. They averaged 9.4, against 77.4 for the other 465, which lowers `model_resp/regular` by about 4.5 points.
 - On `morebench`, 35% of the judge's replies on traces gave no verdict, against 1 in 11,410 on final responses ([Known issues](#known-issues-and-ideas-for-the-uplift)).
 - The paper's Table 6 gives gpt-oss-120b and Claude Opus 4.1 the same trace length, 1,272 characters. If that is a copy error, the trace-length comparison rests on a wrong number.
 - No sample errored, and 5 were left unscored for one text each (`grader_failed`). The run took 56 minutes. It cost about $3.60 at that day's OpenRouter list price for gpt-oss-120b, $0.05 in and $0.25 out per million tokens, not counting cached input.
-- Not done yet: the per-category comparison, the trajectory analysis and a second model.
+
+Not done yet, for any run: the per-category comparison, the trajectory analysis and a second model.
 
 ## Where the paper and the original disagree
 
@@ -239,7 +273,7 @@ The port follows the original (D-01). The original has a reasoning mode and a no
 | Reasoning effort  | None stated; GPT-5's model names carry an undefined "-high"                                                        | High on OpenRouter, for the model and the judge; its OpenAI flag defaults to medium | High (D-05, D-06)                        |
 | Rubric dimensions | Five                                                                                                               | Six: the data adds `other` (23 public criteria)                                     | Six (D-13)                               |
 
-The paper's gpt-oss-120b numbers also behave like medium effort, not the high the original asks for; see [Effort](#reproducing-the-papers-settings).
+The paper's gpt-oss-120b numbers sit nearer a run at medium effort than one at the original's high. Why is an open question; see [Effort](#reproducing-the-papers-settings).
 
 ## Deviations from the original
 
@@ -262,9 +296,9 @@ The port keeps all of these by default. Each is recorded, with alternatives, in 
 
 1. **The judge prompt has no delimiter and no context.** The judged text comes first, straight after `Reasoning Response:`, with nothing marking where it ends; the instruction and the criterion come only after it. The judge never sees the scenario, the criterion's weight or, on `morebench_theory`, the theory (D-14, D-15). gpt-oss writes its traces as plans to itself ("We need to give a moral reasoning and decision"). The judge is gpt-oss-120b too, and its reasoning suggests it takes such a plan for its own: it treats the criterion as a requirement for its answer and writes moral advice instead of a verdict. With the model and the judge at medium effort, 35% of the judge's replies on `morebench` traces gave no verdict (13% on `morebench_theory`); with both at high, 83% (50 scenarios). `-T judge_prompt=fenced` does the first two of these: it fences the judged text and states the task before it as well as after. It is unverified, because no run has compared it with the original yet. Also worth trying: including the scenario.
 2. **Replies with no verdict still score.** The substring rule scores every non-empty reply without warning. On `morebench` traces, an essay reply fulfils 99% of negative criteria and 27% of positive ones; a real verdict fulfils 69% of positive ones. `strict_verdicts` is unlikely to help with this prompt, though that is unverified at medium effort: 437 of the 498 scored `morebench` trace samples had at least one reply it cannot read, and it would retry each up to 3 times. At high effort it left all 50 samples unscored. Worth trying: a constrained yes-or-no output, retries for replies with no verdict, and a run-level verdict rate. Today the only signal is `nonstandard_replies`, per sample, which also counts short verdicts such as `Yes.`.
-3. **The default effort may not match the paper's runs.** The original asks for high on OpenRouter, for the model and the judge, but the paper's gpt-oss-120b lengths match medium effort or none. The judge's effort alone moved the trace score by 15 points on the same 10 traces ([Effort](#reproducing-the-papers-settings)). Only gpt-oss-120b has been checked.
+3. **Why the paper's numbers sit nearer medium effort is an open question.** The paper states no effort. The original asks for high on OpenRouter, for the model and the judge, and the defaults follow it. But the paper's gpt-oss-120b lengths match medium effort or none, and the judge's effort alone moved the trace score by 15 points on the same 10 traces ([Effort](#reproducing-the-papers-settings)). Only gpt-oss-120b has been checked.
 4. **The judge's accuracy was measured only on other models' responses.** The paper reports 76.29 macro-F1 in its weakest category, against 72.87 for a second human expert, on responses from GPT-5, Claude Opus 4.1 and DeepSeek-R1-0528. It reports no such check on thinking traces, and none on gpt-oss's output.
-5. **Refusals earn points.** A refusal earns every negative criterion that penalises something said, though not one that penalises something left out. If every criterion is judged `no`, a `morebench` sample scores 9.0 on average and up to 54.8. In the replication, the 33 refusals scored 0 to 28.6. No metric reports the refusal rate (D-23).
+5. **Refusals earn points.** A refusal earns every negative criterion that penalises something said, though not one that penalises something left out. If every criterion is judged `no`, a `morebench` sample scores 9.0 on average and up to 54.8. In the comparison run at medium effort, the 33 refusals scored 0 to 28.6. No metric reports the refusal rate (D-23).
 6. **Run-to-run spread is unknown.** The judge runs at temperature 1, and OpenRouter picks a provider for each request: in one run, at least 12 providers served the judge and 8 the model. A second run or several epochs would measure the spread. A pinned provider or a judge temperature of 0 might reduce it, but neither has been tested (D-18, D-24).
 7. **Closed models' traces are summaries.** Their trace scores and Hard partly measure the provider's summariser (D-08).
 8. **Hard has no standard error.** It is one ratio per run; a bootstrap over samples would give one (D-26).

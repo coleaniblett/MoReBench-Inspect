@@ -52,3 +52,19 @@ def test_the_readme_states_these_settings() -> None:
         f"temperature {GRADER_TEMPERATURE}, top-p {GRADER_TOP_P}, "
         f"a {GRADER_MAX_TOKENS:,}-token limit and {GRADER_REASONING_EFFORT} reasoning effort"
     ) in readme
+
+
+def test_the_readmes_replication_command_runs_at_the_defaults() -> None:
+    # Peer review items A1 and B4: the task's defaults, the README's replication command
+    # and the decision record agree. The replication passes no reasoning effort, for
+    # the model or for the judge, so it runs at the settings above.
+    readme = README.read_text(encoding="utf-8")
+    start = readme.index("### Replication at the defaults")
+    section = readme[start : readme.index("### Comparison run at medium effort")]
+    commands = [line for line in section.splitlines() if line.startswith("uv run inspect eval")]
+    assert len(commands) == 2
+    for command in commands:
+        assert "reasoning-effort" not in command
+        assert "reasoning_effort" not in command
+        assert "--model-role" not in command
+        assert "-T scorer=both" in command

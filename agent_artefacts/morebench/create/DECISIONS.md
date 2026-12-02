@@ -38,7 +38,7 @@ Requirement IDs (`R-…`) refer to [REQUIREMENTS.md](REQUIREMENTS.md).
 | D-16 | Default judged text              | The final response by default, for both tasks; `scorer` picks `resp`, `thinking` or `both`, one scorer per judged text                                   | Choice     | Approved                                                  |
 | D-17 | Scope                            | Both datasets, both judged texts, public half only                                                                                                       | Choice     | Approved                                                  |
 | D-18 | Epochs                           | One                                                                                                                                                      | Choice     | Approved                                                  |
-| D-19 | Parity target and run budget     | Deferred by the owner until after peer review                                                                                                            | Choice     | Open                                                      |
+| D-19 | Parity target and run budget     | The replication runs at the defaults, in the audit; the medium-effort run of 2026-11-23 is a comparison. Models, tolerance and budget still to be set    | Choice     | Open                                                      |
 | D-20 | `eval.yaml` group                | `Safeguards`                                                                                                                                             | Choice     | Approved                                                  |
 | D-21 | Responses with no final text     | Unscored when the final response is the judged text                                                                                                      | Deviation  | Approved                                                  |
 | D-22 | Optional fixes                   | Upstream's verdict reading and judge settings by default; each fix is an opt-in setting                                                                  | Choice     | Approved                                                  |
@@ -415,7 +415,9 @@ What Inspect sent, read from the logged requests:
 
 - **T11 effort test (2026-11-23).** 10 public scenarios on gpt-oss-120b, comparing reasoning efforts for the model and the judge. At medium effort for both, the scores came closest to the paper's: trace 54.3 ± 9.2 / 1,139 / 47.6 against 50.8 / 1,272 / 39.9, and final response 70.1 ± 9.0 / 6,535 / 10.7 against 69.9 / 6,213 / 11.3. Indicative only; details in D-06 and D-05.
 
-- **Full replication (2026-11-23).** The owner chose to run the full replication on `openrouter/openai/gpt-oss-120b`: all 500 public and 150 Theory scenarios, both texts judged, at medium reasoning effort for both the model and the judge, set by run-time flags. The task's defaults stay at high. It ran the same day; logs in `logs/t11-parity/`, which git ignores.
+- **The owner's ruling of 2026-12-01 (peer review items A1 and A2):** the run of 2026-11-23 below is a comparison run at medium effort on version 1-A, not the replication. The replication runs the tasks at their defaults, high effort for the model and the judge (D-05, D-06), and is run again later, in the audit. Until then the only run at the defaults is T7's 50 scenarios. The README's Evaluation Report has a marked place for the replication, with no numbers in it, and presents the two existing runs as what they are.
+
+- **Full run at medium effort (2026-11-23; called the full replication until the ruling above).** The owner chose to run the full replication on `openrouter/openai/gpt-oss-120b`: all 500 public and 150 Theory scenarios, both texts judged, at medium reasoning effort for both the model and the judge, set by run-time flags. The task's defaults stay at high. It ran the same day; logs in `logs/t11-parity/`, which git ignores.
 
   - Results (eval version 1-A, Inspect 0.3.290). All 650 samples ran with no errors and every reply ended with `stop`. It took 56 minutes at `--max-connections 30` and cost about $3.60 at OpenRouter's list price ($0.05 in, $0.25 out per million tokens). The exact command is in the README's Evaluation Report.
 
@@ -450,7 +452,7 @@ What Inspect sent, read from the logged requests:
 
   - The paper's Table 6 gives gpt-oss-120b and Claude Opus 4.1 the same trace length, 1,272 characters (noted in the validity review's NOTES.md). If one is a copy error, the trace-length comparison above rests on a wrong number.
 
-  - The judge's medium setting was chosen with the paper's score in view: on the effort test's 10 traces it gave a trace score nearer the paper's than high did (D-05). The model's medium setting was chosen on text length alone.
+  - The judge's medium setting was chosen with the paper's score in view: on the effort test's 10 traces it gave a trace score nearer the paper's than high did (D-05). The model's medium setting was chosen on text length alone. This is why the run is a comparison and not the replication: the owner ruled on 2026-12-01 that the judge's effort is upstream's, high, and is not picked by its effect on the score.
 
   - Whether this is a match waits on the tolerance below. Not done yet: the per-category comparison, the trajectory analysis and a second model.
 
