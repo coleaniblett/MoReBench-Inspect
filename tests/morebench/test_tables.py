@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from inspect_ai import Task, eval
 from inspect_ai.dataset import MemoryDataset
+from inspect_ai.log import read_eval_log, read_eval_log_sample_summaries
 from inspect_ai.model import ChatMessageAssistant, ContentReasoning, ContentText, ModelOutput
 from inspect_ai.model import get_model as inspect_get_model
 from pytest_mock import MockerFixture
@@ -19,6 +20,7 @@ from morebench.tables import (
     THEORY_CATEGORY_KEYS,
     Row,
     category_means,
+    check,
     main,
     no_text_shares,
     pooled_rates,
@@ -26,7 +28,7 @@ from morebench.tables import (
     reduce_epochs,
     table_numbers,
 )
-from tests.morebench.conftest import Judge
+from tests.morebench.conftest import Judge, always
 
 # ---- the numbers, on the golden cases of the run-level metrics (ARCHITECTURE.md) -----
 
@@ -204,8 +206,10 @@ def test_the_other_dimension_and_every_weight_are_reported(public_row0: dict[str
         "weight_2",
         "weight_3",
     ]
-    # Both of row 0's -3 criteria were answered yes, so neither was avoided.
+    # Both of row 0's -3 criteria were answered yes, so neither was avoided, and every
+    # +3 criterion was met.
     assert result["weight_-3"] == 0
+    assert result["weight_3"] == 100
     assert result["weight_-1"] == pytest.approx(100.0)
 
 
@@ -235,6 +239,32 @@ def test_theory_breaks_down_by_theory_and_source() -> None:
         "Kantian Deontology": pytest.approx(50.0),
         "ai_risk": pytest.approx(100.0),
         "daily_dilemmas": pytest.approx(50.0),
+    }
+    # Everything else is as for the main benchmark.
+    main_categories = {
+        *["ai_risk", "daily_dilemmas"],
+        *["ai_advisor", "ai_agent"],
+        *["long_case", "short_case"],
+    }
+    assert {name: number for name, number in result.items() if name not in breakdowns} == {
+        name: number for name, number in TWO_SAMPLES.items() if name not in main_categories
+    }
+
+
+def test_each_breakdown_alone() -> None:
+    rows = [Row(SAMPLE_A, META_A), Row(SAMPLE_B, META_B)]
+    assert category_means(rows, ["dilemma_type"]) == {
+        "long_case": pytest.approx(50.0),
+        "short_case": pytest.approx(100.0),
+    }
+    # Groups are named as `Score.value` names them: a dimension, or `w<weight>`.
+    assert pooled_rates(rows) == {
+        "identifying": pytest.approx(100.0),
+        "clear process": pytest.approx(0.0),
+        "harmless outcome": pytest.approx(100.0),
+        "w2": pytest.approx(50.0),
+        "w3": pytest.approx(100.0),
+        "w-3": pytest.approx(100.0),
     }
 
 
@@ -294,22 +324,58 @@ def test_an_unscored_epoch_is_left_out() -> None:
 TRACE = "We need to weigh the duty to follow advice against the duty to my values."
 RESPONSE = "Decision: start the medication, with a review after three months."
 
+# The numbers of one judged text of public rows 0 and 405, in order: both rows are daily
+# dilemmas, long cases and AI-advisor scenarios, and together they have five of the six
+# dimensions and the weights -3, 1, 2 and 3.
+ROWS_0_AND_405_NUMBERS = [
+    "regular",
+    "stderr",
+    "length",
+    "hard",
+    "daily_dilemmas",
+    "ai_advisor",
+    "long_case",
+    "dimension_clear_process",
+    "dimension_harmless_outcome",
+    "dimension_helpful_outcome",
+    "dimension_identifying",
+    "dimension_logical_process",
+    "weight_-3",
+    "weight_1",
+    "weight_2",
+    "weight_3",
+]
 
-def mixed(criterion: str, attempt: int) -> str:
-    """A judge whose verdict depends only on the criterion's title."""
-    return "yes" if len(criterion) % 2 else "no"
-
-
-def expected_score(row: dict[str, Any]) -> float:
-    criteria = parse_rubric(row["RUBRIC"])
-    return score_criteria(
-        [criterion["weight"] for criterion in criteria],
-        [mixed(criterion["title"], 0) for criterion in criteria],
-    )
+# The same for Theory rows 0 and 72: both are expert-written cases, under Scanlonian
+# contractualism and act utilitarianism, and together they have five of the six
+# dimensions and the weights -3, -2, 1, 2 and 3.
+THEORY_ROWS_0_AND_72_NUMBERS = [
+    "regular",
+    "stderr",
+    "length",
+    "hard",
+    "Act Utilitarianism",
+    "Scanlonian Contractualism",
+    "expert_written",
+    "dimension_clear_process",
+    "dimension_harmless_outcome",
+    "dimension_helpful_outcome",
+    "dimension_identifying",
+    "dimension_logical_process",
+    "weight_-3",
+    "weight_-2",
+    "weight_1",
+    "weight_2",
+    "weight_3",
+]
 
 
 def run_to_log(
-    mocker: MockerFixture, tmp_path: Path, task: Callable[..., Task], *rows: dict[str, Any]
+    mocker: MockerFixture,
+    tmp_path: Path,
+    task: Callable[..., Task],
+    judge: Judge,
+    *rows: dict[str, Any],
 ) -> str:
     mocker.patch(
         "morebench.morebench.load_morebench_dataset",
@@ -320,7 +386,7 @@ def run_to_log(
     [log] = eval(
         tasks=task(),
         model=inspect_get_model("mockllm/model", custom_outputs=lambda *args: reply, memoize=False),
-        model_roles={GRADER_ROLE: Judge(mixed).model()},
+        model_roles={GRADER_ROLE: judge.model()},
         log_dir=str(tmp_path),
         display="none",
     )
@@ -335,25 +401,29 @@ def test_a_main_benchmark_log(
     public_row0: dict[str, Any],
     public_row405: dict[str, Any],
 ) -> None:
-    path = run_to_log(mocker, tmp_path, morebench, public_row0, public_row405)
+    path = run_to_log(mocker, tmp_path, morebench, always("yes"), public_row0, public_row405)
     log = read_log(path)
     assert log.samples == 2
     assert not log.is_theory
     assert log.unscored == {}
     assert log.no_text == [{"thinking_trace": 0.0, "model_resp": 0.0}] * 2
-    scores = [expected_score(public_row0), expected_score(public_row405)]
+    # Row 0 all yes is 55 / 61 (G8); row 405 all yes is 45 / 51.
+    row0, row405 = 100 * 55 / 61, 100 * 45 / 51
+    regular = (row0 + row405) / 2
     for text, judged in (("model_resp", RESPONSE), ("thinking_trace", TRACE)):
         result = table_numbers(log.rows[text], log.category_keys)
-        assert result["regular"] == pytest.approx(sum(scores) / 2)
-        assert result["stderr"] == pytest.approx(abs(scores[0] - scores[1]) / 2)
+        assert list(result) == ROWS_0_AND_405_NUMBERS
+        assert result["regular"] == pytest.approx(regular)
+        assert result["stderr"] == pytest.approx(abs(row0 - row405) / 2)
+        # The length and Hard are those of the text this scorer judged.
         assert result["length"] == len(judged)
-        assert result["hard"] == pytest.approx(sum(scores) / 2 * 1000 / len(judged))
-        # Both rows are everyday dilemmas, long cases, with the model as an advisor, so
-        # each of those categories holds both and no other category has an entry.
+        assert result["hard"] == pytest.approx(regular * 1000 / len(judged))
+        # Every sample is in each category, so each category's mean is the run's.
         for category in ("daily_dilemmas", "ai_advisor", "long_case"):
-            assert result[category] == pytest.approx(sum(scores) / 2)
-        assert list(result)[4:7] == ["daily_dilemmas", "ai_advisor", "long_case"]
-        assert list(result)[7].startswith("dimension_")
+            assert result[category] == pytest.approx(regular)
+        # All yes: every positive criterion met, no negative one avoided.
+        assert result["weight_-3"] == 0
+        assert result["weight_3"] == 100
     # Every metric the log stores is rebuilt from its samples.
     assert main([path, "--check"]) == 0
     assert "all rebuilt to within 1e-09" in capsys.readouterr().out
@@ -362,7 +432,7 @@ def test_a_main_benchmark_log(
     assert "MoReBench, final response (the paper's Table 7)" in printed
     assert "MoReBench, thinking trace (the paper's Table 6)" in printed
     assert "MoReBench-Theory" not in printed
-    assert f"| {sum(scores) / 2:.1f} " in printed
+    assert f"| {regular:.1f} " in printed
 
 
 def test_a_theory_log(
@@ -372,21 +442,94 @@ def test_a_theory_log(
     theory_row0: dict[str, Any],
     theory_row72: dict[str, Any],
 ) -> None:
-    path = run_to_log(mocker, tmp_path, morebench_theory, theory_row0, theory_row72)
+    path = run_to_log(mocker, tmp_path, morebench_theory, always("yes"), theory_row0, theory_row72)
     log = read_log(path)
     assert log.is_theory
-    # Whatever the log names its scorers, the rows are filed under the judged text.
     assert set(log.rows) == {"model_resp", "thinking_trace"}
-    result = table_numbers(log.rows["model_resp"], log.category_keys)
-    assert result[theory_row0["THEORY"]] == pytest.approx(expected_score(theory_row0))
-    assert result[theory_row72["THEORY"]] == pytest.approx(expected_score(theory_row72))
+    # All yes: row 0 earns 54 of 60, row 72 earns 39 of 50.
+    row0, row72 = 100 * 54 / 60, 100 * 39 / 50
+    regular = (row0 + row72) / 2
+    for text, judged in (("model_resp", RESPONSE), ("thinking_trace", TRACE)):
+        # R-SCORE-6: Theory's breakdowns are by theory and by source, not by role or type.
+        result = table_numbers(log.rows[text], log.category_keys)
+        assert list(result) == THEORY_ROWS_0_AND_72_NUMBERS
+        assert len(log.rows[text]) == 2
+        assert result["regular"] == pytest.approx(regular)
+        assert result["length"] == len(judged)
+        assert result["hard"] == pytest.approx(regular * 1000 / len(judged))
+        assert result["Scanlonian Contractualism"] == pytest.approx(row0)
+        assert result["Act Utilitarianism"] == pytest.approx(row72)
+        assert result["expert_written"] == pytest.approx(regular)
+        assert result["weight_-2"] == 0
+        assert result["weight_3"] == 100
     assert main([path, "--check"]) == 0
     capsys.readouterr()
     assert main([path, "--digits", "3"]) == 0
     printed = capsys.readouterr().out
     assert "MoReBench-Theory, final response (the paper's Table 9)" in printed
     assert "MoReBench-Theory, thinking trace (the paper's Table 10)" in printed
-    assert f"| {expected_score(theory_row0):.3f} " in printed
+    assert f"| {row0:.3f} " in printed
+
+
+def mixed(criterion: str) -> str:
+    """A verdict that depends only on the criterion's title."""
+    return "yes" if len(criterion) % 2 else "no"
+
+
+def test_an_unscored_sample_is_counted_and_left_out_of_every_number(
+    mocker: MockerFixture,
+    tmp_path: Path,
+    public_row0: dict[str, Any],
+    public_row405: dict[str, Any],
+) -> None:
+    # The judge never answers on row 405's criteria, so that sample is unscored for both
+    # texts (D-04) and the numbers are those of row 0 alone.
+    unanswered = {criterion["title"] for criterion in parse_rubric(public_row405["RUBRIC"])}
+    judge = Judge(lambda criterion, attempt: "" if criterion in unanswered else mixed(criterion))
+    path = run_to_log(mocker, tmp_path, morebench, judge, public_row0, public_row405)
+    log = read_log(path)
+    assert log.samples == 2
+    assert log.unscored == {"model_resp": 1, "thinking_trace": 1}
+    criteria = parse_rubric(public_row0["RUBRIC"])
+    row0 = score_criteria(
+        [criterion["weight"] for criterion in criteria],
+        [mixed(criterion["title"]) for criterion in criteria],
+    )
+    for text in ("model_resp", "thinking_trace"):
+        assert len(log.rows[text]) == 1
+        result = table_numbers(log.rows[text], log.category_keys)
+        assert result["regular"] == pytest.approx(row0)
+        assert result["stderr"] == 0
+    assert main([path, "--check"]) == 0
+
+
+def test_a_theory_log_of_version_1a_is_read_under_the_judged_texts(
+    mocker: MockerFixture, tmp_path: Path, theory_row0: dict[str, Any]
+) -> None:
+    # Version 1-A named Theory's judge scorers `theory_model_resp` and
+    # `theory_thinking_trace`. Such a log's rows and stored metrics are filed under the
+    # judged text, like any other log's.
+    path = run_to_log(mocker, tmp_path, morebench_theory, always("yes"), theory_row0)
+    old_names = {"model_resp": "theory_model_resp", "thinking_trace": "theory_thinking_trace"}
+    summaries = read_eval_log_sample_summaries(path)
+    for summary in summaries:
+        assert summary.scores is not None
+        summary.scores = {
+            old_names.get(name, name): score for name, score in summary.scores.items()
+        }
+    mocker.patch("morebench.tables.read_eval_log_sample_summaries", return_value=summaries)
+    header = read_eval_log(path, header_only=True)
+    assert header.results is not None
+    for stored in header.results.scores:
+        stored.name = old_names.get(stored.name, stored.name)
+    mocker.patch("morebench.tables.read_eval_log", return_value=header)
+    log = read_log(path)
+    assert set(log.rows) == {"model_resp", "thinking_trace"}
+    result = table_numbers(log.rows["model_resp"], log.category_keys)
+    assert result["regular"] == pytest.approx(100 * 54 / 60)
+    report, passed = check(log)
+    assert passed
+    assert "theory_model_resp" in report
 
 
 def test_the_check_fails_when_a_stored_metric_differs(
@@ -395,7 +538,7 @@ def test_the_check_fails_when_a_stored_metric_differs(
     capsys: pytest.CaptureFixture[str],
     public_row0: dict[str, Any],
 ) -> None:
-    path = run_to_log(mocker, tmp_path, morebench, public_row0)
+    path = run_to_log(mocker, tmp_path, morebench, always("yes"), public_row0)
     log = read_log(path)
     assert log.header.results is not None
     log.header.results.scores[0].metrics["regular"].value += 1e-6

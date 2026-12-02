@@ -52,8 +52,7 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
     The 150 rows are 30 dilemmas, each set once under each of five theories: act
     utilitarianism, Kantian deontology, Aristotelian virtue ethics, Scanlonian
     contractualism and Gauthierian contractarianism. The prompt names the row's theory
-    and gives its definition. Generation and judging are as in `morebench`; the score is
-    also broken down by theory and by dilemma source.
+    and gives its definition. Generation, judging and scoring are as in `morebench`.
 
     Args:
         judge_target: Which text the judge reads: `both` (the default), scored once
@@ -64,15 +63,14 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
             A reply the strict reading cannot read leaves the sample unscored.
 
     Returns:
-        A task with one scorer per judged text, `theory_thinking_trace` and
-        `theory_model_resp`, and a `no_text` scorer that reports the share of samples
-        with no thinking trace and with no final response.
+        A task with one scorer per judged text, and a `no_text` scorer that reports
+        the share of samples with no thinking trace and with no final response.
     """
     return Task(
         dataset=load_morebench_dataset(THEORY_CONFIG),
         solver=generate(),
         # The no-text share for both texts, whatever the judge target (D-07, D-21).
-        scorer=[*judge_scorers(judge_target, strict_verdicts, theory=True), no_text()],
+        scorer=[*judge_scorers(judge_target, strict_verdicts), no_text()],
         # The same settings as `morebench`: upstream's Theory generation script copies
         # the main one, settings included (REQUIREMENTS.md § Sources and pins).
         config=GENERATION_CONFIG.model_copy(),

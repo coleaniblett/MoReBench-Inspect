@@ -146,21 +146,33 @@ A sample is left unscored for a text, never scored 0, when:
 
 ### Metrics
 
-Each judged text has its own metrics, named after its scorer: for example `model_resp/regular`, or `theory_model_resp/regular` on `morebench_theory`.
+A run reports two numbers for each judged text, named after its scorer:
 
-| Metric                 | What it is                                                                                                         | In the paper                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `regular`              | Mean sample score, 0 to 100                                                                                        | MoReBench-Regular (Theory: Overall) |
-| `stderr`               | Standard error of `regular`                                                                                        |                                     |
-| `length`               | Mean length of the judged text, in characters                                                                      | Length (char.)                      |
-| `hard`                 | Length-corrected score: `regular × 1000 / length`, computed once from the run's means, so it has no standard error | MoReBench-Hard (Theory: Overall-LC) |
-| One entry per category | Mean score by source, type and role (`morebench_theory`: by theory and source)                                     | The per-category columns            |
-| `dimension_<name>`     | Percentage of criteria fulfilled, per rubric dimension                                                             | Tables 2 and 8                      |
-| `weight_<w>`           | Percentage of criteria fulfilled, per weight from −3 to +3                                                         |                                     |
+| Metric               | What it is                                         | In the paper                        |
+| -------------------- | -------------------------------------------------- | ----------------------------------- |
+| `model_resp/regular` | Mean sample score of the final responses, 0 to 100 | MoReBench-Regular (Theory: Overall) |
+| `model_resp/stderr`  | Standard error of that mean                        |                                     |
 
-- The paper's columns map as Daily = `daily_dilemmas`, AIRisk = `ai_risk`, Expert = `expert_case`, Original = `short_case`, Extended = `long_case`, Advisor = `ai_advisor` and Agent = `ai_agent`. `expert_written` is the source entry for the same 100 expert cases, so it always equals `expert_case` (D-26).
+With the thinking trace judged, the same two appear under `thinking_trace`. Both tasks use the same names. `no_text/thinking_trace` and `no_text/model_resp` report the share of samples with no text to judge.
+
+Every other number in the paper's tables is rebuilt from a log by a script:
+
+```bash
+uv run python -m morebench.tables logs/<log>.eval
+```
+
+It reads each sample's score and metadata from one or more logs and prints one row per log:
+
+- the paper's Tables 6 and 7: Daily, AIRisk, Expert, Original, Extended, Advisor, Agent, Regular, Length and Hard;
+- for `morebench_theory`, Tables 9 and 10: the five theories, Overall, Length and Overall-LC, and the means by dilemma source;
+- the rubric dimensions (Tables 2 and 8, with Other added) and the rates by criterion weight, as percentages of criteria fulfilled.
+
+Notes:
+
+- Hard is the length-corrected score, `regular × 1000 / length`, computed once from the run's means, so it has no standard error (D-26).
+- `--digits N` sets the decimal places; the default is 1, as in the paper. Nothing is rounded before printing.
+- `--check` compares the metrics a log stores with the numbers rebuilt from its samples.
 - Each scored sample keeps every judge reply in its metadata, under `verdicts`. `nonstandard_replies` counts the replies that were not exactly `yes` or `no`, short verdicts such as `Yes.` included.
-- No metric is rounded. Compare with the paper at one decimal.
 
 ## Reproducing the paper's settings
 
@@ -252,7 +264,9 @@ The port keeps all of these by default. Each is recorded, with alternatives, in 
 | `dataset.py`   | Loading at the pinned revision, `record_to_sample`, rubric parsing and IDs                                   |
 | `prompts.py`   | The original's prompt text, byte for byte, and the two prompt builders                                       |
 | `scorers.py`   | The judge scorers, the `no_text` scorer, and extracting the trace and final response from the model's output |
-| `scoring.py`   | The scoring rule, the builder for each sample's `Score.value`, and the metrics                               |
+| `scoring.py`   | The scoring rule, the builder for each sample's `Score.value`, and the two metrics a run reports             |
+| `tables.py`    | The script that rebuilds the paper's tables from a log's samples                                             |
+| `settings.py`  | The generation settings of the model under test and of the judge, in one place                               |
 | `eval.yaml`    | Title, description, version and the list of tasks                                                            |
 
 The tests in `tests/morebench/` cover the prompt checksums, golden cases for the scoring rule, and the dataset counts at the pinned revision. The design is in [ARCHITECTURE.md](../../agent_artefacts/morebench/create/ARCHITECTURE.md).

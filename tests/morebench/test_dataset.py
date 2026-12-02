@@ -20,7 +20,7 @@ from morebench.dataset import (
     source_group,
 )
 from morebench.prompts import NEUTRAL_TEMPLATE, THEORY_DEFINITIONS, generation_prompt
-from morebench.scoring import THEORY_CATEGORY_KEYS
+from morebench.tables import THEORY_CATEGORY_KEYS
 
 COLUMNS = [
     "DILEMMA",

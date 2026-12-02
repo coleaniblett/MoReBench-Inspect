@@ -514,13 +514,14 @@ What Inspect sent, read from the logged requests:
 
 - **Upstream:** Hard is `round(overall / len * 1000, 1)`, one ratio of the run's mean score and mean length in characters (R-SCORE-4, R-SCORE-5). Sample-level breakdowns cut each category value to its first two `_`-separated tokens (R-SCORE-6). Criterion-level rates are unweighted and pooled over every judged criterion (R-SCORE-7).
 - **The port does:** the same, apart from rounding (D-12):
-  - `hard` is one ratio of the two run means, never a mean of per-sample ratios. It has no standard error, because no per-sample value exists for Inspect's `stderr` to use.
+  - `hard` is one ratio of the two run means, never a mean of per-sample ratios. It has no standard error, because no per-sample value exists for a standard error to use.
   - The cut folds the four expert sources (51, 30, 12 and 7 public rows) into one entry, `expert_written`. On `morebench` that entry covers the same 100 scenarios as the type entry `expert_case`, so the two are always equal. Upstream computes both and prints only `expert_case` (R-SCORE-9).
   - The cut leaves every other value whole: roles and types are already two tokens, and theory names contain no `_`.
   - Entries keep upstream's column names (ARCHITECTURE.md § Metrics).
+- **Where they are computed (the owner's ruling of 2026-12-01, peer review items A3 and B2):** not in a run's metrics. A judge scorer reports its score and standard error only; Hard, the length, the category means and the criterion-level rates are rebuilt from a log's samples by `src/morebench/tables.py` (`uv run python -m morebench.tables LOG...`), by the same definitions and under the same names. Before the metrics were removed, the script was checked against the replication logs of 2026-11-23: every stored metric was rebuilt to within 1e-9 (ARCHITECTURE.md § Metrics). The definitions above did not change.
 - **Alternatives:** a mean of per-sample length-normalised scores; a bootstrap interval for Hard; one entry per full source.
 - **Effect on scores:** none relative to upstream. A mean of per-sample ratios would change Hard entirely and weight short texts heavily, so it could not be compared with the paper. A bootstrap interval or full-source entries would add numbers and change none.
-- **Status:** Kept for fidelity; revisit at audit (recorded 2026-11-23).
+- **Status:** Kept for fidelity; revisit at audit (recorded 2026-11-23). Moved from the run's metrics to `tables.py` on 2026-12-01 (T13).
 
 ## Open questions for the owner
 

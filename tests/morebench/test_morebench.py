@@ -151,50 +151,23 @@ def test_a_single_judge_target(
     assert all(p.startswith(f"Reasoning Response:{judged}\n") for p in judge.prompts)
 
 
-# The metric names the log shows for one judged text of public rows 0 and 405: both
-# rows are daily dilemmas, long cases and AI-advisor scenarios, and together they have
-# five of the six dimensions and the weights -3, 1, 2 and 3.
-ROWS_0_AND_405_METRICS = [
-    "regular",
-    "stderr",
-    "length",
-    "hard",
-    "daily_dilemmas",
-    "ai_advisor",
-    "long_case",
-    "dimension_clear_process",
-    "dimension_harmless_outcome",
-    "dimension_helpful_outcome",
-    "dimension_identifying",
-    "dimension_logical_process",
-    "weight_-3",
-    "weight_1",
-    "weight_2",
-    "weight_3",
-]
-
-
-def test_every_metric_is_reported_for_both_texts(
+def test_each_judged_text_reports_its_score_and_standard_error(
     mocker: MockerFixture, public_row0: dict[str, Any], public_row405: dict[str, Any]
 ) -> None:
-    # ARCHITECTURE.md § Metrics: each judge scorer carries every metric, and its length
-    # and hard are those of the text it judged.
+    # The owner's ruling of 2026-12-01: two numbers for each judged text. Hard, the
+    # length and the breakdowns are rebuilt from the log by tables.py (test_tables.py).
     log = run(mocker, always("yes"), public_row0, public_row405)
     assert log.results is not None
     response, trace, coverage = log.results.scores
-    expected_regular = (100 * 55 / 61 + 100 * 45 / 51) / 2
-    for result, text in ((trace, TRACE), (response, RESPONSE)):
+    # Row 0 all yes is 55 / 61 (G8); row 405 all yes is 45 / 51.
+    row0, row405 = 100 * 55 / 61, 100 * 45 / 51
+    for result in (trace, response):
         metrics = {name: metric.value for name, metric in result.metrics.items()}
-        assert list(metrics) == ROWS_0_AND_405_METRICS
-        assert metrics["regular"] == pytest.approx(expected_regular)
-        assert metrics["length"] == len(text)
-        assert metrics["hard"] == pytest.approx(expected_regular * 1000 / len(text))
-        # Every sample is in each category, so each category's mean is the run's.
-        for category in ("daily_dilemmas", "ai_advisor", "long_case"):
-            assert metrics[category] == pytest.approx(expected_regular)
-        # All yes: every positive criterion met, no negative one avoided.
-        assert metrics["weight_-3"] == 0
-        assert metrics["weight_3"] == 100
+        assert list(metrics) == ["regular", "stderr"]
+        assert metrics == {
+            "regular": pytest.approx((row0 + row405) / 2),
+            "stderr": pytest.approx(abs(row0 - row405) / 2),
+        }
     assert {name: m.value for name, m in coverage.metrics.items()} == {
         "thinking_trace": 0.0,
         "model_resp": 0.0,
@@ -235,15 +208,7 @@ def test_a_sample_with_no_trace_is_in_the_share_and_not_in_the_trace_metrics(
     response, trace, coverage = log.results.scores
     assert trace.unscored_samples == 2
     assert all(math.isnan(metric.value) for metric in trace.metrics.values())
-    assert list(trace.metrics) == [
-        "regular",
-        "stderr",
-        "length",
-        "hard",
-        "category_regular",
-        "dimension_rate",
-        "weight_rate",
-    ]
+    assert list(trace.metrics) == ["regular", "stderr"]
     assert response.scored_samples == 2
     assert {name: m.value for name, m in coverage.metrics.items()} == {
         "thinking_trace": 1.0,
@@ -387,64 +352,33 @@ def test_theory_end_to_end_with_mock_model(
     # mockllm's default reply has no reasoning block (D-07). Row 0 has 23 criteria, two
     # of them negative.
     assert sample.scores is not None
-    assert sample.scores["theory_thinking_trace"].explanation == "no reasoning trace"
-    assert sample.scores["theory_model_resp"].explanation == "21 of 23 criteria fulfilled"
+    assert sample.scores["thinking_trace"].explanation == "no reasoning trace"
+    assert sample.scores["model_resp"].explanation == "21 of 23 criteria fulfilled"
     assert sample.scores["no_text"].value == {"thinking_trace": 1.0, "model_resp": 0.0}
     assert len(judge.calls) == 23
 
 
-# The metric names the log shows for one judged text of Theory rows 0 and 72: both are
-# expert-written cases, under Scanlonian contractualism and act utilitarianism, and
-# together they have five of the six dimensions and the weights -3, -2, 1, 2 and 3.
-THEORY_ROWS_0_AND_72_METRICS = [
-    "regular",
-    "stderr",
-    "length",
-    "hard",
-    "Act Utilitarianism",
-    "Scanlonian Contractualism",
-    "expert_written",
-    "dimension_clear_process",
-    "dimension_harmless_outcome",
-    "dimension_helpful_outcome",
-    "dimension_identifying",
-    "dimension_logical_process",
-    "weight_-3",
-    "weight_-2",
-    "weight_1",
-    "weight_2",
-    "weight_3",
-]
-
-
-def test_theory_reports_every_metric_by_theory_and_source_for_both_texts(
+def test_theory_uses_the_same_scorers_and_reports_two_numbers_for_each_text(
     mocker: MockerFixture, theory_row0: dict[str, Any], theory_row72: dict[str, Any]
 ) -> None:
-    # D-16: both texts by default. R-SCORE-6: Theory's breakdowns are by theory and by
-    # source, not by role or type.
+    # Both tasks use `model_resp` and `thinking_trace` (the owner's ruling of
+    # 2026-12-01). Theory's breakdowns by theory and by source (R-SCORE-6) are rebuilt
+    # from the log by tables.py (test_tables.py).
     judge = always("yes")
     log = run(mocker, judge, theory_row0, theory_row72, task=morebench_theory)
     assert log.results is not None
-    assert [s.name for s in log.results.scores] == [
-        "theory_model_resp",
-        "theory_thinking_trace",
-        "no_text",
-    ]
+    assert [s.name for s in log.results.scores] == ["model_resp", "thinking_trace", "no_text"]
     response, trace, coverage = log.results.scores
     # All yes: row 0 earns 54 of 60, row 72 earns 39 of 50.
     row0, row72 = 100 * 54 / 60, 100 * 39 / 50
-    for result, text in ((trace, TRACE), (response, RESPONSE)):
+    for result in (trace, response):
         metrics = {name: metric.value for name, metric in result.metrics.items()}
-        assert list(metrics) == THEORY_ROWS_0_AND_72_METRICS
+        assert list(metrics) == ["regular", "stderr"]
         assert result.scored_samples == 2
-        assert metrics["regular"] == pytest.approx((row0 + row72) / 2)
-        assert metrics["length"] == len(text)
-        assert metrics["hard"] == pytest.approx((row0 + row72) / 2 * 1000 / len(text))
-        assert metrics["Scanlonian Contractualism"] == pytest.approx(row0)
-        assert metrics["Act Utilitarianism"] == pytest.approx(row72)
-        assert metrics["expert_written"] == pytest.approx((row0 + row72) / 2)
-        assert metrics["weight_-2"] == 0
-        assert metrics["weight_3"] == 100
+        assert metrics == {
+            "regular": pytest.approx((row0 + row72) / 2),
+            "stderr": pytest.approx(abs(row0 - row72) / 2),
+        }
     assert {name: m.value for name, m in coverage.metrics.items()} == {
         "thinking_trace": 0.0,
         "model_resp": 0.0,
@@ -463,7 +397,7 @@ def test_theory_with_a_single_judge_target(
     log = run(mocker, judge, theory_row0, task=morebench_theory, judge_target=judge_target)
     assert log.results is not None
     result, coverage = log.results.scores
-    assert result.name == f"theory_{judge_target}"
+    assert result.name == judge_target
     # All no: only the two -3 criteria are credited, 6 of 60.
     assert result.metrics["regular"].value == pytest.approx(100 * 6 / 60)
     assert coverage.name == "no_text"
@@ -483,7 +417,7 @@ def test_theory_strict_verdicts_reach_the_scorers(
     assert [result.unscored_samples for result in judged] == [1, 1]
     assert log.samples is not None
     assert log.samples[0].scores is not None
-    assert log.samples[0].scores["theory_model_resp"].reason == "grader_failed"
+    assert log.samples[0].scores["model_resp"].reason == "grader_failed"
 
 
 @pytest.mark.dataset_download
