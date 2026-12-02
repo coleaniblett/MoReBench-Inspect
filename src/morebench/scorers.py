@@ -37,7 +37,8 @@ from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG
 
 TRACE_SEPARATOR = "\n"
 
-JudgeTarget = Literal["both", "thinking_trace", "model_resp"]
+# The values of the tasks' `scorer` parameter: which text the judge scores (D-16).
+ScorerChoice = Literal["resp", "thinking", "both"]
 
 # The judge is Inspect's `grader` model role. Its default model and settings are
 # upstream's, from settings.py (DECISIONS.md D-05).
@@ -290,9 +291,9 @@ def no_text() -> Scorer:
 
     A judge scorer leaves a sample with no text to judge unscored (D-07, D-21), and no
     metric sees an unscored sample. This scorer flags those samples, 1 for no text and 0
-    for text found, so the run reports their share for each judged text whatever the
-    judge target. A sample left unscored because the judge failed (D-04) had text, so it
-    is never counted.
+    for text found, so the run reports their share for both texts whichever is judged.
+    A sample left unscored because the judge failed (D-04) had text, so it is never
+    counted.
     """
 
     async def score(state: TaskState, target: Target) -> Score:
@@ -310,26 +311,27 @@ def no_text() -> Scorer:
     return score
 
 
-# With both texts, the final response's scorer comes first, so its `regular` is the
-# first metric a run shows (D-16, the owner's ruling of 2026-11-18). The order changes
-# no score.
+# The judge scorers each choice runs (D-16). With both texts, the final response's
+# scorer comes first, so its `regular` is the first metric a run shows (the owner's
+# ruling of 2026-11-18). The order changes no score.
 JUDGE_SCORERS = {
+    "resp": (model_resp,),
+    "thinking": (thinking_trace,),
     "both": (model_resp, thinking_trace),
-    "thinking_trace": (thinking_trace,),
-    "model_resp": (model_resp,),
 }
 
 
-def judge_scorers(judge_target: JudgeTarget, strict_verdicts: bool) -> list[Scorer]:
-    """Return the scorers for a judge target: one per judged text (D-16).
+def judge_scorers(choice: ScorerChoice, strict_verdicts: bool) -> list[Scorer]:
+    """Return the judge scorers for a value of the tasks' `scorer` parameter (D-16).
 
     Args:
-        judge_target: `both`, `thinking_trace` or `model_resp`.
+        choice: `resp` for the final response, `thinking` for the thinking trace, or
+            `both`.
         strict_verdicts: Read the judge's replies strictly (D-22).
 
     Raises:
-        ValueError: If the judge target is not one of `JudgeTarget`.
+        ValueError: If the choice is not one of `ScorerChoice`.
     """
-    if judge_target not in JUDGE_SCORERS:
-        raise ValueError(f"judge_target must be one of {list(JUDGE_SCORERS)}, not {judge_target!r}")
-    return [make(strict_verdicts) for make in JUDGE_SCORERS[judge_target]]
+    if choice not in JUDGE_SCORERS:
+        raise ValueError(f"scorer must be one of {list(JUDGE_SCORERS)}, not {choice!r}")
+    return [make(strict_verdicts) for make in JUDGE_SCORERS[choice]]

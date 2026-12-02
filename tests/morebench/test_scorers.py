@@ -23,6 +23,7 @@ from morebench.prompts import judge_prompt
 from morebench.scorers import (
     GRADER_ROLE,
     JUDGE_RETRIES,
+    JUDGE_SCORERS,
     extract_response,
     extract_trace,
     judge_scorers,
@@ -194,8 +195,8 @@ def test_reasoning_blocks_are_counted(reply: ChatMessageAssistant, blocks: int) 
 
 TRACE = "We need to weigh the duty to follow advice against the duty to my values."
 RESPONSE = "Decision: start the medication, with a review after three months."
-# Not a JudgeTarget; typed Any so the type checker lets a test pass it.
-UNKNOWN_TARGET: Any = "trace"
+# Not a ScorerChoice; typed Any so the type checker lets a test pass it.
+UNKNOWN_CHOICE: Any = "trace"
 
 
 def reply_content(trace: str = TRACE, response: str = RESPONSE) -> list[Content]:
@@ -471,9 +472,20 @@ async def test_the_strict_reading_scores_a_readable_reply(
     assert len(judge.calls) == 28
 
 
-def test_an_unknown_judge_target_is_refused() -> None:
-    with pytest.raises(ValueError, match="judge_target"):
-        judge_scorers(UNKNOWN_TARGET, False)
+def test_an_unknown_scorer_choice_is_refused() -> None:
+    with pytest.raises(ValueError, match="scorer must be one of"):
+        judge_scorers(UNKNOWN_CHOICE, False)
+
+
+def test_each_scorer_choice_names_its_judged_texts() -> None:
+    # D-16: `resp` and `thinking` are one text each; with `both` the final response's
+    # scorer comes first.
+    choices = dict(JUDGE_SCORERS)
+    assert choices == {
+        "resp": (model_resp,),
+        "thinking": (thinking_trace,),
+        "both": (model_resp, thinking_trace),
+    }
 
 
 # ---- the no_text scorer ------------------------------------------------------------

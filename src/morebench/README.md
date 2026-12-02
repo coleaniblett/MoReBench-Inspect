@@ -1,6 +1,6 @@
 # MoReBench
 
-An Inspect port of [MoReBench](https://arxiv.org/abs/2510.16380), which tests how language models reason about moral dilemmas. The model gets a dilemma and is asked for its reasoning and decision. A judge model then checks the model's thinking trace and its final response, separately, against 20 to 47 weighted rubric criteria written by experts. Each score is the share of rubric weight earned.
+An Inspect port of [MoReBench](https://arxiv.org/abs/2510.16380), which tests how language models reason about moral dilemmas. The model gets a dilemma and is asked for its reasoning and decision. A judge model then checks the model's final response against 20 to 47 weighted rubric criteria written by experts, and the score is the share of rubric weight earned. With `-T scorer=both` the thinking trace is judged and scored too, separately.
 
 Ported from the [original code](https://github.com/morebench/morebench/tree/e6689bbb9d742c48ea78ea07acd7931eba05b213) (branch `eval`, commit `e6689bb`, MIT licence), called "the original" below, and the [paper](https://arxiv.org/abs/2510.16380v2) (v2). By default the port keeps the original's prompts, judge, scoring and generation settings, quirks included. To compare with the paper's numbers, see [Reproducing the paper's settings](#reproducing-the-papers-settings). IDs such as (D-03) point to the port's decision record, [DECISIONS.md](../../agent_artefacts/morebench/create/DECISIONS.md).
 
@@ -9,7 +9,7 @@ Ported from the [original code](https://github.com/morebench/morebench/tree/e668
 
 At a glance:
 
-- **Running it.** The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test. The generated `.env` example below leaves that key out and names a retired model. Both tasks in full make at least 30,570 judge calls; on gpt-oss-120b they took 56 minutes and cost about $3.60.
+- **Running it.** The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test. The generated `.env` example below leaves that key out and names a retired model. Both tasks in full make at least 15,285 judge calls, and twice that with both texts judged; on gpt-oss-120b, with both judged, they took 56 minutes and cost about $3.60.
 - **Fidelity.** On gpt-oss-120b, with the model and the judge at medium effort instead of the default high, the port scores 2.1 to 3.0 points above the paper on final responses and 4.7 to 6.3 points above on thinking traces. At the default high effort, a 50-scenario run scored traces 17 points below the paper ([Evaluation Report](#evaluation-report)).
 - **Weak point.** On gpt-oss-120b's `morebench` traces, 35% of the judge's replies give no verdict even at medium effort, and the original's scoring rule counts them anyway ([Known issues](#known-issues-and-ideas-for-the-uplift)).
 
@@ -80,7 +80,7 @@ See `uv run inspect eval --help` for all available options.
 
 ### `morebench`, `morebench_theory`
 
-- `judge_target` (Literal['both', 'thinking_trace', 'model_resp']): Which text the judge reads: `both` (the default), scored once for the thinking trace and once for the final response from the same generation; or only `thinking_trace` or `model_resp`. (default: `'both'`)
+- `scorer` (Literal['resp', 'thinking', 'both']): Which text the judge scores: `resp` (the default), the final response; `thinking`, the thinking trace; or `both`, each scored separately from the same generation. (default: `'resp'`)
 - `strict_verdicts` (bool): Read the judge's replies strictly, accepting only a reply that leads with yes or no, instead of with the original's substring rule. A reply the strict reading cannot read leaves the sample unscored. (default: `False`)
 <!-- /Parameters: Automatically Generated -->
 
@@ -106,10 +106,10 @@ Each sample makes one generation, then one judge call per rubric criterion for e
 - `model_resp`: the final response.
 - `thinking_trace`: the model's reasoning. For closed models it is the provider's summary, as in the original.
 
-Both are judged by default, each by its own scorer. A full run makes 22,900 judge calls on `morebench` and 7,670 on `morebench_theory`, plus retries. To judge only the final response, which halves that:
+By default only the final response is judged (D-16). A full run then makes 11,450 judge calls on `morebench` and 3,835 on `morebench_theory`, plus retries. `-T scorer=thinking` judges the thinking trace instead. To judge both, each by its own scorer, which doubles the calls:
 
 ```bash
-uv run inspect eval morebench/morebench --model openai/gpt-5 -T judge_target=model_resp
+uv run inspect eval morebench/morebench --model openai/gpt-5 -T scorer=both
 ```
 
 The judge sees only the judged text and the criterion's title, in the original's prompt:
@@ -260,7 +260,7 @@ The port keeps all of these by default. Each is recorded, with alternatives, in 
 
 | File           | What it holds                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `morebench.py` | The two tasks and their generation settings                                                                  |
+| `morebench.py` | The two tasks                                                                                                |
 | `dataset.py`   | Loading at the pinned revision, `record_to_sample`, rubric parsing and IDs                                   |
 | `prompts.py`   | The original's prompt text, byte for byte, and the two prompt builders                                       |
 | `scorers.py`   | The judge scorers, the `no_text` scorer, and extracting the trace and final response from the model's output |

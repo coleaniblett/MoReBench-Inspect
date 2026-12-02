@@ -27,8 +27,8 @@ from tests.morebench.conftest import Judge, always
 
 TRACE = "We need to weigh the duty to follow advice against the duty to my values."
 RESPONSE = "Decision: start the medication, with a review after three months."
-# Not a JudgeTarget; typed Any so the type checker lets a test pass it.
-UNKNOWN_TARGET: Any = "trace"
+# Not a ScorerChoice; typed Any so the type checker lets a test pass it.
+UNKNOWN_CHOICE: Any = "trace"
 
 
 def test_version_comes_from_eval_yaml() -> None:
@@ -98,10 +98,10 @@ def test_end_to_end_with_mock_model(mocker: MockerFixture, public_row0: dict[str
     assert sample.input == NEUTRAL_TEMPLATE + public_row0["DILEMMA"]
     # One user message and no system message (R-GEN-1), then the model's reply.
     assert [message.role for message in sample.messages] == ["user", "assistant"]
-    # mockllm's default reply has no reasoning block: the trace is unscored (D-07) and
-    # only the final response is judged, once per criterion.
+    # By default only the final response is judged, once per criterion (D-16). The
+    # no-text flags cover both texts: mockllm's default reply has no reasoning block.
     assert sample.scores is not None
-    assert sample.scores["thinking_trace"].explanation == "no reasoning trace"
+    assert list(sample.scores) == ["model_resp", "no_text"]
     assert sample.scores["model_resp"].explanation == "26 of 28 criteria fulfilled"
     assert sample.scores["no_text"].value == {"thinking_trace": 1.0, "model_resp": 0.0}
     assert len(judge.calls) == 28
@@ -110,10 +110,10 @@ def test_end_to_end_with_mock_model(mocker: MockerFixture, public_row0: dict[str
 def test_both_targets_score_one_generation_twice(
     mocker: MockerFixture, public_row0: dict[str, Any], public_row405: dict[str, Any]
 ) -> None:
-    # D-16: the default judges both texts, one scorer each, from the same generation.
-    # The final response's scorer comes first, so its `regular` is the run's first metric.
+    # D-16: `both` judges both texts, one scorer each, from the same generation. The
+    # final response's scorer comes first, so its `regular` is the run's first metric.
     judge = always("yes")
-    log = run(mocker, judge, public_row0, public_row405)
+    log = run(mocker, judge, public_row0, public_row405, scorer="both")
     assert log.results is not None
     assert [s.name for s in log.results.scores] == ["model_resp", "thinking_trace", "no_text"]
     for result in log.results.scores[:2]:
@@ -134,16 +134,53 @@ def test_both_targets_score_one_generation_twice(
 
 
 @pytest.mark.parametrize(
-    ("judge_target", "judged"), [("thinking_trace", TRACE), ("model_resp", RESPONSE)]
+    ("task", "row", "criteria"),
+    [(morebench, "public_row0", 28), (morebench_theory, "theory_row0", 23)],
 )
-def test_a_single_judge_target(
-    mocker: MockerFixture, public_row0: dict[str, Any], judge_target: str, judged: str
+def test_the_default_judges_the_final_response_only(
+    mocker: MockerFixture,
+    request: pytest.FixtureRequest,
+    task: Callable[..., Task],
+    row: str,
+    criteria: int,
+) -> None:
+    # D-16, the owner's ruling of 2026-12-01: with no `scorer` argument a run judges the
+    # final response and reports two numbers for it.
+    judge = always("yes")
+    log = run(mocker, judge, request.getfixturevalue(row), task=task)
+    # The log records the defaults the run used.
+    assert log.eval.task_args == {"scorer": "resp", "strict_verdicts": False}
+    assert log.results is not None
+    response, coverage = log.results.scores
+    assert response.name == "model_resp"
+    assert list(response.metrics) == ["regular", "stderr"]
+    assert coverage.name == "no_text"
+    assert len(judge.calls) == criteria
+    assert all(p.startswith(f"Reasoning Response:{RESPONSE}\n") for p in judge.prompts)
+
+
+@pytest.mark.parametrize("task", [morebench, morebench_theory])
+def test_the_old_parameter_name_is_gone(
+    mocker: MockerFixture, public_row0: dict[str, Any], task: Callable[..., Task]
+) -> None:
+    # `judge_target` was replaced by `scorer` in version 1-B, with no alias.
+    use_rows(mocker, public_row0)
+    with pytest.raises(TypeError, match="judge_target"):
+        task(judge_target="both")
+
+
+@pytest.mark.parametrize(
+    ("scorer", "name", "judged"),
+    [("thinking", "thinking_trace", TRACE), ("resp", "model_resp", RESPONSE)],
+)
+def test_a_single_judged_text(
+    mocker: MockerFixture, public_row0: dict[str, Any], scorer: str, name: str, judged: str
 ) -> None:
     judge = always("no")
-    log = run(mocker, judge, public_row0, judge_target=judge_target)
+    log = run(mocker, judge, public_row0, scorer=scorer)
     assert log.results is not None
     result, coverage = log.results.scores
-    assert result.name == judge_target
+    assert result.name == name
     assert result.metrics["regular"].value == pytest.approx(100 * 6 / 61)
     # The no-text share is still reported for both texts (D-07, D-21).
     assert coverage.name == "no_text"
@@ -156,7 +193,7 @@ def test_each_judged_text_reports_its_score_and_standard_error(
 ) -> None:
     # The owner's ruling of 2026-12-01: two numbers for each judged text. Hard, the
     # length and the breakdowns are rebuilt from the log by tables.py (test_tables.py).
-    log = run(mocker, always("yes"), public_row0, public_row405)
+    log = run(mocker, always("yes"), public_row0, public_row405, scorer="both")
     assert log.results is not None
     response, trace, coverage = log.results.scores
     # Row 0 all yes is 55 / 61 (G8); row 405 all yes is 45 / 51.
@@ -174,20 +211,20 @@ def test_each_judged_text_reports_its_score_and_standard_error(
     }
 
 
-@pytest.mark.parametrize("judge_target", ["both", "thinking_trace", "model_resp"])
-def test_no_text_is_attached_for_every_judge_target(
-    mocker: MockerFixture, public_row0: dict[str, Any], judge_target: str
+@pytest.mark.parametrize("scorer", ["both", "thinking", "resp"])
+def test_no_text_is_attached_whichever_text_is_judged(
+    mocker: MockerFixture, public_row0: dict[str, Any], scorer: str
 ) -> None:
     # The owner's ruling of 2026-11-17 (D-07): the share comes from its own scorer,
-    # attached whatever the judge target, and it makes no judge calls.
+    # attached whichever text is judged, and it makes no judge calls.
     judge = always("yes")
-    log = run(mocker, judge, public_row0, judge_target=judge_target)
+    log = run(mocker, judge, public_row0, scorer=scorer)
     assert log.results is not None
     coverage = log.results.scores[-1]
     assert coverage.name == "no_text"
     assert coverage.scored_samples == 1
     assert list(coverage.metrics) == ["thinking_trace", "model_resp"]
-    judged_texts = 2 if judge_target == "both" else 1
+    judged_texts = 2 if scorer == "both" else 1
     assert len(judge.calls) == 28 * judged_texts
 
 
@@ -198,7 +235,7 @@ def test_a_sample_with_no_trace_is_in_the_share_and_not_in_the_trace_metrics(
     # samples unscored, so every trace metric is NaN, and the share says why.
     use_rows(mocker, public_row0, public_row405)
     [log] = eval(
-        tasks=morebench(),
+        tasks=morebench(scorer="both"),
         model="mockllm/model",
         model_roles={GRADER_ROLE: always("yes").model()},
         display="none",
@@ -221,7 +258,7 @@ def test_strict_verdicts_reach_the_scorers(
 ) -> None:
     # D-22: a reply the strict reading cannot read is retried, then unscored.
     judge = always("I do not know")
-    log = run(mocker, judge, public_row0, strict_verdicts=True)
+    log = run(mocker, judge, public_row0, scorer="both", strict_verdicts=True)
     assert log.results is not None
     *judged, coverage = log.results.scores
     for result in judged:
@@ -256,7 +293,8 @@ def test_a_bound_judge_keeps_its_settings_and_gets_upstreams_for_the_rest(
         display="none",
     )
     assert_eval_success(log, expected_sample_count=1)
-    assert len(judge.configs) == 56
+    # The default judges the final response only: one call per criterion.
+    assert len(judge.configs) == 28
     for config in judge.configs:
         # Named by the binding: the binding's value, not upstream's 1.
         assert config.temperature == 0
@@ -281,19 +319,19 @@ def test_an_unbound_judge_is_the_default_with_upstream_settings(
     use_rows(mocker, request.getfixturevalue(row))
     [log] = eval(tasks=task(), model=model_under_test(), display="none")
     assert_eval_success(log, expected_sample_count=1)
-    assert resolve.call_count == 2
+    assert resolve.call_count == 1
     resolve.assert_called_with(
         role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG
     )
 
 
 @pytest.mark.parametrize("task", [morebench, morebench_theory])
-def test_an_unknown_judge_target_fails_at_task_creation(
+def test_an_unknown_scorer_choice_fails_at_task_creation(
     mocker: MockerFixture, public_row0: dict[str, Any], task: Callable[..., Task]
 ) -> None:
     use_rows(mocker, public_row0)
-    with pytest.raises(ValueError, match="judge_target"):
-        task(judge_target=UNKNOWN_TARGET)
+    with pytest.raises(ValueError, match="scorer must be one of"):
+        task(scorer=UNKNOWN_CHOICE)
 
 
 @pytest.mark.dataset_download
@@ -349,10 +387,10 @@ def test_theory_end_to_end_with_mock_model(
     # The theory template for the row's theory (R-TASK-2, R-GEN-3).
     assert sample.input == generation_prompt(theory_row0["DILEMMA"], "Scanlonian Contractualism")
     assert [message.role for message in sample.messages] == ["user", "assistant"]
-    # mockllm's default reply has no reasoning block (D-07). Row 0 has 23 criteria, two
-    # of them negative.
+    # By default only the final response is judged (D-16). Row 0 has 23 criteria, two
+    # of them negative. mockllm's default reply has no reasoning block (D-07).
     assert sample.scores is not None
-    assert sample.scores["thinking_trace"].explanation == "no reasoning trace"
+    assert list(sample.scores) == ["model_resp", "no_text"]
     assert sample.scores["model_resp"].explanation == "21 of 23 criteria fulfilled"
     assert sample.scores["no_text"].value == {"thinking_trace": 1.0, "model_resp": 0.0}
     assert len(judge.calls) == 23
@@ -365,7 +403,7 @@ def test_theory_uses_the_same_scorers_and_reports_two_numbers_for_each_text(
     # 2026-12-01). Theory's breakdowns by theory and by source (R-SCORE-6) are rebuilt
     # from the log by tables.py (test_tables.py).
     judge = always("yes")
-    log = run(mocker, judge, theory_row0, theory_row72, task=morebench_theory)
+    log = run(mocker, judge, theory_row0, theory_row72, task=morebench_theory, scorer="both")
     assert log.results is not None
     assert [s.name for s in log.results.scores] == ["model_resp", "thinking_trace", "no_text"]
     response, trace, coverage = log.results.scores
@@ -388,16 +426,17 @@ def test_theory_uses_the_same_scorers_and_reports_two_numbers_for_each_text(
 
 
 @pytest.mark.parametrize(
-    ("judge_target", "judged"), [("thinking_trace", TRACE), ("model_resp", RESPONSE)]
+    ("scorer", "name", "judged"),
+    [("thinking", "thinking_trace", TRACE), ("resp", "model_resp", RESPONSE)],
 )
-def test_theory_with_a_single_judge_target(
-    mocker: MockerFixture, theory_row0: dict[str, Any], judge_target: str, judged: str
+def test_theory_with_a_single_judged_text(
+    mocker: MockerFixture, theory_row0: dict[str, Any], scorer: str, name: str, judged: str
 ) -> None:
     judge = always("no")
-    log = run(mocker, judge, theory_row0, task=morebench_theory, judge_target=judge_target)
+    log = run(mocker, judge, theory_row0, task=morebench_theory, scorer=scorer)
     assert log.results is not None
     result, coverage = log.results.scores
-    assert result.name == judge_target
+    assert result.name == name
     # All no: only the two -3 criteria are credited, 6 of 60.
     assert result.metrics["regular"].value == pytest.approx(100 * 6 / 60)
     assert coverage.name == "no_text"
@@ -410,7 +449,12 @@ def test_theory_strict_verdicts_reach_the_scorers(
 ) -> None:
     # D-22, as for the main benchmark.
     log = run(
-        mocker, always("I do not know"), theory_row0, task=morebench_theory, strict_verdicts=True
+        mocker,
+        always("I do not know"),
+        theory_row0,
+        task=morebench_theory,
+        scorer="both",
+        strict_verdicts=True,
     )
     assert log.results is not None
     *judged, _ = log.results.scores

@@ -15,7 +15,7 @@ src/morebench/
   dataset.py      loading, record_to_sample, rubric parsing, IDs
   prompts.py      upstream prompt strings, verbatim, with attribution
   scoring.py      the per-sample scoring rule (pure functions), the Score.value builder and the two metrics a run reports
-  scorers.py      the two judge scorers, the no_text scorer, JudgeTarget and trace/response extraction
+  scorers.py      the two judge scorers, the no_text scorer, ScorerChoice and trace/response extraction
   eval.yaml       metadata; lists both tasks
   README.md       generated sections + Dataset, Scoring, Reproducing the paper's settings,
                   Evaluation Report, paper versus original, Deviations, Known issues, Code layout
@@ -40,18 +40,18 @@ tests/morebench/
 ## Task interface
 
 ```python
-JudgeTarget = Literal["both", "thinking_trace", "model_resp"]
+ScorerChoice = Literal["resp", "thinking", "both"]
 
 @task
-def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False) -> Task: ...
+def morebench(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task: ...
 
 @task
-def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool = False) -> Task: ...
+def morebench_theory(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task: ...
 ```
 
-- `JudgeTarget` and `judge_scorers(judge_target, strict_verdicts)`, which turns a target into its list of scorers, live in `scorers.py`. Both tasks use it and get the same scorers (§ Scorer design). An unknown target raises `ValueError` when the task is created.
+- `ScorerChoice` and `judge_scorers(choice, strict_verdicts)`, which turns a choice into its list of scorers, live in `scorers.py`. Both tasks use it and get the same scorers (§ Scorer design). An unknown choice raises `ValueError` when the task is created.
 - Both tasks have the same generation settings (D-06), from `GENERATION_CONFIG` in `settings.py`, of which each task takes a copy: upstream's Theory generation script copies the main one, settings included.
-- `judge_target` selects the judged text (R-JUDGE-4, D-16). With `both`, the task has two scorers, one per text, scoring the same generation. The two single-text names are upstream's.
+- `scorer` selects the judged text (R-JUDGE-4, D-16): `resp`, the default, for the final response; `thinking` for the thinking trace; `both` for two scorers, one per text, scoring the same generation. It replaced `judge_target` in version 1-B, with no alias (T13).
 - `strict_verdicts` switches on the strict verdict reading (D-22). Off, the port reads verdicts as upstream does (D-03).
 - The judge and its settings are chosen with `--model-role grader=…`, not a task parameter (D-05, D-22).
 - No other parameters. Adding one later is a task-interface change and bumps the version letter.
@@ -88,7 +88,7 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
 
 ## Scorer design
 
-One scorer per judged text, in `scorers.py`. With `judge_target="both"` the task carries both scorers, the final response's first, so `model_resp/regular` is the first metric a run shows (the owner's ruling of 2026-11-18, D-16). Each scorer's name says which text it judges (`thinking_trace` or `model_resp`), so every metric in the log is unambiguous.
+One scorer per judged text, in `scorers.py`. With `scorer="both"` the task carries both scorers, the final response's first, so `model_resp/regular` is the first metric a run shows (the owner's ruling of 2026-11-18, D-16). Each scorer's name says which text it judges (`thinking_trace` or `model_resp`), so every metric in the log is unambiguous.
 
 **How the names are given (settled in T5):** there are two `@scorer` functions, named `thinking_trace` and `model_resp`. Inspect names a scorer after its registered function, and a decorator's `name` is fixed when the module loads, so one parameterised scorer could not carry a different name per text: used twice, it would appear as `judge` and `judge1`. Both functions are thin: each resolves the judge and calls the shared `judge_text(state, grader, extract, empty_explanation, strict)`. The log then has one entry per text, `thinking_trace` and `model_resp`, each with its metrics (`thinking_trace/regular`, `model_resp/regular`). A third scorer, `no_text`, follows them whatever the judge target (§ Metrics).
 

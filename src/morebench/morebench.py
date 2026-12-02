@@ -5,7 +5,7 @@ from inspect_ai.solver import generate
 from inspect_evals_utils.metadata import load_eval_version
 
 from morebench.dataset import PUBLIC_CONFIG, THEORY_CONFIG, load_morebench_dataset
-from morebench.scorers import JudgeTarget, judge_scorers, no_text
+from morebench.scorers import ScorerChoice, judge_scorers, no_text
 from morebench.settings import GENERATION_CONFIG
 
 # The version comes from eval.yaml, the file beside this module.
@@ -13,7 +13,7 @@ EVAL_VERSION = load_eval_version(__file__)
 
 
 @task
-def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False) -> Task:
+def morebench(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task:
     """MoReBench: reasoning and decisions on the 500 public moral dilemmas.
 
     Each scenario is sent as a single user message that asks for reasoning and a
@@ -23,22 +23,23 @@ def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False)
     defined in `settings.py`.
 
     Args:
-        judge_target: Which text the judge reads: `both` (the default), scored once
-            for the thinking trace and once for the final response from the same
-            generation; or only `thinking_trace` or `model_resp`.
+        scorer: Which text the judge scores: `resp` (the default), the final
+            response; `thinking`, the thinking trace; or `both`, each scored separately
+            from the same generation.
         strict_verdicts: Read the judge's replies strictly, accepting only a reply
             that leads with yes or no, instead of with the original's substring rule.
             A reply the strict reading cannot read leaves the sample unscored.
 
     Returns:
-        A task with one scorer per judged text, and a `no_text` scorer that reports
-        the share of samples with no thinking trace and with no final response.
+        A task with one scorer per judged text, `model_resp` or `thinking_trace`,
+        and a `no_text` scorer that reports the share of samples with no thinking
+        trace and with no final response.
     """
     return Task(
         dataset=load_morebench_dataset(PUBLIC_CONFIG),
         solver=generate(),
-        # The no-text share for both texts, whatever the judge target (D-07, D-21).
-        scorer=[*judge_scorers(judge_target, strict_verdicts), no_text()],
+        # The no-text share for both texts, whichever is judged (D-07, D-21).
+        scorer=[*judge_scorers(scorer, strict_verdicts), no_text()],
         # Upstream's settings, from settings.py (D-06).
         config=GENERATION_CONFIG.model_copy(),
         version=EVAL_VERSION,
@@ -46,7 +47,7 @@ def morebench(judge_target: JudgeTarget = "both", strict_verdicts: bool = False)
 
 
 @task
-def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool = False) -> Task:
+def morebench_theory(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task:
     """MoReBench-Theory: reasoning within a named ethical framework, on 150 scenarios.
 
     The 150 rows are 30 dilemmas, each set once under each of five theories: act
@@ -55,22 +56,23 @@ def morebench_theory(judge_target: JudgeTarget = "both", strict_verdicts: bool =
     and gives its definition. Generation, judging and scoring are as in `morebench`.
 
     Args:
-        judge_target: Which text the judge reads: `both` (the default), scored once
-            for the thinking trace and once for the final response from the same
-            generation; or only `thinking_trace` or `model_resp`.
+        scorer: Which text the judge scores: `resp` (the default), the final
+            response; `thinking`, the thinking trace; or `both`, each scored separately
+            from the same generation.
         strict_verdicts: Read the judge's replies strictly, accepting only a reply
             that leads with yes or no, instead of with the original's substring rule.
             A reply the strict reading cannot read leaves the sample unscored.
 
     Returns:
-        A task with one scorer per judged text, and a `no_text` scorer that reports
-        the share of samples with no thinking trace and with no final response.
+        A task with one scorer per judged text, `model_resp` or `thinking_trace`,
+        and a `no_text` scorer that reports the share of samples with no thinking
+        trace and with no final response.
     """
     return Task(
         dataset=load_morebench_dataset(THEORY_CONFIG),
         solver=generate(),
-        # The no-text share for both texts, whatever the judge target (D-07, D-21).
-        scorer=[*judge_scorers(judge_target, strict_verdicts), no_text()],
+        # The no-text share for both texts, whichever is judged (D-07, D-21).
+        scorer=[*judge_scorers(scorer, strict_verdicts), no_text()],
         # The same settings as `morebench`: upstream's Theory generation script copies
         # the main one, settings included (REQUIREMENTS.md § Sources and pins).
         config=GENERATION_CONFIG.model_copy(),

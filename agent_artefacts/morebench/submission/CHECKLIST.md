@@ -115,7 +115,7 @@ Pending T11, except two items that are already met:
 **Control flow.** Met:
 
 - the only limit the task sets is the paper's 10,500 tokens (D-06);
-- a bad `judge_target` or an unknown theory raises `ValueError`;
+- a bad `scorer` choice or an unknown theory raises `ValueError`;
 - the grader, judge target and verdict reading can all be overridden.
 
 **Datasets and variants.**

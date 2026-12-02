@@ -383,8 +383,9 @@ def run_to_log(
     )
     content = [ContentReasoning(reasoning=TRACE), ContentText(text=RESPONSE)]
     reply = ModelOutput.from_message(ChatMessageAssistant(content=content))
+    # Both texts are judged, so the log has a row for each.
     [log] = eval(
-        tasks=task(),
+        tasks=task(scorer="both"),
         model=inspect_get_model("mockllm/model", custom_outputs=lambda *args: reply, memoize=False),
         model_roles={GRADER_ROLE: judge.model()},
         log_dir=str(tmp_path),
