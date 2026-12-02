@@ -185,6 +185,30 @@ def test_the_loader_reads_the_pinned_revision_and_numbers_the_rows(
         assert metadata_of(sample) == {**metadata_of(record_to_sample(row)), "row_index": row_index}
 
 
+def test_a_user_prompt_changes_the_input_and_nothing_else(public_row0: dict[str, Any]) -> None:
+    # The tasks' `user_prompt` parameter (T13). The ID is a hash of the dilemma and the
+    # theory (D-09), so a sample keeps its ID under another prompt.
+    default = record_to_sample(public_row0)
+    custom = record_to_sample(public_row0, user_prompt="{dilemma}\nDecide.")
+    assert custom.input == public_row0["DILEMMA"] + "\nDecide."
+    assert custom.id == default.id
+    assert custom.metadata == default.metadata
+    assert record_to_sample(public_row0, user_prompt=None).input == default.input
+
+
+def test_the_loader_gives_a_user_prompt_to_every_row(
+    mocker: MockerFixture, public_row0: dict[str, Any], public_row405: dict[str, Any]
+) -> None:
+    rows = [public_row0, public_row405]
+    mocker.patch(
+        "morebench.dataset.hf_dataset",
+        side_effect=lambda **kwargs: MemoryDataset([kwargs["sample_fields"](row) for row in rows]),
+    )
+    dataset = load_morebench_dataset(PUBLIC_CONFIG, user_prompt="Scenario: {dilemma}")
+    assert [sample.input for sample in dataset] == [f"Scenario: {row['DILEMMA']}" for row in rows]
+    assert [metadata_of(sample)["row_index"] for sample in dataset] == [0, 1]
+
+
 # ---- against the pinned dataset on Hugging Face --------------------------------
 
 

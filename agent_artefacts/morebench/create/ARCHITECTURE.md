@@ -13,7 +13,7 @@ src/morebench/
   settings.py     the generation settings of the model under test and of the judge, in one place
   tables.py       rebuilds the paper's tables from a log's samples: `python -m morebench.tables LOG... [--check]`
   dataset.py      loading, record_to_sample, rubric parsing, IDs
-  prompts.py      upstream prompt strings, verbatim, with attribution
+  prompts.py      upstream prompt strings, verbatim, with attribution; then what is not upstream's: a caller's user prompt and the fenced judge prompt
   scoring.py      the per-sample scoring rule (pure functions), the Score.value builder and the two metrics a run reports
   scorers.py      the two judge scorers, the no_text scorer, ScorerChoice and trace/response extraction
   eval.yaml       metadata; lists both tasks
@@ -42,11 +42,19 @@ tests/morebench/
 ```python
 ScorerChoice = Literal["resp", "thinking", "both"]
 
-@task
-def morebench(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task: ...
+JudgePromptStyle = Literal["original", "fenced"]
 
 @task
-def morebench_theory(scorer: ScorerChoice = "resp", strict_verdicts: bool = False) -> Task: ...
+def morebench(
+    scorer: ScorerChoice = "resp",
+    strict_verdicts: bool = False,
+    judge_prompt: JudgePromptStyle = "original",
+    user_prompt: str | None = None,
+    system_prompt: str | None = None,
+) -> Task: ...
+
+@task
+def morebench_theory(...) -> Task: ...  # the same parameters
 ```
 
 - `ScorerChoice` and `judge_scorers(choice, strict_verdicts)`, which turns a choice into its list of scorers, live in `scorers.py`. Both tasks use it and get the same scorers (§ Scorer design). An unknown choice raises `ValueError` when the task is created.
@@ -54,7 +62,9 @@ def morebench_theory(scorer: ScorerChoice = "resp", strict_verdicts: bool = Fals
 - `scorer` selects the judged text (R-JUDGE-4, D-16): `resp`, the default, for the final response; `thinking` for the thinking trace; `both` for two scorers, one per text, scoring the same generation. It replaced `judge_target` in version 1-B, with no alias (T13).
 - `strict_verdicts` switches on the strict verdict reading (D-22). Off, the port reads verdicts as upstream does (D-03).
 - The judge and its settings are chosen with `--model-role grader=…`, not a task parameter (D-05, D-22).
-- No other parameters. Adding one later is a task-interface change and bumps the version letter.
+- `judge_prompt` picks the judge's prompt: `original`, upstream's, or `fenced`, which is opt-in and unverified (D-14). `prompts.judge_prompt(text, criterion, style)` builds either, and `judge_scorers` refuses an unknown style when the task is created.
+- `user_prompt` replaces upstream's generation prompt with the caller's template, and `system_prompt` adds a system message; both are None by default (D-25). `user_prompt` goes to `load_morebench_dataset`, which gives it to `record_to_sample`; a template with no `{dilemma}` fails when the task is created.
+- The three prompt parameters were added in T13 (peer review item B3), with `scorer`, under version 1-B. Adding another later is a task-interface change and bumps the version letter.
 - `version=EVAL_VERSION`, read from `eval.yaml` with `load_eval_version(__file__)` as the skeleton does.
 
 ## Dataset loading
@@ -74,7 +84,7 @@ def morebench_theory(scorer: ScorerChoice = "resp", strict_verdicts: bool = Fals
 
 ## Solver design
 
-- `generate()` and nothing else. There is no system message, and the prompt is upstream's byte for byte (R-GEN-1, D-25).
+- By default `generate()` and nothing else. There is no system message, and the prompt is upstream's byte for byte (R-GEN-1, D-25). With the task parameter `system_prompt`, Inspect's `system_message` solver runs first and inserts the caller's system message (`solvers()` in `morebench.py`).
 
 - Generation settings are set on the task, so a user can still override them from the CLI (D-06):
 
@@ -239,7 +249,7 @@ With the marked tests left out, the offline tests still run every line and branc
 | File                | What it proves                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `test_dataset.py`   | `record_to_sample` on a real row; rubric parsing; offline, that the loader asks for the pinned path, config, split and revision and numbers the rows; ID uniqueness; `assert_huggingface_dataset_structure`; the counts in R-DATA-5 and R-DATA-6; Theory's 30 dilemmas, each once under every theory with its own template, and its breakdown values (R-DATA-6, R-SCORE-6).                                                                                             |
-| `test_prompts.py`   | The checksums in R-GEN-4 and R-JUDGE-2.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `test_prompts.py`   | The checksums in R-GEN-4 and R-JUDGE-2. Since T13: the fenced judge prompt's full wording, that it differs from upstream's by the fence alone, and the tag it uses when the judged text contains one; a caller's user prompt.                                                                                                                                                                                                                                           |
 | `test_scoring.py`   | The golden cases below, including G11 (75) and G12 (64.7); a reply count that differs from the rubric is refused; the two judge metrics and the no-text share through the real epoch reducer (lint IETS008), on all-usable, some-usable, none-usable and legitimate-zero inputs.                                                                                                                                                                                        |
 | `test_scorers.py`   | Trace and response extraction; the reasoning-block count; which judge replies are failures (D-04, D-22); one judge call per criterion with the exact prompt; retry, then unscored; a judge error that is not turned into a score; empty trace and empty response, with the stop reason kept; a mocked judge returning yes, no and other text; the strict reading; the `no_text` flags, with no model call.                                                              |
 | `test_morebench.py` | End to end with `mockllm` for both tasks and every judge target, including `both`; that each judged text reports exactly its score and standard error, on both tasks; `no_text` for every judge target, counting a missing trace and not a judge failure; the version test.                                                                                                                                                                                             |

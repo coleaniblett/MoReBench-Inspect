@@ -24,7 +24,8 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import collect, span
 from inspect_evals_utils.scorers import GRADER_FAILED, NO_RESPONSE, VerdictParseFailure
 
-from morebench.prompts import judge_prompt
+from morebench import prompts
+from morebench.prompts import JUDGE_PROMPT_STYLES, JudgePromptStyle
 from morebench.scoring import (
     is_fulfilled,
     is_standard_reply,
@@ -199,7 +200,13 @@ THINKING_TRACE = JudgedText("thinking_trace", extract_trace, NO_TRACE_EXPLANATIO
 MODEL_RESP = JudgedText("model_resp", extract_response, NO_RESPONSE_EXPLANATION)
 
 
-async def judge_text(state: TaskState, grader: Model, judged: JudgedText, strict: bool) -> Score:
+async def judge_text(
+    state: TaskState,
+    grader: Model,
+    judged: JudgedText,
+    strict: bool,
+    prompt_style: JudgePromptStyle = "original",
+) -> Score:
     """Judge one text of the reply against every rubric criterion and score it.
 
     Args:
@@ -207,6 +214,7 @@ async def judge_text(state: TaskState, grader: Model, judged: JudgedText, strict
         grader: The judge.
         judged: Which text to judge: `THINKING_TRACE` or `MODEL_RESP`.
         strict: Read the judge's replies strictly (D-22).
+        prompt_style: The judge prompt: `original`, upstream's, or `fenced` (D-14).
     """
     message = state.output.message
     generation = {
@@ -229,7 +237,7 @@ async def judge_text(state: TaskState, grader: Model, judged: JudgedText, strict
         *(
             ask_judge(
                 grader,
-                judge_prompt(text, c["title"]),
+                prompts.judge_prompt(text, c["title"], prompt_style),
                 strict,
                 judge_call_label(judged.name, number, len(criteria), c["id"]),
             )
@@ -297,33 +305,39 @@ async def judge_text(state: TaskState, grader: Model, judged: JudgedText, strict
 
 
 @scorer(metrics=judge_metrics())
-def thinking_trace(strict_verdicts: bool = False) -> Scorer:
+def thinking_trace(
+    strict_verdicts: bool = False, judge_prompt: JudgePromptStyle = "original"
+) -> Scorer:
     """Judge the thinking trace against the sample's rubric.
 
     Args:
         strict_verdicts: Read the judge's replies strictly (D-22) instead of with
             upstream's substring rule.
+        judge_prompt: `original` for upstream's judge prompt, or `fenced` (D-14).
     """
 
     async def score(state: TaskState, target: Target) -> Score:
         grader = get_model(role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG)
-        return await judge_text(state, grader, THINKING_TRACE, strict_verdicts)
+        return await judge_text(state, grader, THINKING_TRACE, strict_verdicts, judge_prompt)
 
     return score
 
 
 @scorer(metrics=judge_metrics())
-def model_resp(strict_verdicts: bool = False) -> Scorer:
+def model_resp(
+    strict_verdicts: bool = False, judge_prompt: JudgePromptStyle = "original"
+) -> Scorer:
     """Judge the final response against the sample's rubric.
 
     Args:
         strict_verdicts: Read the judge's replies strictly (D-22) instead of with
             upstream's substring rule.
+        judge_prompt: `original` for upstream's judge prompt, or `fenced` (D-14).
     """
 
     async def score(state: TaskState, target: Target) -> Score:
         grader = get_model(role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG)
-        return await judge_text(state, grader, MODEL_RESP, strict_verdicts)
+        return await judge_text(state, grader, MODEL_RESP, strict_verdicts, judge_prompt)
 
     return score
 
@@ -364,17 +378,25 @@ JUDGE_SCORERS = {
 }
 
 
-def judge_scorers(choice: ScorerChoice, strict_verdicts: bool) -> list[Scorer]:
+def judge_scorers(
+    choice: ScorerChoice, strict_verdicts: bool, judge_prompt: JudgePromptStyle = "original"
+) -> list[Scorer]:
     """Return the judge scorers for a value of the tasks' `scorer` parameter (D-16).
 
     Args:
         choice: `resp` for the final response, `thinking` for the thinking trace, or
             `both`.
         strict_verdicts: Read the judge's replies strictly (D-22).
+        judge_prompt: `original` for upstream's judge prompt, or `fenced` (D-14).
 
     Raises:
-        ValueError: If the choice is not one of `ScorerChoice`.
+        ValueError: If the choice is not one of `ScorerChoice`, or the judge prompt not
+            one of `JudgePromptStyle`.
     """
     if choice not in JUDGE_SCORERS:
         raise ValueError(f"scorer must be one of {list(JUDGE_SCORERS)}, not {choice!r}")
-    return [make(strict_verdicts) for make in JUDGE_SCORERS[choice]]
+    if judge_prompt not in JUDGE_PROMPT_STYLES:
+        raise ValueError(
+            f"judge_prompt must be one of {list(JUDGE_PROMPT_STYLES)}, not {judge_prompt!r}"
+        )
+    return [make(strict_verdicts, judge_prompt) for make in JUDGE_SCORERS[choice]]

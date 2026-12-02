@@ -1,6 +1,7 @@
 """Loading MoReBench from Hugging Face and turning its rows into Inspect samples."""
 
 import ast
+from functools import partial
 from typing import Any
 
 from inspect_ai.dataset import Dataset, Sample
@@ -61,18 +62,23 @@ def source_group(dilemma_source: str) -> str:
     return "_".join(dilemma_source.split("_")[:SOURCE_GROUP_TOKENS])
 
 
-def record_to_sample(record: dict[str, Any]) -> Sample:
+def record_to_sample(record: dict[str, Any], user_prompt: str | None = None) -> Sample:
     """Convert one dataset row into an Inspect sample.
 
     The input is the full prompt. There is no target: the rubric in the metadata is the
     ground truth.
+
+    Args:
+        record: One row of the dataset.
+        user_prompt: The tasks' `user_prompt` parameter: a template for the input, or
+            None for upstream's prompt. The sample's ID does not depend on it.
     """
     dilemma = record["DILEMMA"]
     theory = record["THEORY"]
     dilemma_source = record["DILEMMA_SOURCE"]
     return Sample(
         id=create_stable_id(dilemma, theory, prefix=ID_PREFIX),
-        input=generation_prompt(dilemma, theory),
+        input=generation_prompt(dilemma, theory, user_prompt),
         metadata={
             "rubric": parse_rubric(record["RUBRIC"]),
             "dilemma_source": dilemma_source,
@@ -85,11 +91,12 @@ def record_to_sample(record: dict[str, Any]) -> Sample:
     )
 
 
-def load_morebench_dataset(config_name: str) -> Dataset:
+def load_morebench_dataset(config_name: str, user_prompt: str | None = None) -> Dataset:
     """Load one config of MoReBench at the pinned revision.
 
     Args:
         config_name: `morebench_public` or `morebench_theory`.
+        user_prompt: The tasks' `user_prompt` parameter, or None for upstream's prompt.
 
     Returns:
         The samples in the dataset's own order, each with its position in
@@ -100,7 +107,11 @@ def load_morebench_dataset(config_name: str) -> Dataset:
         name=config_name,
         split=DATASET_SPLIT,
         revision=DATASET_REVISION,
-        sample_fields=record_to_sample,
+        sample_fields=(
+            record_to_sample
+            if user_prompt is None
+            else partial(record_to_sample, user_prompt=user_prompt)
+        ),
     )
     # Upstream identifies a scenario by its row position; keep it for cross-reference.
     for row_index, sample in enumerate(dataset):

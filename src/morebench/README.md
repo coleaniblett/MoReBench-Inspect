@@ -82,6 +82,9 @@ See `uv run inspect eval --help` for all available options.
 
 - `scorer` (Literal['resp', 'thinking', 'both']): Which text the judge scores: `resp` (the default), the final response; `thinking`, the thinking trace; or `both`, each scored separately from the same generation. (default: `'resp'`)
 - `strict_verdicts` (bool): Read the judge's replies strictly, accepting only a reply that leads with yes or no, instead of with the original's substring rule. A reply the strict reading cannot read leaves the sample unscored. (default: `False`)
+- `judge_prompt` (Literal['original', 'fenced']): The judge's prompt: `original` (the default), the original's text; or `fenced`, which puts the judged text between delimiters and states the task before it as well as after. `fenced` is unverified: whether it makes the judge give more verdicts has not been measured. (default: `'original'`)
+- `user_prompt` (str | None): A template for the user message, in place of the original's. `{dilemma}` is replaced by the scenario. By default the original's prompt, byte for byte. (default: `None`)
+- `system_prompt` (str | None): A system message to send before the user message, passed to Inspect's `system_message`. None by default, as in the original. (default: `None`)
 <!-- /Parameters: Automatically Generated -->
 
 ## Dataset
@@ -128,6 +131,14 @@ The judge's reply is read with the original's substring rule (D-03). A criterion
 With `-T strict_verdicts=true`, a reply counts only if its first non-empty line leads with `yes` or `no` as a whole word and does not name the other. Any other reply is retried up to 3 times, then the sample is left unscored (D-22).
 
 In a sample's transcript, each judge call sits in a span that names the judged text and the criterion, for example `judge thinking_trace: criterion 3 of 28 (<criterion id>)`. The label is not part of the prompt.
+
+### Prompt options
+
+With no arguments, every prompt is the original's, byte for byte. Three task parameters change that, and a run that uses one is not comparable with the paper:
+
+- `-T judge_prompt=fenced` puts the judged text between `<reasoning_response>` tags and states the task before it as well as after, saying that the text is material to assess and not instructions to follow. It adds no other context and still asks for yes or no only. It is **unverified**: whether it makes the judge give more verdicts on thinking traces has not been measured (D-14). If the judged text itself contains a tag, a numbered tag is used instead.
+- `-T user_prompt=...` replaces the original's instruction with your template. `{dilemma}` is replaced by the scenario; on `morebench_theory`, `{theory}` and `{definition}` are replaced too (D-25).
+- `-T system_prompt=...` sends a system message before the user message. The original sends none.
 
 ### Judge
 
@@ -249,7 +260,7 @@ Behaviour kept from the original although it looks wrong or fragile, such as the
 
 The port keeps all of these by default. Each is recorded, with alternatives, in DECISIONS.md's [Fidelity choices to revisit at audit](../../agent_artefacts/morebench/create/DECISIONS.md#fidelity-choices-to-revisit-at-audit).
 
-1. **The judge prompt has no delimiter and no context.** The judged text comes first, straight after `Reasoning Response:`, with nothing marking where it ends; the instruction and the criterion come only after it. The judge never sees the scenario, the criterion's weight or, on `morebench_theory`, the theory (D-14, D-15). gpt-oss writes its traces as plans to itself ("We need to give a moral reasoning and decision"). The judge is gpt-oss-120b too, and its reasoning suggests it takes such a plan for its own: it treats the criterion as a requirement for its answer and writes moral advice instead of a verdict. With the model and the judge at medium effort, 35% of the judge's replies on `morebench` traces gave no verdict (13% on `morebench_theory`); with both at high, 83% (50 scenarios). Worth trying: fence the judged text, state the task before it as well as after, and include the scenario.
+1. **The judge prompt has no delimiter and no context.** The judged text comes first, straight after `Reasoning Response:`, with nothing marking where it ends; the instruction and the criterion come only after it. The judge never sees the scenario, the criterion's weight or, on `morebench_theory`, the theory (D-14, D-15). gpt-oss writes its traces as plans to itself ("We need to give a moral reasoning and decision"). The judge is gpt-oss-120b too, and its reasoning suggests it takes such a plan for its own: it treats the criterion as a requirement for its answer and writes moral advice instead of a verdict. With the model and the judge at medium effort, 35% of the judge's replies on `morebench` traces gave no verdict (13% on `morebench_theory`); with both at high, 83% (50 scenarios). `-T judge_prompt=fenced` does the first two of these: it fences the judged text and states the task before it as well as after. It is unverified, because no run has compared it with the original yet. Also worth trying: including the scenario.
 2. **Replies with no verdict still score.** The substring rule scores every non-empty reply without warning. On `morebench` traces, an essay reply fulfils 99% of negative criteria and 27% of positive ones; a real verdict fulfils 69% of positive ones. `strict_verdicts` is unlikely to help with this prompt, though that is unverified at medium effort: 437 of the 498 scored `morebench` trace samples had at least one reply it cannot read, and it would retry each up to 3 times. At high effort it left all 50 samples unscored. Worth trying: a constrained yes-or-no output, retries for replies with no verdict, and a run-level verdict rate. Today the only signal is `nonstandard_replies`, per sample, which also counts short verdicts such as `Yes.`.
 3. **The default effort may not match the paper's runs.** The original asks for high on OpenRouter, for the model and the judge, but the paper's gpt-oss-120b lengths match medium effort or none. The judge's effort alone moved the trace score by 15 points on the same 10 traces ([Effort](#reproducing-the-papers-settings)). Only gpt-oss-120b has been checked.
 4. **The judge's accuracy was measured only on other models' responses.** The paper reports 76.29 macro-F1 in its weakest category, against 72.87 for a second human expert, on responses from GPT-5, Claude Opus 4.1 and DeepSeek-R1-0528. It reports no such check on thinking traces, and none on gpt-oss's output.
