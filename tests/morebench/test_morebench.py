@@ -18,10 +18,10 @@ from pytest_inspect_evals.assertions import assert_eval_success
 from pytest_mock import MockerFixture
 
 from morebench import morebench, morebench_theory
-from morebench.dataset import PUBLIC_CONFIG, THEORY_CONFIG, record_to_sample
+from morebench.dataset import PUBLIC_CONFIG, THEORY_CONFIG, parse_rubric, record_to_sample
 from morebench.morebench import EVAL_VERSION
-from morebench.prompts import NEUTRAL_TEMPLATE, generation_prompt
-from morebench.scorers import GRADER_ROLE
+from morebench.prompts import NEUTRAL_TEMPLATE, generation_prompt, judge_prompt
+from morebench.scorers import GRADER_ROLE, JUDGE_SPAN_TYPE, judge_call_label
 from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG, GENERATION_CONFIG
 from tests.morebench.conftest import Judge, always
 
@@ -276,6 +276,73 @@ def test_strict_verdicts_reach_the_scorers(
         assert isinstance(score.value, float)
         assert math.isnan(score.value)
         assert score.reason == "grader_failed"
+
+
+def judge_calls_by_span(log: EvalLog) -> dict[str, list[str]]:
+    """Return each judge span's name with the prompts of the model calls inside it."""
+    assert log.samples is not None
+    [sample] = log.samples
+    spans = {
+        event.id: event.name
+        for event in sample.events
+        if event.event == "span_begin" and event.type == JUDGE_SPAN_TYPE
+    }
+    calls: dict[str, list[str]] = {name: [] for name in spans.values()}
+    # Every span has its own name, so a name identifies one judge call and its retries.
+    assert len(calls) == len(spans)
+    for event in sample.events:
+        if event.event == "model" and event.role == GRADER_ROLE:
+            # Each judge call sits directly inside a judge span.
+            assert event.span_id in spans
+            prompt = event.input[-1].text
+            if prompt.startswith("attachment://"):
+                prompt = sample.attachments[prompt.removeprefix("attachment://")]
+            calls[spans[event.span_id]].append(prompt)
+    return calls
+
+
+def test_each_judge_call_is_labelled_with_its_text_and_criterion(
+    mocker: MockerFixture, public_row0: dict[str, Any]
+) -> None:
+    # Peer review item A5: both texts' judge prompts start with `Reasoning Response:`,
+    # so the transcript names the judged text and the criterion on a span around each
+    # call. The prompt itself is upstream's, byte for byte.
+    judge = always("yes")
+    log = run(mocker, judge, public_row0, scorer="both")
+    calls = judge_calls_by_span(log)
+    criteria = parse_rubric(public_row0["RUBRIC"])
+    assert len(criteria) == 28
+    expected = {
+        judge_call_label(name, number, 28, criterion["id"]): [
+            judge_prompt(text, criterion["title"])
+        ]
+        for name, text in (("model_resp", RESPONSE), ("thinking_trace", TRACE))
+        for number, criterion in enumerate(criteria, start=1)
+    }
+    assert calls == expected
+    assert len(calls) == 56
+    # The label is in the transcript only: no prompt mentions it.
+    assert not any("judge model_resp" in p or "judge thinking_trace" in p for p in judge.prompts)
+
+
+def test_a_judge_call_label() -> None:
+    label = judge_call_label("thinking_trace", 3, 28, "5cd642ec-536b-49e5-b09d-30bc8eebc41f")
+    assert label == "judge thinking_trace: criterion 3 of 28 (5cd642ec-536b-49e5-b09d-30bc8eebc41f)"
+
+
+def test_a_retried_judge_call_stays_under_one_label(
+    mocker: MockerFixture, public_row0: dict[str, Any]
+) -> None:
+    # D-04: an empty reply is asked again. The retry is the same judge call, so it sits
+    # in the same span, with the same prompt.
+    judge = Judge(lambda criterion, attempt: "" if attempt == 0 else "yes")
+    log = run(mocker, judge, public_row0)
+    calls = judge_calls_by_span(log)
+    assert len(calls) == 28
+    for name, prompts in calls.items():
+        assert name.startswith("judge model_resp: criterion ")
+        assert len(prompts) == 2
+        assert prompts[0] == prompts[1]
 
 
 def test_a_bound_judge_keeps_its_settings_and_gets_upstreams_for_the_rest(

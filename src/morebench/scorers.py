@@ -21,7 +21,7 @@ from inspect_ai.model import (
 )
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState
-from inspect_ai.util import collect
+from inspect_ai.util import collect, span
 from inspect_evals_utils.scorers import GRADER_FAILED, NO_RESPONSE, VerdictParseFailure
 
 from morebench.prompts import judge_prompt
@@ -52,6 +52,9 @@ JUDGE_RETRIES = 3
 # Explanations for a sample whose judged text is empty (D-07, D-21).
 NO_TRACE_EXPLANATION = "no reasoning trace"
 NO_RESPONSE_EXPLANATION = "no response"
+
+# The type of the transcript span around each judge call.
+JUDGE_SPAN_TYPE = "judge"
 
 
 def reasoning_text(block: ContentReasoning) -> str:
@@ -128,26 +131,44 @@ def reply_problem(text: str, strict: bool) -> str | None:
     return None
 
 
-async def ask_judge(grader: Model, prompt: str, strict: bool) -> JudgeReply:
+def judge_call_label(judged_text: str, number: int, total: int, criterion_id: str) -> str:
+    """Return the transcript label of one judge call: the judged text and the criterion.
+
+    Args:
+        judged_text: The name of the judged text, which is its scorer's name.
+        number: The criterion's position in the sample's rubric, from 1.
+        total: How many criteria the rubric has.
+        criterion_id: The criterion's ID in the dataset.
+    """
+    return f"judge {judged_text}: criterion {number} of {total} ({criterion_id})"
+
+
+async def ask_judge(grader: Model, prompt: str, strict: bool, label: str) -> JudgeReply:
     """Ask the judge about one criterion, retrying an unusable reply.
 
     Retries resend the same prompt with the cache off, so a cached reply is never
     served again. An error from the model API is not caught: Inspect has already
     retried it, and the sample then fails as upstream's row does (D-04).
+
+    The call and its retries sit in a transcript span named `label`, so a reader of the
+    transcript can tell which text and which criterion each judge call is about. Both
+    judged texts' prompts start with upstream's `Reasoning Response:`, and the label is
+    kept out of the prompt, which is sent unchanged.
     """
     text = ""
     problem = None
-    for attempt in range(1 + JUDGE_RETRIES):
-        if attempt == 0:
-            output = await grader.generate(prompt)
-        else:
-            output = await grader.generate(prompt, cache=False)
-        # The reply's text blocks only, never its reasoning, as upstream reads
-        # `message.content` (D-03).
-        text = output.completion
-        problem = reply_problem(text, strict)
-        if problem is None:
-            return JudgeReply(text=text, attempts=attempt + 1, problem=None)
+    async with span(label, type=JUDGE_SPAN_TYPE):
+        for attempt in range(1 + JUDGE_RETRIES):
+            if attempt == 0:
+                output = await grader.generate(prompt)
+            else:
+                output = await grader.generate(prompt, cache=False)
+            # The reply's text blocks only, never its reasoning, as upstream reads
+            # `message.content` (D-03).
+            text = output.completion
+            problem = reply_problem(text, strict)
+            if problem is None:
+                return JudgeReply(text=text, attempts=attempt + 1, problem=None)
     return JudgeReply(text=text, attempts=1 + JUDGE_RETRIES, problem=problem)
 
 
@@ -158,20 +179,33 @@ def reasoning_blocks(message: ChatMessageAssistant) -> int:
     return sum(isinstance(block, ContentReasoning) for block in message.content)
 
 
-async def judge_text(
-    state: TaskState,
-    grader: Model,
-    extract: Callable[[ChatMessageAssistant], str],
-    empty_explanation: str,
-    strict: bool,
-) -> Score:
+@dataclass(frozen=True)
+class JudgedText:
+    """One of the two texts of a reply that the judge can score.
+
+    Attributes:
+        name: Upstream's name for the text: its scorer's name, and the label on its
+            judge calls in the transcript.
+        extract: Reads the text out of the model's reply.
+        empty_explanation: The explanation of a sample whose text is empty.
+    """
+
+    name: str
+    extract: Callable[[ChatMessageAssistant], str]
+    empty_explanation: str
+
+
+THINKING_TRACE = JudgedText("thinking_trace", extract_trace, NO_TRACE_EXPLANATION)
+MODEL_RESP = JudgedText("model_resp", extract_response, NO_RESPONSE_EXPLANATION)
+
+
+async def judge_text(state: TaskState, grader: Model, judged: JudgedText, strict: bool) -> Score:
     """Judge one text of the reply against every rubric criterion and score it.
 
     Args:
         state: The sample after generation.
         grader: The judge.
-        extract: `extract_trace` or `extract_response`.
-        empty_explanation: The explanation when the text is empty.
+        judged: Which text to judge: `THINKING_TRACE` or `MODEL_RESP`.
         strict: Read the judge's replies strictly (D-22).
     """
     message = state.output.message
@@ -179,17 +213,28 @@ async def judge_text(
         "stop_reason": state.output.stop_reason,
         "reasoning_blocks": reasoning_blocks(message),
     }
-    text = extract(message)
+    text = judged.extract(message)
     if not text:
         # D-07 and D-21: nothing to judge, so no judge calls and no score.
         return Score.unscored(
-            reason=NO_RESPONSE, answer=text, explanation=empty_explanation, metadata=generation
+            reason=NO_RESPONSE,
+            answer=text,
+            explanation=judged.empty_explanation,
+            metadata=generation,
         )
 
     criteria: list[dict[str, Any]] = state.metadata["rubric"]
     # One call per criterion, all at once (R-JUDGE-1, R-JUDGE-7).
     replies = await collect(
-        *(ask_judge(grader, judge_prompt(text, c["title"]), strict) for c in criteria)
+        *(
+            ask_judge(
+                grader,
+                judge_prompt(text, c["title"]),
+                strict,
+                judge_call_label(judged.name, number, len(criteria), c["id"]),
+            )
+            for number, c in enumerate(criteria, start=1)
+        )
     )
     failed = [
         {"criterion_id": c["id"], "reply": r.text, "problem": r.problem}
@@ -262,7 +307,7 @@ def thinking_trace(strict_verdicts: bool = False) -> Scorer:
 
     async def score(state: TaskState, target: Target) -> Score:
         grader = get_model(role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG)
-        return await judge_text(state, grader, extract_trace, NO_TRACE_EXPLANATION, strict_verdicts)
+        return await judge_text(state, grader, THINKING_TRACE, strict_verdicts)
 
     return score
 
@@ -278,9 +323,7 @@ def model_resp(strict_verdicts: bool = False) -> Scorer:
 
     async def score(state: TaskState, target: Target) -> Score:
         grader = get_model(role=GRADER_ROLE, default=DEFAULT_GRADER, config=DEFAULT_GRADER_CONFIG)
-        return await judge_text(
-            state, grader, extract_response, NO_RESPONSE_EXPLANATION, strict_verdicts
-        )
+        return await judge_text(state, grader, MODEL_RESP, strict_verdicts)
 
     return score
 

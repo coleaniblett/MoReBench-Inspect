@@ -127,6 +127,8 @@ The judge's reply is read with the original's substring rule (D-03). A criterion
 
 With `-T strict_verdicts=true`, a reply counts only if its first non-empty line leads with `yes` or `no` as a whole word and does not name the other. Any other reply is retried up to 3 times, then the sample is left unscored (D-22).
 
+In a sample's transcript, each judge call sits in a span that names the judged text and the criterion, for example `judge thinking_trace: criterion 3 of 28 (<criterion id>)`. The label is not part of the prompt.
+
 ### Judge
 
 The default judge is `openrouter/openai/gpt-oss-120b` with the original's settings: temperature 1, top-p 1, a 10,500-token limit and high reasoning effort (D-05). It runs in Inspect's `grader` role. To change it, bind that role with `--model-role`; any setting you leave out keeps the original's value (D-22):
