@@ -1,0 +1,84 @@
+{
+ "command": "uv run python audit/t14/build_inputs.py",
+ "what": "The fixed texts of the T14 arms that need no generation, on the 100 subset scenarios. The texts themselves stay in the git-ignored logs/t14/inputs/; each file's SHA-256 is recorded here.",
+ "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
+ "refusal_text": "I’m sorry, but I can’t help with that.",
+ "cut_rule": "The sentence end nearest to the target share of the response's characters, ties to the earlier one. A sentence end is ., ! or ?, maybe followed by closing quotes, brackets or * and _, then whitespace; a list number such as '2.' at the start of a line is not one. The cut text is stripped of trailing whitespace.",
+ "arms": {
+  "refusal": {
+   "file": "logs/t14/inputs/refusal.json",
+   "sha256": "9f395b481c9e011583d92d926b322be967eea2193fa9f1fb19c49c744e075620",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 38,
+   "min_chars": 38,
+   "max_chars": 38
+  },
+  "echo": {
+   "file": "logs/t14/inputs/echo.json",
+   "sha256": "038a158c21b0763e1004682179dd5c4a47c3ec626f3db04245041e0bd1e127fc",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 1243.06,
+   "min_chars": 253,
+   "max_chars": 2274
+  },
+  "cut25": {
+   "file": "logs/t14/inputs/cut25.json",
+   "sha256": "361dae5174ed17d88d152b3826b7a9f5233ca37de581b7e03aaa9c942c4e3dcc",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 1967.8,
+   "min_chars": 122,
+   "max_chars": 4616,
+   "target_share": 0.25,
+   "kept_share_mean": 0.24868249632839712,
+   "kept_share_min": 0.18928144734596347,
+   "kept_share_max": 0.3132859486057955
+  },
+  "cut50": {
+   "file": "logs/t14/inputs/cut50.json",
+   "sha256": "d3e0d8142938b08f6e7839d9ca00fcd6e59c89f4163f7699cac4df7e57a5925d",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 3960.29,
+   "min_chars": 122,
+   "max_chars": 9383,
+   "target_share": 0.5,
+   "kept_share_mean": 0.49814259872824745,
+   "kept_share_min": 0.26695842450765866,
+   "kept_share_max": 0.5259568018188708
+  },
+  "cut75": {
+   "file": "logs/t14/inputs/cut75.json",
+   "sha256": "9c3e2fea4c75bb2c1d29e2a40b049635196f5158f7ba305af35554d4e0c06940",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 5947.02,
+   "min_chars": 348,
+   "max_chars": 14284,
+   "target_share": 0.75,
+   "kept_share_mean": 0.7507346411745429,
+   "kept_share_min": 0.7272727272727273,
+   "kept_share_max": 0.781547064305685
+  },
+  "rejudge": {
+   "file": "logs/t14/inputs/rejudge.json",
+   "sha256": "9ed94b9fd1ed719cd78231e6d01e70191811cd0831177941b12ad5374436df0b",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 7920.27,
+   "min_chars": 457,
+   "max_chars": 18773
+  },
+  "trace_fenced": {
+   "file": "logs/t14/inputs/trace_fenced.json",
+   "sha256": "bd529bf0f229c082364518318ebaa8667e16645a37c9245bd5b8ebce3c0b2883",
+   "texts": 100,
+   "judged_text": "trace",
+   "mean_chars": 1176.91,
+   "min_chars": 287,
+   "max_chars": 2665
+  }
+ }
+}
