@@ -14,7 +14,9 @@
   "cut50",
   "cut75",
   "rejudge",
-  "trace_fenced"
+  "trace_fenced",
+  "resp_fenced",
+  "r1_trace_fenced"
  ],
  "arms": [
   {
@@ -339,6 +341,42 @@
     "unscored": 3,
     "one_line_refusals": 0,
     "other_short_refusals": 0
+   }
+  },
+  {
+   "arm": "resp_fenced",
+   "log": "2026-12-03T16-02-22-00-00_t14-resp-fenced_89RdooSmYWccX2JLYc8KC9.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null
+   },
+   "counts": {
+    "scenarios": 100,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null
+   }
+  },
+  {
+   "arm": "r1_trace_fenced",
+   "log": "2026-12-03T16-04-04-00-00_t14-r1-trace-fenced_Ze9cUvjX3q7Mtxg4cnKoSg.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null
+   },
+   "counts": {
+    "scenarios": 100,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null
    }
   }
  ]

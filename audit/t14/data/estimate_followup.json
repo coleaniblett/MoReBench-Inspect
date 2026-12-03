@@ -1,0 +1,67 @@
+{
+ "command": "uv run python audit/t14/estimate_followup.py",
+ "what": "The cost of the follow-up's two fenced arms (2026-12-03), from the full run's own tokens. Billed = cost at the 2026-11-23 list price times what the key has been billed per dollar of logged cost so far. The high case doubles the judge's output per call.",
+ "prices_usd_per_million": {
+  "today (OpenRouter list, 2026-12-02)": {
+   "input": 0.03,
+   "output": 0.187
+  },
+  "2026-11-23 (OpenRouter list, README)": {
+   "input": 0.05,
+   "output": 0.25
+  }
+ },
+ "billed_per_logged_dollar": 1.9167412930854748,
+ "spent_so_far": {
+  "key": 10.701963812,
+  "logged": 5.5834159
+ },
+ "arms": [
+  {
+   "arm": "resp_fenced",
+   "estimated_from": "rejudge",
+   "judge_calls": 2360,
+   "criteria": 2348,
+   "prompt_chars": {
+    "base": 19375658,
+    "new": 20249114
+   },
+   "tokens": {
+    "prompt_tokens": 4469101,
+    "output_tokens": 477879,
+    "reasoning_tokens": 0
+   },
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.22343640299999998,
+    "2026-11-23 (OpenRouter list, README)": 0.34292480000000003
+   },
+   "billed_expected": 0.6572981245830779,
+   "billed_high": 0.8862907276826764
+  },
+  {
+   "arm": "r1_trace_fenced",
+   "estimated_from": "trace_fenced",
+   "judge_calls": 2348,
+   "criteria": 2348,
+   "prompt_chars": {
+    "base": 4152755,
+    "new": 6706294
+   },
+   "tokens": {
+    "prompt_tokens": 1519344,
+    "output_tokens": 374235,
+    "reasoning_tokens": 0
+   },
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.11556226500000001,
+    "2026-11-23 (OpenRouter list, README)": 0.16952595
+   },
+   "billed_expected": 0.3249373886145436,
+   "billed_high": 0.5042653080690043
+  }
+ ],
+ "totals": {
+  "billed_expected": 0.9822355131976215,
+  "billed_high": 1.3905560357516806
+ }
+}

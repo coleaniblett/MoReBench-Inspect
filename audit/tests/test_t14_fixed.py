@@ -49,19 +49,30 @@ def test_fixed_response_reaches_the_judge_byte_for_byte(fixture_samples, respons
         ) / sum(abs(c["weight"]) for c in sample.metadata["rubric"])
 
 
-def test_fixed_trace_reaches_the_fenced_judge_byte_for_byte(fixture_samples) -> None:
+@pytest.mark.parametrize(
+    ("arm", "judged", "scorer"),
+    [
+        ("trace_fenced", TRACE, "thinking_trace"),
+        ("r1_trace_fenced", TRACE, "thinking_trace"),
+        ("resp_fenced", RESPONSE, "model_resp"),
+    ],
+)
+def test_fenced_arms_reach_the_fenced_judge_byte_for_byte(
+    fixture_samples, arm, judged, scorer
+) -> None:
     judge = always("no")
-    task = fixed_task("trace_fenced", fixture_samples, texts_for(fixture_samples, RESPONSE, TRACE))
+    task = fixed_task(arm, fixture_samples, texts_for(fixture_samples, RESPONSE, TRACE))
     [log] = eval(
         task, model="mockllm/model", model_roles={GRADER_ROLE: judge.model()}, display="none"
     )
     assert log.status == "success"
     expected = sorted(
-        fenced_judge_prompt(TRACE, t) for s in fixture_samples for t in rubric_titles(s)
+        fenced_judge_prompt(judged, t) for s in fixture_samples for t in rubric_titles(s)
     )
     assert sorted(judge.prompts) == expected
     assert_only_judge_calls(log)
-    assert {s.scores["thinking_trace"].answer for s in log.samples} == {TRACE}
+    assert {s.scores[scorer].answer for s in log.samples} == {judged}
+    assert list(log.samples[0].scores) == [scorer]
 
 
 def test_fixed_message_round_trips_through_the_port_extractors() -> None:

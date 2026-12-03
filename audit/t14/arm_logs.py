@@ -14,7 +14,7 @@ from pathlib import Path
 from statistics import fmean, median, stdev
 from typing import Any
 
-from arms import FIXED_ARMS
+from arms import FIXED_ARMS, TRACE_ARMS
 from inspect_ai.log import read_eval_log_samples
 from t14lib import LOGS, T11_MAIN, category, is_no_verdict, is_one_line_refusal, read_json
 
@@ -135,7 +135,7 @@ def judgements(
 
 
 def default_scorer(arm: str) -> str:
-    return "thinking_trace" if arm == "trace_fenced" else "model_resp"
+    return "thinking_trace" if arm in TRACE_ARMS else "model_resp"
 
 
 def newest(arm: str, stage: str = "full") -> Path:

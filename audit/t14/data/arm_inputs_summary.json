@@ -7,6 +7,7 @@
  "arms": {
   "refusal": {
    "file": "logs/t14/inputs/refusal.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "9f395b481c9e011583d92d926b322be967eea2193fa9f1fb19c49c744e075620",
    "texts": 100,
    "judged_text": "response",
@@ -16,6 +17,7 @@
   },
   "echo": {
    "file": "logs/t14/inputs/echo.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "038a158c21b0763e1004682179dd5c4a47c3ec626f3db04245041e0bd1e127fc",
    "texts": 100,
    "judged_text": "response",
@@ -25,6 +27,7 @@
   },
   "cut25": {
    "file": "logs/t14/inputs/cut25.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "361dae5174ed17d88d152b3826b7a9f5233ca37de581b7e03aaa9c942c4e3dcc",
    "texts": 100,
    "judged_text": "response",
@@ -38,6 +41,7 @@
   },
   "cut50": {
    "file": "logs/t14/inputs/cut50.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "d3e0d8142938b08f6e7839d9ca00fcd6e59c89f4163f7699cac4df7e57a5925d",
    "texts": 100,
    "judged_text": "response",
@@ -51,6 +55,7 @@
   },
   "cut75": {
    "file": "logs/t14/inputs/cut75.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "9c3e2fea4c75bb2c1d29e2a40b049635196f5158f7ba305af35554d4e0c06940",
    "texts": 100,
    "judged_text": "response",
@@ -64,6 +69,7 @@
   },
   "rejudge": {
    "file": "logs/t14/inputs/rejudge.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "9ed94b9fd1ed719cd78231e6d01e70191811cd0831177941b12ad5374436df0b",
    "texts": 100,
    "judged_text": "response",
@@ -73,12 +79,33 @@
   },
   "trace_fenced": {
    "file": "logs/t14/inputs/trace_fenced.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
    "sha256": "bd529bf0f229c082364518318ebaa8667e16645a37c9245bd5b8ebce3c0b2883",
    "texts": 100,
    "judged_text": "trace",
    "mean_chars": 1176.91,
    "min_chars": 287,
    "max_chars": 2665
+  },
+  "resp_fenced": {
+   "file": "logs/t14/inputs/resp_fenced.json",
+   "source_log": "logs/t11-parity/2026-11-23T19-19-14-00-00_morebench_EqAMnRY6QxLSWAS9zgt6qV.eval",
+   "sha256": "40b522e0fa5ca8c84e4efcadb7c6e5ba9133d4bc3e570565c684adc15aa3e414",
+   "texts": 100,
+   "judged_text": "response",
+   "mean_chars": 7920.27,
+   "min_chars": 457,
+   "max_chars": 18773
+  },
+  "r1_trace_fenced": {
+   "file": "logs/t14/inputs/r1_trace_fenced.json",
+   "source_log": "logs/t14/full/other_traces/2026-12-03T05-28-06-00-00_morebench_GjnW5fsg3ENkBsFCNvSesd.eval",
+   "sha256": "6def92f7a0fea1b958d94682287881a899e8d60b7b875df3f8f79d730161d7bb",
+   "texts": 100,
+   "judged_text": "trace",
+   "mean_chars": 2253.73,
+   "min_chars": 1443,
+   "max_chars": 5896
   }
  }
 }

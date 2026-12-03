@@ -1,5 +1,5 @@
 {
- "command": "uv run python audit/t14/run_arms.py <smoke | full fixed | generate | trace | other>",
+ "command": "uv run python audit/t14/run_arms.py <smoke | full fixed | generate | trace | other | fence2>",
  "cap_usd": 15.0,
  "guard_price": "2026-11-23 (OpenRouter list, README)",
  "prices_usd_per_million": {
@@ -1837,14 +1837,214 @@
    "estimate_usd_as_billed": 1.8661360647132197,
    "key_spend_before": 9.73774608,
    "key_spend_after": 10.657951283
+  },
+  {
+   "stage": "smoke",
+   "arm": "resp_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=resp_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--reasoning-effort",
+    "medium",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--model-role",
+    "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t14/smoke/resp_fenced"
+   ],
+   "log": "logs/t14/smoke/resp_fenced/2026-12-03T16-01-08-00-00_t14-resp-fenced_Uf8w59ZaCj9dvn9XipinYd.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-03T16:00:59+00:00",
+   "finished": "2026-12-03T16:01:17+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 97543,
+     "output_tokens": 11546,
+     "reasoning_tokens": 5585
+    }
+   },
+   "cost_usd": {
+    "today (OpenRouter list, 2026-12-02)": 0.005085392,
+    "2026-11-23 (OpenRouter list, README)": 0.00776365
+   },
+   "estimate_usd_as_billed": 0.019718943737492337,
+   "key_spend_before": 10.701963812,
+   "key_spend_after": 10.701963812
+  },
+  {
+   "stage": "smoke",
+   "arm": "r1_trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=r1_trace_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--reasoning-effort",
+    "medium",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--model-role",
+    "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t14/smoke/r1_trace_fenced"
+   ],
+   "log": "logs/t14/smoke/r1_trace_fenced/2026-12-03T16-01-24-00-00_t14-r1-trace-fenced_dRacKyyujRaq7k8xw49SUZ.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-03T16:01:17+00:00",
+   "finished": "2026-12-03T16:01:32+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 34789,
+     "output_tokens": 9522,
+     "reasoning_tokens": 8088
+    }
+   },
+   "cost_usd": {
+    "today (OpenRouter list, 2026-12-02)": 0.0028242840000000003,
+    "2026-11-23 (OpenRouter list, README)": 0.00411995
+   },
+   "estimate_usd_as_billed": 0.0097345858733597,
+   "key_spend_before": 10.701963812,
+   "key_spend_after": 10.701963812
+  },
+  {
+   "stage": "full",
+   "arm": "resp_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=resp_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--reasoning-effort",
+    "medium",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--model-role",
+    "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t14/full/resp_fenced"
+   ],
+   "log": "logs/t14/full/resp_fenced/2026-12-03T16-02-22-00-00_t14-resp-fenced_89RdooSmYWccX2JLYc8KC9.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 100,
+   "started": "2026-12-03T16:02:15+00:00",
+   "finished": "2026-12-03T16:03:57+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 4434389,
+     "output_tokens": 431560,
+     "reasoning_tokens": 455923
+    }
+   },
+   "cost_usd": {
+    "today (OpenRouter list, 2026-12-02)": 0.21373339,
+    "2026-11-23 (OpenRouter list, README)": 0.32960945
+   },
+   "estimate_usd_as_billed": 0.6559021192408624,
+   "key_spend_before": 10.701963812,
+   "key_spend_after": 11.214728139
+  },
+  {
+   "stage": "full",
+   "arm": "r1_trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=r1_trace_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--reasoning-effort",
+    "medium",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--model-role",
+    "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t14/full/r1_trace_fenced"
+   ],
+   "log": "logs/t14/full/r1_trace_fenced/2026-12-03T16-04-04-00-00_t14-r1-trace-fenced_Ze9cUvjX3q7Mtxg4cnKoSg.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 100,
+   "started": "2026-12-03T16:03:57+00:00",
+   "finished": "2026-12-03T16:05:32+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 1369681,
+     "output_tokens": 381536,
+     "reasoning_tokens": 399911
+    }
+   },
+   "cost_usd": {
+    "today (OpenRouter list, 2026-12-02)": 0.11243766200000001,
+    "2026-11-23 (OpenRouter list, README)": 0.16386805
+   },
+   "estimate_usd_as_billed": 0.32423721355756246,
+   "key_spend_before": 11.332046619,
+   "key_spend_after": 11.654017305
   }
  ],
  "totals": {
-  "arm_runs": 36,
+  "arm_runs": 40,
   "cost_from_logs": {
-   "today (OpenRouter list, 2026-12-02)": 3.803270835,
-   "2026-11-23 (OpenRouter list, README)": 5.5834159
+   "today (OpenRouter list, 2026-12-02)": 4.137351563,
+   "2026-11-23 (OpenRouter list, README)": 6.088777
   },
-  "key_spend": 10.657951283
+  "key_spend": 11.654017305
  }
 }

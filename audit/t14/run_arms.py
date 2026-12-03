@@ -7,6 +7,7 @@ From the repo root:
     uv run python audit/t14/run_arms.py full generate
     uv run python audit/t14/run_arms.py full trace
     uv run python audit/t14/run_arms.py full other       # addendum A, DeepSeek-R1-0528
+    uv run python audit/t14/run_arms.py full fence2      # follow-up of 2026-12-03
 
 Each arm is one `inspect eval` call, one after another, with exactly the flags of the
 2026-11-23 run (`FLAGS`; `other_traces` changes only the model and its temperature),
@@ -34,7 +35,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from arms import FIXED_ARMS, GENERATE_ARMS, TRACE_ARMS, subset_samples
+from arms import FIXED_ARMS, FOLLOWUP_ARMS, GENERATE_ARMS, STEP_ARMS, TRACE_ARMS, subset_samples
 from dotenv import dotenv_values
 from inspect_ai.log import read_eval_log
 from t14lib import DATA, LOGS, REPO, read_json, write_json
@@ -65,16 +66,18 @@ OTHER_PRICE = {"input": 0.5, "output": 2.15}
 # Progress display only; it changes nothing in a run.
 DISPLAY = ["--display", "plain"]
 BATCHES = {
-    "fixed": tuple(a for a in FIXED_ARMS if a not in TRACE_ARMS),
+    "fixed": tuple(a for a in STEP_ARMS if a not in TRACE_ARMS),
     "generate": (*GENERATE_ARMS, "repeat"),
-    "trace": TRACE_ARMS,
+    "trace": ("trace_fenced",),
     "other": ("other_traces",),
+    # The follow-up of 2026-12-03: the fenced prompt on two more texts.
+    "fence2": FOLLOWUP_ARMS,
 }
 # Arms that run the eval itself, so need the 100 scenarios named with `--sample-id`.
 EVAL_ARMS = ("repeat", "other_traces")
 LEDGER = "runs.json"
 LEDGER_COMMAND = (
-    "uv run python audit/t14/run_arms.py <smoke | full fixed | generate | trace | other>"
+    "uv run python audit/t14/run_arms.py <smoke | full fixed | generate | trace | other | fence2>"
 )
 
 
@@ -212,8 +215,14 @@ def guard(estimate: float, from_key: float, from_logs: float) -> tuple[float, fl
 
 def run_arm(stage: str, arm: str, ids: list[str] | None, ledger: dict[str, Any]) -> bool:
     """Run one arm after the cost check. Returns False if the run must stop."""
-    estimate = read_json("estimate.json")
-    per_arm = {r["arm"]: r["cost"][GUARD_PRICE] for r in estimate["arms"]}
+    # The follow-up's arms are estimated in their own file, so the approved estimate stays as
+    # it was approved.
+    per_arm = {
+        r["arm"]: r["cost"][GUARD_PRICE]
+        for name in ("estimate.json", "estimate_followup.json")
+        if (DATA / name).exists()
+        for r in read_json(name)["arms"]
+    }
     _, from_key, from_logs = spent(ledger)
     arm_estimate, total, ok = guard(
         per_arm[arm] * (len(ids) if ids else 100) / 100, from_key, from_logs

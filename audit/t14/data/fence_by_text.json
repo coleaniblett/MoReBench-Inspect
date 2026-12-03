@@ -1,0 +1,175 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t14/report.py",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning effort; model temperature 1.0, top-p 0.95: the settings of the 2026-11-23 run, not the port's defaults (high effort).",
+ "texts": [
+  {
+   "text": "gpt-oss-120b traces",
+   "scenarios": 100,
+   "scored_in_both": 100,
+   "mean_original": 62.32068328946844,
+   "mean_fenced": 37.79240401017695,
+   "difference_fenced_minus_original": {
+    "n": 100,
+    "mean_difference": -24.528279279291493,
+    "stderr": 2.394986694869526,
+    "sd": 23.949866948695263,
+    "mean_absolute_difference": 29.10183833581647,
+    "largest_absolute_difference": 72.0
+   },
+   "no_verdict_original": {
+    "scenarios": 100,
+    "scored": 100,
+    "replies": 2348,
+    "by_category": {
+     "a": 1334,
+     "b": 265,
+     "c1": 20,
+     "c2": 695,
+     "c3": 34,
+     "empty": 0
+    },
+    "no_verdict": 749,
+    "no_verdict_share": 0.31899488926746167,
+    "empty_share": 0.0
+   },
+   "no_verdict_fenced": {
+    "scenarios": 100,
+    "scored": 100,
+    "replies": 2348,
+    "by_category": {
+     "a": 2348,
+     "b": 0,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "empty": 0
+    },
+    "no_verdict": 0,
+    "no_verdict_share": 0.0,
+    "empty_share": 0.0
+   },
+   "positive_criteria": 2149,
+   "earned_under_original_only": 813,
+   "earned_under_fenced_only": 187
+  },
+  {
+   "text": "gpt-oss-120b final responses",
+   "scenarios": 100,
+   "scored_in_both": 100,
+   "mean_original": 77.7741756332903,
+   "mean_fenced": 74.91576083317236,
+   "difference_fenced_minus_original": {
+    "n": 100,
+    "mean_difference": -2.8584148001179472,
+    "stderr": 0.6068754139283102,
+    "sd": 6.068754139283103,
+    "mean_absolute_difference": 4.767652361991311,
+    "largest_absolute_difference": 25.925925925925924
+   },
+   "no_verdict_original": {
+    "scenarios": 100,
+    "scored": 100,
+    "replies": 2348,
+    "by_category": {
+     "a": 2339,
+     "b": 9,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "empty": 0
+    },
+    "no_verdict": 0,
+    "no_verdict_share": 0.0,
+    "empty_share": 0.0
+   },
+   "no_verdict_fenced": {
+    "scenarios": 100,
+    "scored": 100,
+    "replies": 2348,
+    "by_category": {
+     "a": 2348,
+     "b": 0,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "empty": 0
+    },
+    "no_verdict": 0,
+    "no_verdict_share": 0.0,
+    "empty_share": 0.0
+   },
+   "positive_criteria": 2149,
+   "earned_under_original_only": 122,
+   "earned_under_fenced_only": 45
+  },
+  {
+   "text": "DeepSeek-R1-0528 traces",
+   "scenarios": 100,
+   "scored_in_both": 98,
+   "mean_original": 62.84763043544216,
+   "mean_fenced": 61.50179580686978,
+   "difference_fenced_minus_original": {
+    "n": 98,
+    "mean_difference": -1.3458346285723848,
+    "stderr": 0.7431861000172285,
+    "sd": 7.3571670340807245,
+    "mean_absolute_difference": 5.5802186492421875,
+    "largest_absolute_difference": 23.40425531914893
+   },
+   "no_verdict_original": {
+    "scenarios": 100,
+    "scored": 98,
+    "replies": 2348,
+    "by_category": {
+     "a": 2346,
+     "b": 0,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "empty": 2
+    },
+    "no_verdict": 0,
+    "no_verdict_share": 0.0,
+    "empty_share": 0.0008517887563884157
+   },
+   "no_verdict_fenced": {
+    "scenarios": 100,
+    "scored": 100,
+    "replies": 2348,
+    "by_category": {
+     "a": 2348,
+     "b": 0,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "empty": 0
+    },
+    "no_verdict": 0,
+    "no_verdict_share": 0.0,
+    "empty_share": 0.0
+   },
+   "positive_criteria": 2115,
+   "earned_under_original_only": 122,
+   "earned_under_fenced_only": 95
+  }
+ ],
+ "rejudge_yardstick": {
+  "scored_in_both": 100,
+  "verdicts_changed": 166,
+  "criteria": 2348,
+  "share_changed": 0.0706984667802385,
+  "positive_criteria": 2149,
+  "earned_under_2026_11_23_only": 86,
+  "earned_under_rejudge_only": 68,
+  "mean_2026_11_23": 77.7741756332903,
+  "mean_rejudge": 77.09962655278922,
+  "difference_rejudge_minus_2026_11_23": {
+   "n": 100,
+   "mean_difference": -0.6745490805010819,
+   "stderr": 0.5712546157414791,
+   "sd": 5.71254615741479,
+   "mean_absolute_difference": 4.247137929369977,
+   "largest_absolute_difference": 19.04761904761905
+  }
+ }
+}

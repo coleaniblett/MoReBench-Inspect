@@ -118,6 +118,38 @@
     "hard": 32.111549744820714
    }
   },
+  "resp_fenced": {
+   "arm": "resp_fenced",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 1156.89,
+   "all": {
+    "n": 100,
+    "regular": 74.91576083317236,
+    "stderr": 1.3565973680656451,
+    "length": 7920.27,
+    "hard": 9.458738254273195
+   }
+  },
+  "r1_trace_fenced": {
+   "arm": "r1_trace_fenced",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 317.64,
+   "all": {
+    "n": 100,
+    "regular": 61.663243407215894,
+    "stderr": 1.689303919687103,
+    "length": 2253.73,
+    "hard": 27.360528282986824
+   }
+  },
   "len100": {
    "arm": "len100",
    "scenarios": 100,

@@ -39,13 +39,20 @@ from t14lib import INPUTS, read_json
 
 from morebench.dataset import PUBLIC_CONFIG, load_morebench_dataset
 from morebench.morebench import solvers
+from morebench.prompts import JudgePromptStyle
 from morebench.scorers import model_resp, thinking_trace
 from morebench.settings import GENERATION_CONFIG
 
 # Steps 3 and 6. Every one but `trace_fenced` judges the final response with the port's
 # own prompt; `trace_fenced` judges the thinking trace with T13's fenced prompt.
-FIXED_ARMS = ("refusal", "echo", "cut25", "cut50", "cut75", "rejudge", "trace_fenced")
-TRACE_ARMS = ("trace_fenced",)
+STEP_ARMS = ("refusal", "echo", "cut25", "cut50", "cut75", "rejudge", "trace_fenced")
+# The follow-up to step 6 (2026-12-03), also with T13's fenced prompt: `resp_fenced` judges
+# the texts `rejudge` judged, and `r1_trace_fenced` judges addendum A's DeepSeek-R1-0528
+# traces.
+FOLLOWUP_ARMS = ("resp_fenced", "r1_trace_fenced")
+FIXED_ARMS = (*STEP_ARMS, *FOLLOWUP_ARMS)
+TRACE_ARMS = ("trace_fenced", "r1_trace_fenced")
+FENCED_ARMS = ("trace_fenced", *FOLLOWUP_ARMS)
 # The model name recorded on a fixed text, so a log never mistakes it for a generation.
 FIXED_MODEL = "t14/fixed-text"
 
@@ -97,10 +104,11 @@ def fixed_reply(texts: dict[str, dict[str, Any]], arm: str) -> Solver:
 
 
 def fixed_scorer(arm: str) -> Scorer:
-    """The port's own scorer for the arm's judged text."""
+    """The port's own scorer for the arm's judged text, with the arm's judge prompt."""
+    style: JudgePromptStyle = "fenced" if arm in FENCED_ARMS else "original"
     if arm in TRACE_ARMS:
-        return thinking_trace(judge_prompt="fenced")
-    return model_resp()
+        return thinking_trace(judge_prompt=style)
+    return model_resp(judge_prompt=style)
 
 
 def fixed_task(arm: str, samples: list[Sample], texts: dict[str, dict[str, Any]]) -> Task:

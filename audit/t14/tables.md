@@ -122,6 +122,19 @@ Mean trace score, the 100 scenarios scored under both prompts: fenced 37.8, orig
 | positive, original reply with no verdict | 693   | 70                | 151           | 152         | 320     |
 | positive, original reply with verdict    | 1,456 | 386               | 662           | 35          | 373     |
 
+## 7b. Fence on three texts (Q5, follow-up of 2026-12-03)
+
+Judge: gpt-oss-120b on OpenRouter at medium reasoning effort, the settings of the 2026-11-23 run (not the port's default of high effort), with upstream's prompt (original) or T13's fenced prompt, unchanged. The same texts under both prompts: the original prompt's verdicts are from the run that judged each text (2026-11-23 for gpt-oss-120b's, addendum A for DeepSeek-R1-0528's traces), the fenced prompt's from `trace_fenced`, `resp_fenced` and `r1_trace_fenced`. Means and counts are over the scenarios scored under both prompts (n); the no-verdict shares are over every reply of the scenarios run.
+
+| Judged text                                                                                                                           | n   | Mean, original | Mean, fenced | Paired difference, fenced minus original | No verdict, original | No verdict, fenced | Positive criteria | Earned under original only | Earned under fenced only |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --- | -------------- | ------------ | ---------------------------------------- | -------------------- | ------------------ | ----------------- | -------------------------- | ------------------------ |
+| gpt-oss-120b traces                                                                                                                   | 100 | 62.3           | 37.8         | -24.5 ± 2.4                              | 31.9%                | 0.0%               | 2,149             | 813 (37.8%)                | 187 (8.7%)               |
+| gpt-oss-120b final responses                                                                                                          | 100 | 77.8           | 74.9         | -2.9 ± 0.6                               | 0.0%                 | 0.0%               | 2,149             | 122 (5.7%)                 | 45 (2.1%)                |
+| DeepSeek-R1-0528 traces                                                                                                               | 98  | 62.8           | 61.5         | -1.3 ± 0.7                               | 0.0%                 | 0.0%               | 2,115             | 122 (5.8%)                 | 95 (4.5%)                |
+| Yardstick: gpt-oss-120b final responses judged again with the original prompt (`rejudge`); its columns are 2026-11-23, then `rejudge` | 100 | 77.8           | 77.1         | -0.7 ± 0.6                               | 0.0%                 | 0.0%               | 2,149             | 86 (4.0%)                  | 68 (3.2%)                |
+
+For scale, judging the same final responses again with the original prompt changed 166 of 2,348 criterion verdicts (7.1%), positive and negative together (`rejudge`, section 6).
+
 ## A. Another model's raw traces (other_traces)
 
 DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4); judge gpt-oss-120b at medium effort, the 2026-11-23 judge settings. Both texts judged with the original prompt.

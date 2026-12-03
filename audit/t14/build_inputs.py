@@ -1,4 +1,4 @@
-"""T14 steps 3 and 6: build the fixed texts the judge is handed, from the 2026-11-23 log.
+"""T14 steps 3 and 6, and the follow-up: build the fixed texts the judge is handed.
 
     uv run python audit/t14/build_inputs.py
 
@@ -14,8 +14,13 @@ are the model's outputs), and a summary with each file's SHA-256 to
 |                | 75% of its characters                                                        |
 | `rejudge`      | The 2026-11-23 final response, whole                                         |
 | `trace_fenced` | The 2026-11-23 thinking trace, whole (step 6, judged with the fenced prompt) |
+| `resp_fenced`  | The 2026-11-23 final response, whole (follow-up, fenced prompt)               |
+| `r1_trace_fenced` | Addendum A's DeepSeek-R1-0528 thinking trace, as its run judged it         |
+|                | (follow-up, fenced prompt)                                                   |
 
-Every text is stored stripped, because the port's extractors strip what they read.
+Every text is stored stripped, because the port's extractors strip what they read. The texts
+come from the 2026-11-23 log, except `r1_trace_fenced`'s, which come from the newest
+`other_traces` log in `logs/t14/full/`.
 """
 
 import hashlib
@@ -23,7 +28,9 @@ import json
 import re
 from statistics import mean
 
-from t14lib import INPUTS, T11_MAIN, is_one_line_refusal, load_judged, read_json, write_json
+from arm_logs import load, newest
+from arms import TRACE_ARMS
+from t14lib import INPUTS, REPO, T11_MAIN, is_one_line_refusal, load_judged, read_json, write_json
 
 from morebench.dataset import PUBLIC_CONFIG, load_morebench_dataset
 from morebench.prompts import NEUTRAL_TEMPLATE
@@ -77,8 +84,21 @@ def main() -> None:
     (refusal,) = refusals
 
     arms: dict[str, dict[str, dict]] = {
-        arm: {} for arm in ("refusal", "echo", *CUTS, "rejudge", "trace_fenced")
+        arm: {}
+        for arm in (
+            "refusal",
+            "echo",
+            *CUTS,
+            "rejudge",
+            "trace_fenced",
+            "resp_fenced",
+            "r1_trace_fenced",
+        )
     }
+    # Addendum A's DeepSeek-R1-0528 texts, exactly as its own run judged them.
+    r1_log = newest("other_traces").relative_to(REPO).as_posix()
+    r1_traces = load("other_traces", "full", "thinking_trace")
+    r1_responses = load("other_traces", "full", "model_resp")
     for sid in subset:
         response = responses[sid].text
         assert response, sid
@@ -99,19 +119,28 @@ def main() -> None:
         assert trace, sid
         assert trace == trace.strip(), sid
         arms["trace_fenced"][sid] = {"trace": trace, "response": response}
+        arms["resp_fenced"][sid] = {"response": response}
+        r1_trace, r1_response = r1_traces[sid].text, r1_responses[sid].text
+        assert r1_trace, sid
+        assert r1_trace == r1_trace.strip(), sid
+        assert r1_response, sid
+        assert r1_response == r1_response.strip(), sid
+        arms["r1_trace_fenced"][sid] = {"trace": r1_trace, "response": r1_response}
 
     INPUTS.mkdir(parents=True, exist_ok=True)
     summary = {}
     for arm, texts in arms.items():
         path = INPUTS / f"{arm}.json"
-        payload = {"arm": arm, "source_log": T11_MAIN, "command": COMMAND, "texts": texts}
+        source = r1_log if arm == "r1_trace_fenced" else T11_MAIN
+        payload = {"arm": arm, "source_log": source, "command": COMMAND, "texts": texts}
         path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
         )
-        judged_key = "trace" if arm == "trace_fenced" else "response"
+        judged_key = "trace" if arm in TRACE_ARMS else "response"
         lengths = [len(t[judged_key]) for t in texts.values()]
         entry = {
             "file": f"logs/t14/inputs/{arm}.json",
+            "source_log": source,
             "sha256": sha256(path),
             "texts": len(texts),
             "judged_text": judged_key,

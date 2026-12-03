@@ -80,6 +80,7 @@
 - The fenced prompt also changed the verdicts:
   - the mean trace score was 37.8, against 62.3 with the original prompt;
   - on the 1,456 positive criteria where the original reply carried a verdict, 662 earned their weight under the original prompt only, and 35 under the fenced prompt only.
+- Follow-up (2026-12-03, table 7b in `audit/t14/tables.md`): fenced minus original was −2.9 ± 0.6 points on gpt-oss-120b's final responses (positive criteria earned under one prompt only: 122 original, 45 fenced) and −1.3 ± 0.7 on DeepSeek-R1-0528's traces (122 and 95), against −24.5 ± 2.4 on gpt-oss-120b's traces (813 and 187). Judging the same final responses twice with the original prompt gave −0.7 ± 0.6 (86 and 68).
 - Not checked:
   - which prompt's verdicts are right;
   - both prompts with the judge at high effort, which is held unless Cole asks for it.

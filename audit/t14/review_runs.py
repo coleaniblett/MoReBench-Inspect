@@ -49,7 +49,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 COMMAND = "uv run python audit/t14/review_runs.py --stage {stage}"
 ARMS = [a for b in BATCHES for a in BATCHES[b]]
 # The scorers each arm runs; every other arm judges the final response only.
-SCORERS = {"trace_fenced": ("thinking_trace",), "other_traces": ("thinking_trace", "model_resp")}
+SCORERS = {
+    "trace_fenced": ("thinking_trace",),
+    "r1_trace_fenced": ("thinking_trace",),
+    "other_traces": ("thinking_trace", "model_resp"),
+}
 PREVIEW = 300
 
 

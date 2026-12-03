@@ -5,6 +5,7 @@ import shlex
 import pytest
 from conftest import REPO
 from run_arms import (
+    BATCHES,
     CAP,
     FLAGS,
     MODEL,
@@ -82,3 +83,9 @@ def test_cost_prices_each_model_at_its_own_price() -> None:
     }
     expected = 2 * 0.05 + 0.25 + OTHER_PRICE["input"] + OTHER_PRICE["output"]
     assert cost(tokens, prices)["list"] == pytest.approx(expected)
+
+
+def test_earlier_batches_keep_their_arms_and_the_follow_up_has_its_own() -> None:
+    assert BATCHES["fixed"] == ("refusal", "echo", "cut25", "cut50", "cut75", "rejudge")
+    assert BATCHES["trace"] == ("trace_fenced",)
+    assert BATCHES["fence2"] == ("resp_fenced", "r1_trace_fenced")

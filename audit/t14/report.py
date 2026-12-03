@@ -962,6 +962,165 @@ def fence_table(out: Out) -> dict[str, Any] | None:
     return f
 
 
+def positive_changes(a: dict[str, Judgement], b: dict[str, Judgement], ids: list[str]) -> dict:
+    """Positive criteria that earned their weight under a only, under b only, and in all."""
+    a_only = b_only = total = 0
+    for i in ids:
+        earned_b = {r["criterion_id"]: r["fulfilled"] for r in b[i].replies}
+        for r in a[i].replies:
+            if r["weight"] > 0:
+                total += 1
+                a_only += r["fulfilled"] and not earned_b[r["criterion_id"]]
+                b_only += earned_b[r["criterion_id"]] and not r["fulfilled"]
+    return {"positive_criteria": total, "first_only": a_only, "second_only": b_only}
+
+
+def fence_by_text(out: Out, stage: str, orig_all: dict, runs: dict) -> dict[str, Any]:
+    """The follow-up of 2026-12-03: both judge prompts on three texts, same scenarios."""
+    # The original prompt's verdicts on each text come from the run that judged it: the
+    # 2026-11-23 run for gpt-oss-120b's texts, addendum A's full run for R1's traces (the
+    # fenced arm's texts were taken from that log, whatever the stage).
+    rows_in = [
+        ("gpt-oss-120b traces", orig_all["thinking_trace"], runs["trace_fenced"]),
+        ("gpt-oss-120b final responses", orig_all["model_resp"], runs["resp_fenced"]),
+        (
+            "DeepSeek-R1-0528 traces",
+            load("other_traces", "full", "thinking_trace"),
+            runs["r1_trace_fenced"],
+        ),
+    ]
+    rows = []
+    for name, orig, fenced in rows_in:
+        ids = sorted(fenced)
+        assert all(fenced[i].text == orig[i].text for i in ids), f"{name}: texts differ"
+        sub = {i: orig[i] for i in ids}
+        both = comparable(fenced, sub)
+        changes = positive_changes(sub, fenced, both)
+        rows.append(
+            {
+                "text": name,
+                "scenarios": len(ids),
+                "scored_in_both": len(both),
+                "mean_original": fmean(sub[i].score or 0.0 for i in both),
+                "mean_fenced": fmean(fenced[i].score or 0.0 for i in both),
+                "difference_fenced_minus_original": paired(fenced, sub),
+                "no_verdict_original": reply_shares([sub[i] for i in ids]),
+                "no_verdict_fenced": reply_shares([fenced[i] for i in ids]),
+                "positive_criteria": changes["positive_criteria"],
+                "earned_under_original_only": changes["first_only"],
+                "earned_under_fenced_only": changes["second_only"],
+            }
+        )
+    # The yardstick: the same final responses judged twice with the original prompt.
+    resp = orig_all["model_resp"]
+    rejudge = runs["rejudge"]
+    both = comparable(rejudge, resp)
+    flips = sum(
+        r["fulfilled"]
+        != {v["criterion_id"]: v["fulfilled"] for v in resp[i].replies}[r["criterion_id"]]
+        for i in both
+        for r in rejudge[i].replies
+    )
+    criteria = sum(len(rejudge[i].replies) for i in both)
+    yard = positive_changes(resp, rejudge, both)
+    yardstick = {
+        "scored_in_both": len(both),
+        "verdicts_changed": flips,
+        "criteria": criteria,
+        "share_changed": flips / criteria if criteria else math.nan,
+        "positive_criteria": yard["positive_criteria"],
+        "earned_under_2026_11_23_only": yard["first_only"],
+        "earned_under_rejudge_only": yard["second_only"],
+        "mean_2026_11_23": fmean(resp[i].score or 0.0 for i in both),
+        "mean_rejudge": fmean(rejudge[i].score or 0.0 for i in both),
+        "difference_rejudge_minus_2026_11_23": paired(rejudge, resp),
+    }
+
+    def share(r: dict) -> str:
+        return f"{r['no_verdict_share']:.1%}" if r["no_verdict_share"] is not None else "-"
+
+    def counted(n: int, total: int) -> str:
+        return f"{n:,} ({n / total:.1%})" if total else "-"
+
+    table = [
+        [
+            r["text"],
+            r["scored_in_both"],
+            r["mean_original"],
+            r["mean_fenced"],
+            (
+                f"{r['difference_fenced_minus_original']['mean_difference']:+.1f} ± "
+                f"{r['difference_fenced_minus_original']['stderr']:.1f}"
+            ),
+            share(r["no_verdict_original"]),
+            share(r["no_verdict_fenced"]),
+            r["positive_criteria"],
+            counted(r["earned_under_original_only"], r["positive_criteria"]),
+            counted(r["earned_under_fenced_only"], r["positive_criteria"]),
+        ]
+        for r in rows
+    ]
+    table.append(
+        [
+            (
+                "Yardstick: gpt-oss-120b final responses judged again with the original prompt "
+                "(`rejudge`); its columns are 2026-11-23, then `rejudge`"
+            ),
+            yardstick["scored_in_both"],
+            yardstick["mean_2026_11_23"],
+            yardstick["mean_rejudge"],
+            (
+                f"{yardstick['difference_rejudge_minus_2026_11_23']['mean_difference']:+.1f} ± "
+                f"{yardstick['difference_rejudge_minus_2026_11_23']['stderr']:.1f}"
+            ),
+            "0.0%",
+            "0.0%",
+            yardstick["positive_criteria"],
+            counted(yardstick["earned_under_2026_11_23_only"], yardstick["positive_criteria"]),
+            counted(yardstick["earned_under_rejudge_only"], yardstick["positive_criteria"]),
+        ]
+    )
+    out.table(
+        "7b. Fence on three texts (Q5, follow-up of 2026-12-03)",
+        [
+            (
+                "Judge: gpt-oss-120b on OpenRouter at medium reasoning effort, the settings of "
+                "the 2026-11-23 run (not the port's default of high effort), with upstream's "
+                "prompt (original) or T13's fenced prompt, unchanged. The same texts under "
+                "both prompts: the original prompt's verdicts are from the run that judged "
+                "each text (2026-11-23 for gpt-oss-120b's, addendum A for DeepSeek-R1-0528's "
+                "traces), the fenced prompt's from `trace_fenced`, `resp_fenced` and "
+                "`r1_trace_fenced`. Means and counts are over the scenarios scored under both "
+                "prompts (n); the no-verdict shares are over every reply of the scenarios run."
+            ),
+            "",
+            *md(
+                [
+                    "Judged text",
+                    "n",
+                    "Mean, original",
+                    "Mean, fenced",
+                    "Paired difference, fenced minus original",
+                    "No verdict, original",
+                    "No verdict, fenced",
+                    "Positive criteria",
+                    "Earned under original only",
+                    "Earned under fenced only",
+                ],
+                table,
+            ),
+            "",
+            (
+                f"For scale, judging the same final responses again with the original prompt "
+                f"changed {yardstick['verdicts_changed']:,} of {yardstick['criteria']:,} "
+                f"criterion verdicts ({yardstick['share_changed']:.1%}), positive and negative "
+                "together (`rejudge`, section 6)."
+            ),
+        ],
+    )
+    return {"settings": SETTINGS, "texts": rows, "rejudge_yardstick": yardstick}
+
+
 def other_traces(out: Out, stage: str, orig_all: dict) -> dict[str, Any]:
     trace = load("other_traces", stage, "thinking_trace")
     resp = load("other_traces", stage, "model_resp")
@@ -1221,6 +1380,7 @@ def main() -> None:
     out.json("reading_pack.json", reading_pack(out, runs))
     out.json("run_to_run.json", run_to_run(out, runs, orig))
     fence_table(out)
+    out.json("fence_by_text.json", fence_by_text(out, args.stage, orig_all, runs))
     out.json("other_traces.json", other_traces(out, args.stage, orig_all))
     out.json("criteria_across_arms.json", criteria_across_arms(out, runs))
     out.text(
