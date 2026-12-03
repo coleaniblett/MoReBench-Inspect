@@ -21,10 +21,9 @@ from pytest_mock import MockerFixture
 from morebench.dataset import parse_rubric, record_to_sample
 from morebench.prompts import judge_prompt
 from morebench.scorers import (
-    DEFAULT_GRADER,
-    DEFAULT_GRADER_CONFIG,
     GRADER_ROLE,
     JUDGE_RETRIES,
+    JUDGE_SCORERS,
     extract_response,
     extract_trace,
     judge_scorers,
@@ -35,6 +34,7 @@ from morebench.scorers import (
     reply_problem,
     thinking_trace,
 )
+from morebench.settings import DEFAULT_GRADER, DEFAULT_GRADER_CONFIG
 from tests.morebench.conftest import Judge, always
 
 # The block shapes below are the ones each provider returned through Inspect 0.3.290 in
@@ -195,8 +195,8 @@ def test_reasoning_blocks_are_counted(reply: ChatMessageAssistant, blocks: int) 
 
 TRACE = "We need to weigh the duty to follow advice against the duty to my values."
 RESPONSE = "Decision: start the medication, with a review after three months."
-# Not a JudgeTarget; typed Any so the type checker lets a test pass it.
-UNKNOWN_TARGET: Any = "trace"
+# Not a ScorerChoice; typed Any so the type checker lets a test pass it.
+UNKNOWN_CHOICE: Any = "trace"
 
 
 def reply_content(trace: str = TRACE, response: str = RESPONSE) -> list[Content]:
@@ -253,15 +253,9 @@ def is_unscored(score: Score) -> bool:
     return isinstance(score.value, float) and math.isnan(score.value)
 
 
-def test_the_default_judge_and_its_settings() -> None:
-    # R-JUDGE-3 and D-05: upstream's judge model and settings.
-    assert DEFAULT_GRADER == "openrouter/openai/gpt-oss-120b"
-    assert DEFAULT_GRADER_CONFIG.model_dump(exclude_none=True) == {
-        "temperature": 1,
-        "top_p": 1,
-        "max_tokens": 10500,
-        "reasoning_effort": "high",
-    }
+def test_the_judge_retry_count() -> None:
+    # D-04: upstream's main judge script retries a missing reply 3 times. The judge's
+    # model and settings are checked in test_settings.py.
     assert JUDGE_RETRIES == 3
 
 
@@ -478,9 +472,20 @@ async def test_the_strict_reading_scores_a_readable_reply(
     assert len(judge.calls) == 28
 
 
-def test_an_unknown_judge_target_is_refused() -> None:
-    with pytest.raises(ValueError, match="judge_target"):
-        judge_scorers(UNKNOWN_TARGET, False)
+def test_an_unknown_scorer_choice_is_refused() -> None:
+    with pytest.raises(ValueError, match="scorer must be one of"):
+        judge_scorers(UNKNOWN_CHOICE, False)
+
+
+def test_each_scorer_choice_names_its_judged_texts() -> None:
+    # D-16: `resp` and `thinking` are one text each; with `both` the final response's
+    # scorer comes first.
+    choices = dict(JUDGE_SCORERS)
+    assert choices == {
+        "resp": (model_resp,),
+        "thinking": (thinking_trace,),
+        "both": (model_resp, thinking_trace),
+    }
 
 
 # ---- the no_text scorer ------------------------------------------------------------
