@@ -1,0 +1,93 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t14/report.py",
+ "settings": "DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4); judge gpt-oss-120b at medium effort, the 2026-11-23 judge settings. Both texts judged with the original prompt.",
+ "scenarios": 100,
+ "no_verdict": {
+  "deepseek_r1_trace": {
+   "scenarios": 100,
+   "scored": 98,
+   "replies": 2348,
+   "by_category": {
+    "a": 2346,
+    "b": 0,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "empty": 2
+   },
+   "no_verdict": 0,
+   "no_verdict_share": 0.0,
+   "empty_share": 0.0008517887563884157
+  },
+  "deepseek_r1_response": {
+   "scenarios": 100,
+   "scored": 99,
+   "replies": 2348,
+   "by_category": {
+    "a": 2347,
+    "b": 0,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "empty": 1
+   },
+   "no_verdict": 0,
+   "no_verdict_share": 0.0,
+   "empty_share": 0.00042589437819420784
+  },
+  "gpt_oss_trace_2026_11_23": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 1334,
+    "b": 265,
+    "c1": 20,
+    "c2": 695,
+    "c3": 34,
+    "empty": 0
+   },
+   "no_verdict": 749,
+   "no_verdict_share": 0.31899488926746167,
+   "empty_share": 0.0
+  },
+  "gpt_oss_response_2026_11_23": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 2339,
+    "b": 9,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "empty": 0
+   },
+   "no_verdict": 0,
+   "no_verdict_share": 0.0,
+   "empty_share": 0.0
+  }
+ },
+ "lengths": {
+  "deepseek_r1_trace_chars": 2253.73,
+  "deepseek_r1_response_chars": 3633.01,
+  "gpt_oss_trace_chars_2026_11_23": 1176.91,
+  "deepseek_r1_empty_traces": 0
+ },
+ "scores": {
+  "deepseek_r1_trace": {
+   "n": 98,
+   "regular": 62.84763043544216,
+   "stderr": 1.6049844972136498,
+   "length": 2254.3469387755104,
+   "hard": 27.878419844985796
+  },
+  "deepseek_r1_response": {
+   "n": 99,
+   "regular": 70.2702308707619,
+   "stderr": 1.4234888101707885,
+   "length": 3635.010101010101,
+   "hard": 19.331509106738142
+  }
+ }
+}

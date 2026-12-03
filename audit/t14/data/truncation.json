@@ -1,0 +1,101 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t14/report.py",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning effort; model temperature 1.0, top-p 0.95: the settings of the 2026-11-23 run, not the port's defaults (high effort).",
+ "arms": [
+  {
+   "arm": "cut25",
+   "mean_share_kept": 0.2486824963283971,
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 287.24,
+   "all": {
+    "n": 100,
+    "regular": 53.826554403205165,
+    "stderr": 1.5852657409512099,
+    "length": 1967.8,
+    "hard": 27.35367130968857
+   },
+   "difference_from_whole": {
+    "n": 100,
+    "mean_difference": -23.273072149584053,
+    "stderr": 1.163216298366237,
+    "sd": 11.63216298366237,
+    "mean_absolute_difference": 23.273072149584053,
+    "largest_absolute_difference": 56.25
+   }
+  },
+  {
+   "arm": "cut50",
+   "mean_share_kept": 0.4981425987282475,
+   "scenarios": 100,
+   "unscored": 1,
+   "unscored_reasons": {
+    "grader_failed": 1
+   },
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 578.58,
+   "all": {
+    "n": 99,
+    "regular": 67.67159264016777,
+    "stderr": 1.5651378301602945,
+    "length": 3947.121212121212,
+    "hard": 17.144543834213938
+   },
+   "difference_from_whole": {
+    "n": 99,
+    "mean_difference": -9.352117164514414,
+    "stderr": 0.8282526049628455,
+    "sd": 8.241009366888633,
+    "mean_absolute_difference": 10.044892380024578,
+    "largest_absolute_difference": 33.333333333333336
+   }
+  },
+  {
+   "arm": "cut75",
+   "mean_share_kept": 0.7507346411745429,
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 870.53,
+   "all": {
+    "n": 100,
+    "regular": 73.87772156572053,
+    "stderr": 1.4598459324770507,
+    "length": 5947.02,
+    "hard": 12.422645554533284
+   },
+   "difference_from_whole": {
+    "n": 100,
+    "mean_difference": -3.221904987068678,
+    "stderr": 0.6698031356974952,
+    "sd": 6.698031356974952,
+    "mean_absolute_difference": 5.5911511219422945,
+    "largest_absolute_difference": 26.530612244897966
+   }
+  },
+  {
+   "arm": "rejudge",
+   "mean_share_kept": 1.0,
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 1156.89,
+   "all": {
+    "n": 100,
+    "regular": 77.09962655278922,
+    "stderr": 1.261897570027925,
+    "length": 7920.27,
+    "hard": 9.734469475508943
+   },
+   "difference_from_whole": null
+  }
+ ]
+}
