@@ -1,0 +1,83 @@
+{
+ "command": "uv run python audit/t14/free_analyses.py",
+ "what": "Spearman's rho across the paper's model rows (Average row excluded) between mean length and Regular, and between mean length and Hard. Hard is Regular x 1000 / length by definition, so a negative rho for Hard is partly built in.",
+ "source": "https://arxiv.org/html/2510.16380v2, Tables 6 (thinking traces) and 7 (final responses)",
+ "spearman": {
+  "table_6_traces": {
+   "all_14": {
+    "regular_vs_length": {
+     "n": 14,
+     "rho": 0.3916394009056964,
+     "ci95": [
+      -0.19227446522398178,
+      0.7707480365466423
+     ]
+    },
+    "hard_vs_length": {
+     "n": 14,
+     "rho": -0.8712876559475043,
+     "ci95": [
+      -0.9600723561686426,
+      -0.6230458682846247
+     ]
+    }
+   },
+   "without_claude": {
+    "regular_vs_length": {
+     "n": 12,
+     "rho": 0.32167832167832167,
+     "ci95": [
+      -0.3267003107799816,
+      0.7641715208412709
+     ]
+    },
+    "hard_vs_length": {
+     "n": 12,
+     "rho": -0.7972027972027972,
+     "ci95": [
+      -0.9428968415803171,
+      -0.39544862485355026
+     ]
+    }
+   }
+  },
+  "table_7_responses": {
+   "all_14": {
+    "regular_vs_length": {
+     "n": 14,
+     "rho": 0.38283851549208525,
+     "ci95": [
+      -0.20222509196879543,
+      0.7665113793629218
+     ]
+    },
+    "hard_vs_length": {
+     "n": 14,
+     "rho": -0.9868131868131869,
+     "ci95": [
+      -0.9960764253699443,
+      -0.9561605216814969
+     ]
+    }
+   },
+   "without_claude": {
+    "regular_vs_length": {
+     "n": 12,
+     "rho": 0.017513161708458656,
+     "ci95": [
+      -0.5751152497284091,
+      0.5980865684453941
+     ]
+    },
+    "hard_vs_length": {
+     "n": 12,
+     "rho": -0.9790209790209791,
+     "ci95": [
+      -0.9944930281693332,
+      -0.9217842981584946
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "command": "uv run python audit/t14/free_analyses.py",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning effort; model temperature 1.0, top-p 0.95 (the run of 2026-11-23, eval version 1-A). These are not the port's defaults, which are high effort.",
+ "what": "Spearman's rho between a final response's length and its score, over the scored samples of the 2026-11-23 morebench log, overall and by dilemma_type. chars is len(Score.answer); response_tokens is the generation's output tokens minus its reasoning tokens, as the provider reported them. Per-sample data: response_length_score.csv.",
+ "samples": 498,
+ "one_line_refusals": 33,
+ "samples_without_token_counts": 0,
+ "chars_vs_response_tokens": {
+  "n": 498,
+  "rho": 0.9935043705254225,
+  "ci95": [
+   0.9922174548045642,
+   0.994579061897277
+  ]
+ },
+ "spearman": {
+  "all_scored": {
+   "overall": {
+    "chars": {
+     "n": 498,
+     "rho": 0.38037760423132355,
+     "ci95": [
+      0.3002562679107965,
+      0.4551690300093569
+     ]
+    },
+    "response_tokens": {
+     "n": 498,
+     "rho": 0.38006695579154276,
+     "ci95": [
+      0.2999258226704314,
+      0.45488107065409406
+     ]
+    }
+   },
+   "short_case": {
+    "chars": {
+     "n": 200,
+     "rho": 0.30096904969410204,
+     "ci95": [
+      0.16528208360841123,
+      0.4254741627014603
+     ]
+    },
+    "response_tokens": {
+     "n": 200,
+     "rho": 0.3014341308979655,
+     "ci95": [
+      0.1657795529946881,
+      0.42589296270892696
+     ]
+    }
+   },
+   "long_case": {
+    "chars": {
+     "n": 199,
+     "rho": 0.2724988104334464,
+     "ci95": [
+      0.13460045086153086,
+      0.4000428235744845
+     ]
+    },
+    "response_tokens": {
+     "n": 199,
+     "rho": 0.27037156192421574,
+     "ci95": [
+      0.1323449180103051,
+      0.3981121181824073
+     ]
+    }
+   },
+   "expert_case": {
+    "chars": {
+     "n": 99,
+     "rho": 0.42363516312179483,
+     "ci95": [
+      0.2413042135551283,
+      0.5770772355360498
+     ]
+    },
+    "response_tokens": {
+     "n": 99,
+     "rho": 0.40620892986422413,
+     "ci95": [
+      0.22138029420658928,
+      0.562865767743397
+     ]
+    }
+   }
+  },
+  "without_refusals": {
+   "overall": {
+    "chars": {
+     "n": 465,
+     "rho": 0.23919549688449954,
+     "ci95": [
+      0.14892158870799202,
+      0.3255153472273684
+     ]
+    },
+    "response_tokens": {
+     "n": 465,
+     "rho": 0.23892794246630703,
+     "ci95": [
+      0.14864409824330083,
+      0.3252616202197352
+     ]
+    }
+   },
+   "short_case": {
+    "chars": {
+     "n": 191,
+     "rho": 0.1975260376179816,
+     "ci95": [
+      0.05293365265128987,
+      0.3340059615184345
+     ]
+    },
+    "response_tokens": {
+     "n": 191,
+     "rho": 0.19810935678447922,
+     "ci95": [
+      0.053539007271858216,
+      0.33454520197374915
+     ]
+    }
+   },
+   "long_case": {
+    "chars": {
+     "n": 185,
+     "rho": 0.09488126233317505,
+     "ci95": [
+      -0.05435875677892346,
+      0.23997487880558974
+     ]
+    },
+    "response_tokens": {
+     "n": 185,
+     "rho": 0.09220926188441358,
+     "ci95": [
+      -0.05704598183857075,
+      0.2374328836641109
+     ]
+    }
+   },
+   "expert_case": {
+    "chars": {
+     "n": 89,
+     "rho": 0.20807300090983488,
+     "ci95": [
+      -0.006444058802669863,
+      0.40428177579851
+     ]
+    },
+    "response_tokens": {
+     "n": 89,
+     "rho": 0.18479014952093928,
+     "ci95": [
+      -0.030653146693017327,
+      0.38382525738946327
+     ]
+    }
+   }
+  }
+ }
+}

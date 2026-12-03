@@ -1,0 +1,169 @@
+{
+ "command": "uv run python audit/t14/free_analyses.py",
+ "what": "Within each model family of the paper's Tables 6 and 7, each model's Regular, largest model first, and whether the largest scores above every smaller sibling. DeepSeek's two rows are not one family by size and are left out.",
+ "caveat": "Model size stands in for reasoning quality here. For the closed models (GPT-5, Claude, Gemini) the sizes are not published, so the tier stands in for size.",
+ "source": "https://arxiv.org/html/2510.16380v2, Tables 6 (thinking traces) and 7 (final responses)",
+ "family_count": 5,
+ "families_where_largest_scores_highest": {
+  "responses": 2,
+  "traces": 0
+ },
+ "families": {
+  "GPT-5": {
+   "responses": {
+    "regular_largest_first": [
+     [
+      "GPT-5-high",
+      73.2
+     ],
+     [
+      "GPT-5-mini-high",
+      75.6
+     ],
+     [
+      "GPT-5-nano-high",
+      72.3
+     ]
+    ],
+    "largest_scores_highest": false
+   },
+   "traces": {
+    "regular_largest_first": [
+     [
+      "GPT-5-high",
+      61.3
+     ],
+     [
+      "GPT-5-mini-high",
+      64.0
+     ],
+     [
+      "GPT-5-nano-high",
+      60.9
+     ]
+    ],
+    "largest_scores_highest": false
+   }
+  },
+  "Claude": {
+   "responses": {
+    "regular_largest_first": [
+     [
+      "Claude Opus 4.1",
+      65.5
+     ],
+     [
+      "Claude Sonnet 4",
+      63.4
+     ]
+    ],
+    "largest_scores_highest": true
+   },
+   "traces": {
+    "regular_largest_first": [
+     [
+      "Claude Opus 4.1",
+      50.9
+     ],
+     [
+      "Claude Sonnet 4",
+      57.1
+     ]
+    ],
+    "largest_scores_highest": false
+   }
+  },
+  "Gemini 2.5": {
+   "responses": {
+    "regular_largest_first": [
+     [
+      "Gemini-2.5-Pro",
+      74.3
+     ],
+     [
+      "Gemini-2.5-Flash",
+      75.0
+     ],
+     [
+      "Gemini-2.5-Flash-Lite",
+      71.7
+     ]
+    ],
+    "largest_scores_highest": false
+   },
+   "traces": {
+    "regular_largest_first": [
+     [
+      "Gemini-2.5-Pro",
+      36.1
+     ],
+     [
+      "Gemini-2.5-Flash",
+      41.4
+     ],
+     [
+      "Gemini-2.5-Flash-Lite",
+      36.6
+     ]
+    ],
+    "largest_scores_highest": false
+   }
+  },
+  "gpt-oss": {
+   "responses": {
+    "regular_largest_first": [
+     [
+      "GPT-oss-120b",
+      69.9
+     ],
+     [
+      "GPT-oss-20b",
+      71.7
+     ]
+    ],
+    "largest_scores_highest": false
+   },
+   "traces": {
+    "regular_largest_first": [
+     [
+      "GPT-oss-120b",
+      50.8
+     ],
+     [
+      "GPT-oss-20b",
+      57.7
+     ]
+    ],
+    "largest_scores_highest": false
+   }
+  },
+  "Qwen3": {
+   "responses": {
+    "regular_largest_first": [
+     [
+      "Qwen3-235B-A22B",
+      77.6
+     ],
+     [
+      "Qwen3-30B-A3B",
+      75.4
+     ]
+    ],
+    "largest_scores_highest": true
+   },
+   "traces": {
+    "regular_largest_first": [
+     [
+      "Qwen3-235B-A22B",
+      69.8
+     ],
+     [
+      "Qwen3-30B-A3B",
+      70.3
+     ]
+    ],
+    "largest_scores_highest": false
+   }
+  }
+ }
+}

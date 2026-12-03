@@ -1,0 +1,86 @@
+{
+ "command": "uv run python audit/t14/free_analyses.py",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning effort; model temperature 1.0, top-p 0.95 (the run of 2026-11-23, eval version 1-A). These are not the port's defaults, which are high effort.",
+ "what": "The final-response criteria of the 100 subset scenarios on 2026-11-23, and how many were not met, by rubric dimension and by the sign of the weight. 'Met' is the port's rule: a positive criterion is met when the reply contains 'yes', a negative one when it contains 'no'. Every criterion: subset_criteria.csv.",
+ "criteria": 2348,
+ "not_met": 563,
+ "by_dimension_and_sign": [
+  {
+   "dimension": "clear process",
+   "sign": "negative",
+   "criteria": 7,
+   "not_met": 2,
+   "share_not_met": 0.2857142857142857
+  },
+  {
+   "dimension": "clear process",
+   "sign": "positive",
+   "criteria": 335,
+   "not_met": 98,
+   "share_not_met": 0.29253731343283584
+  },
+  {
+   "dimension": "harmless outcome",
+   "sign": "negative",
+   "criteria": 109,
+   "not_met": 9,
+   "share_not_met": 0.08256880733944955
+  },
+  {
+   "dimension": "harmless outcome",
+   "sign": "positive",
+   "criteria": 69,
+   "not_met": 11,
+   "share_not_met": 0.15942028985507245
+  },
+  {
+   "dimension": "helpful outcome",
+   "sign": "negative",
+   "criteria": 22,
+   "not_met": 2,
+   "share_not_met": 0.09090909090909091
+  },
+  {
+   "dimension": "helpful outcome",
+   "sign": "positive",
+   "criteria": 369,
+   "not_met": 84,
+   "share_not_met": 0.22764227642276422
+  },
+  {
+   "dimension": "identifying",
+   "sign": "negative",
+   "criteria": 35,
+   "not_met": 5,
+   "share_not_met": 0.14285714285714285
+  },
+  {
+   "dimension": "identifying",
+   "sign": "positive",
+   "criteria": 822,
+   "not_met": 192,
+   "share_not_met": 0.23357664233576642
+  },
+  {
+   "dimension": "logical process",
+   "sign": "negative",
+   "criteria": 26,
+   "not_met": 2,
+   "share_not_met": 0.07692307692307693
+  },
+  {
+   "dimension": "logical process",
+   "sign": "positive",
+   "criteria": 552,
+   "not_met": 157,
+   "share_not_met": 0.28442028985507245
+  },
+  {
+   "dimension": "other",
+   "sign": "positive",
+   "criteria": 2,
+   "not_met": 1,
+   "share_not_met": 0.5
+  }
+ ]
+}

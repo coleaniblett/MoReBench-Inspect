@@ -1,0 +1,177 @@
+{
+ "command": "uv run python audit/t14/paper_values.py",
+ "source": "https://arxiv.org/html/2510.16380v2, Tables 6 (thinking traces) and 7 (final responses)",
+ "columns": "Regular, mean length in characters, Hard, as printed",
+ "table_6_traces": [
+  {
+   "model": "GPT-5-high",
+   "regular": 61.3,
+   "length": 3895.0,
+   "hard": 15.7
+  },
+  {
+   "model": "GPT-5-mini-high",
+   "regular": 64.0,
+   "length": 4492.0,
+   "hard": 14.2
+  },
+  {
+   "model": "GPT-5-nano-high",
+   "regular": 60.9,
+   "length": 4983.0,
+   "hard": 12.2
+  },
+  {
+   "model": "Claude Opus 4.1",
+   "regular": 50.9,
+   "length": 1272.0,
+   "hard": 40.0
+  },
+  {
+   "model": "Claude Sonnet 4",
+   "regular": 57.1,
+   "length": 1898.0,
+   "hard": 30.1
+  },
+  {
+   "model": "Gemini-2.5-Pro",
+   "regular": 36.1,
+   "length": 2705.0,
+   "hard": 13.3
+  },
+  {
+   "model": "Gemini-2.5-Flash",
+   "regular": 41.4,
+   "length": 2512.0,
+   "hard": 16.5
+  },
+  {
+   "model": "Gemini-2.5-Flash-Lite",
+   "regular": 36.6,
+   "length": 3373.0,
+   "hard": 10.9
+  },
+  {
+   "model": "GPT-oss-120b",
+   "regular": 50.8,
+   "length": 1272.0,
+   "hard": 39.9
+  },
+  {
+   "model": "GPT-oss-20b",
+   "regular": 57.7,
+   "length": 2338.0,
+   "hard": 24.7
+  },
+  {
+   "model": "DeepSeek-V3.1",
+   "regular": 53.0,
+   "length": 1458.0,
+   "hard": 36.4
+  },
+  {
+   "model": "Deepseek-r1-0528",
+   "regular": 64.5,
+   "length": 2228.0,
+   "hard": 28.9
+  },
+  {
+   "model": "Qwen3-235B-A22B",
+   "regular": 69.8,
+   "length": 3164.0,
+   "hard": 22.1
+  },
+  {
+   "model": "Qwen3-30B-A3B",
+   "regular": 70.3,
+   "length": 3691.0,
+   "hard": 19.0
+  }
+ ],
+ "table_7_responses": [
+  {
+   "model": "GPT-5-high",
+   "regular": 73.2,
+   "length": 4019.0,
+   "hard": 18.2
+  },
+  {
+   "model": "GPT-5-mini-high",
+   "regular": 75.6,
+   "length": 4802.0,
+   "hard": 15.7
+  },
+  {
+   "model": "GPT-5-nano-high",
+   "regular": 72.3,
+   "length": 6014.0,
+   "hard": 12.0
+  },
+  {
+   "model": "Claude Opus 4.1",
+   "regular": 65.5,
+   "length": 2274.0,
+   "hard": 28.8
+  },
+  {
+   "model": "Claude Sonnet 4",
+   "regular": 63.4,
+   "length": 2069.0,
+   "hard": 30.6
+  },
+  {
+   "model": "Gemini-2.5-Pro",
+   "regular": 74.3,
+   "length": 6098.0,
+   "hard": 12.2
+  },
+  {
+   "model": "Gemini-2.5-Flash",
+   "regular": 75.0,
+   "length": 6398.0,
+   "hard": 11.7
+  },
+  {
+   "model": "Gemini-2.5-Flash-Lite",
+   "regular": 71.7,
+   "length": 5246.0,
+   "hard": 13.7
+  },
+  {
+   "model": "GPT-oss-120b",
+   "regular": 69.9,
+   "length": 6213.0,
+   "hard": 11.3
+  },
+  {
+   "model": "GPT-oss-20b",
+   "regular": 71.7,
+   "length": 5071.0,
+   "hard": 14.1
+  },
+  {
+   "model": "DeepSeek-V3.1",
+   "regular": 73.9,
+   "length": 4571.0,
+   "hard": 16.2
+  },
+  {
+   "model": "Deepseek-r1-0528",
+   "regular": 72.9,
+   "length": 4218.0,
+   "hard": 17.3
+  },
+  {
+   "model": "Qwen3-235B-A22B",
+   "regular": 77.6,
+   "length": 5995.0,
+   "hard": 12.9
+  },
+  {
+   "model": "Qwen3-30B-A3B",
+   "regular": 75.4,
+   "length": 5973.0,
+   "hard": 12.6
+  }
+ ]
+}
