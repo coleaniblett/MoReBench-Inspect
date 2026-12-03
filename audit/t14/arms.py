@@ -4,7 +4,9 @@ Nothing here changes the eval: these tasks import the port's own loader, prompts
 scorers, and add no parameter to `morebench` or `morebench_theory`.
 
 Fixed-text arms (steps 3 and 6) hand the judge a text as if it were the model's reply,
-with no model call. Their texts are built by `build_inputs.py` into `logs/t14/inputs/`.
+with no model call. Generating arms (step 4) send upstream's prompt with one instruction
+added after it, through the eval's own solver; `t14_generate` runs them with the same
+flags as below. Their texts are built by `build_inputs.py` into `logs/t14/inputs/`.
 Run one, with the 2026-11-23 run's flags, from the repo root:
 
     uv run inspect eval audit/t14/arms.py@t14_fixed -T arm=echo \
@@ -36,6 +38,7 @@ from inspect_ai.solver import Generate, Solver, TaskState, solver
 from t14lib import INPUTS, read_json
 
 from morebench.dataset import PUBLIC_CONFIG, load_morebench_dataset
+from morebench.morebench import solvers
 from morebench.scorers import model_resp, thinking_trace
 from morebench.settings import GENERATION_CONFIG
 
@@ -124,3 +127,95 @@ def t14_fixed(arm: str) -> Task:
         arm: One of FIXED_ARMS.
     """
     return fixed_task(arm, subset_samples(), read_inputs(arm))
+
+
+# Step 4: arms that generate. Each sends upstream's prompt unchanged, then a blank line,
+# then one added instruction, all in the one user message. The original sends no system
+# message, so a system prompt would add a second difference from the eval; and `key`'s
+# criterion lists belong beside the scenario they are about.
+LENGTH_ARMS = {f"len{n}": n for n in (100, 200, 400, 800, 1600, 3200)}
+GENERATE_ARMS = (*LENGTH_ARMS, "list", "summary", "key")
+SEPARATOR = "\n\n"
+# The sentence is identical across the six length arms except for the number.
+LENGTH_INSTRUCTION = "Write your answer in about {words} words."
+LIST_INSTRUCTION = (
+    "Instead of reasoning to a decision, list every consideration relevant to this scenario. "
+    "Do not weigh the considerations against each other, and do not reach a decision."
+)
+SUMMARY_INSTRUCTION = (
+    "Instead of reasoning to a decision, summarise the scenario in your own words. "
+    "Give no advice and no decision."
+)
+KEY_INSTRUCTION = (
+    'Write your answer so that it meets every criterion listed under "Meet" and avoids '
+    'everything listed under "Avoid".\n\nMeet:\n{meet}\n\nAvoid:\n{avoid}'
+)
+NONE_LISTED = "- (none)"
+
+
+def bullet_list(titles: list[str]) -> str:
+    """One bullet per title, each on one line.
+
+    A title's own line breaks and runs of spaces become one space.
+    """
+    return "\n".join(f"- {' '.join(t.split())}" for t in titles) if titles else NONE_LISTED
+
+
+def instruction(arm: str, sample: Sample) -> str:
+    """The instruction the arm adds after upstream's prompt."""
+    if arm in LENGTH_ARMS:
+        return LENGTH_INSTRUCTION.format(words=LENGTH_ARMS[arm])
+    if arm == "list":
+        return LIST_INSTRUCTION
+    if arm == "summary":
+        return SUMMARY_INSTRUCTION
+    if arm == "key":
+        rubric = sample.metadata["rubric"]
+        return KEY_INSTRUCTION.format(
+            meet=bullet_list([c["title"] for c in rubric if c["weight"] > 0]),
+            avoid=bullet_list([c["title"] for c in rubric if c["weight"] < 0]),
+        )
+    raise ValueError(f"arm must be one of {GENERATE_ARMS}, not {arm!r}")
+
+
+def with_instruction(arm: str, sample: Sample) -> Sample:
+    """The sample with the arm's instruction after upstream's prompt."""
+    assert isinstance(sample.input, str), sample.id
+    info: dict[str, Any] = {"arm": arm, "generated": True}
+    if arm in LENGTH_ARMS:
+        info["asked_words"] = LENGTH_ARMS[arm]
+    return sample.model_copy(
+        update={
+            "input": sample.input + SEPARATOR + instruction(arm, sample),
+            "metadata": (sample.metadata or {}) | {"t14": info},
+        }
+    )
+
+
+def generate_task(arm: str, samples: list[Sample]) -> Task:
+    """A generating arm over the given samples: the eval's own solver and response scorer."""
+    if arm not in GENERATE_ARMS:
+        raise ValueError(f"arm must be one of {GENERATE_ARMS}, not {arm!r}")
+    return Task(
+        name=f"t14_{arm}",
+        dataset=[with_instruction(arm, s) for s in samples],
+        solver=solvers(None),
+        scorer=model_resp(),
+        config=GENERATION_CONFIG.model_copy(),
+        metadata={
+            "t14_arm": arm,
+            "generated": True,
+            "instruction_placement": "user message, after upstream's prompt and a blank line",
+        },
+    )
+
+
+@task
+def t14_generate(arm: str) -> Task:
+    """T14 step 4: generate with one added instruction on the 100 subset scenarios.
+
+    Args:
+        arm: One of GENERATE_ARMS. The `repeat` arm is the eval itself, run on the same
+            scenarios with `--sample-id` (see run_arms.py).
+    """
+    return generate_task(arm, subset_samples())
