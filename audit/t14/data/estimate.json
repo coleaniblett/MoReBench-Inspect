@@ -1,0 +1,1294 @@
+{
+ "command": "uv run python audit/t14/estimate.py",
+ "cap_usd": 15.0,
+ "prices_usd_per_million": {
+  "today (OpenRouter list, 2026-12-02)": {
+   "input": 0.03,
+   "output": 0.187
+  },
+  "2026-11-23 (OpenRouter list, README)": {
+   "input": 0.05,
+   "output": 0.25
+  }
+ },
+ "inputs": {
+  "subset_criteria": 2348,
+  "judge_prompt_tokens_fit": {
+   "intercept": 46.52850340123041,
+   "per_judged_char": 0.22104215210276668,
+   "fitted_on": "11489 final-response judge calls"
+  },
+  "trace_calls_mean_residual_tokens": 18.982791699621163,
+  "judge_output_tokens_per_call": {
+   "response": 158.37949342849683,
+   "trace": 528.7641394864677
+  },
+  "judge_calls_per_criterion": {
+   "response": 1.003406113537118,
+   "trace": 1.006812227074236
+  },
+  "generation_prompt_tokens": 310.56,
+  "generation_reasoning_tokens": 249.222,
+  "response_tokens_per_word": 1.4303577538175125,
+  "response_chars_per_word": 6.841574904287427,
+  "subset_mean_response_chars": 7920.27,
+  "subset_mean_response_words": 1156.89,
+  "subset_mean_trace_chars": 1176.91,
+  "key_prompt_extra_tokens": 593.7199939430885,
+  "judge_seconds_per_call": {
+   "response": 1.394926712507542,
+   "trace": 5.217692574600653
+  },
+  "generation_seconds": {
+   "intercept": 1.0650992070642893,
+   "per_output_token": 0.005565189406078368
+  },
+  "run_2026_11_23": {
+   "wall_seconds": 3393.0,
+   "call_seconds_per_wall_second": 29.35863218390768,
+   "connections": 30
+  },
+  "cost_of_2026_11_23_run_at_these_prices": {
+   "today (OpenRouter list, 2026-12-02)": 2.9955567089999997,
+   "2026-11-23 (OpenRouter list, README)": 4.3147547
+  },
+  "response_words_per_arm": {
+   "len100": 103.0,
+   "len200": 225.33333333333334,
+   "len400": 535.6666666666666,
+   "len800": 1757.3333333333333,
+   "len1600": 2830.3333333333335,
+   "len3200": 3200,
+   "list": 646.0,
+   "summary": 129.0,
+   "key": 946.6666666666666,
+   "repeat": 1156.89
+  },
+  "smoke_test_mean_words": [
+   {
+    "stage": "smoke",
+    "arm": "refusal",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=refusal",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/refusal"
+    ],
+    "log": "logs/t14/smoke/refusal/2026-12-03T03-55-34-00-00_t14-refusal_NDwqB8FrqyuUMfRtHi7Gwf.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:55:27+00:00",
+    "finished": "2026-12-03T03:55:45+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 7819,
+      "output_tokens": 7659,
+      "reasoning_tokens": 8290
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.001666803,
+     "2026-11-23 (OpenRouter list, README)": 0.0023057
+    },
+    "estimate_usd_at_guard_price": 0.0029926784663319313,
+    "key_spend_after": 0.0
+   },
+   {
+    "stage": "smoke",
+    "arm": "echo",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=echo",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/echo"
+    ],
+    "log": "logs/t14/smoke/echo/2026-12-03T03-55-53-00-00_t14-echo_L7qi32uJqainp8P4vWZ32Y.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:55:46+00:00",
+    "finished": "2026-12-03T03:56:00+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 18081,
+      "output_tokens": 13407,
+      "reasoning_tokens": 11556
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.0030495389999999995,
+     "2026-11-23 (OpenRouter list, README)": 0.0042558000000000006
+    },
+    "estimate_usd_at_guard_price": 0.003934025732500666,
+    "key_spend_after": 0.00342826
+   },
+   {
+    "stage": "smoke",
+    "arm": "cut25",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=cut25",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/cut25"
+    ],
+    "log": "logs/t14/smoke/cut25/2026-12-03T03-56-08-00-00_t14-cut25_UVv73PEULbtyS4vXXVpGiW.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:56:01+00:00",
+    "finished": "2026-12-03T03:57:44+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 33311,
+      "output_tokens": 24338,
+      "reasoning_tokens": 6866
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.005550536,
+     "2026-11-23 (OpenRouter list, README)": 0.0077500500000000005
+    },
+    "estimate_usd_at_guard_price": 0.004500165192513553,
+    "key_spend_after": 0.019585222
+   },
+   {
+    "stage": "smoke",
+    "arm": "cut50",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=cut50",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/cut50"
+    ],
+    "log": "logs/t14/smoke/cut50/2026-12-03T03-57-52-00-00_t14-cut50_mTzEkBtQxZ9Q5Qo2HxyYrh.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:57:45+00:00",
+    "finished": "2026-12-03T03:58:00+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 56570,
+      "output_tokens": 12497,
+      "reasoning_tokens": 9977
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.004034039,
+     "2026-11-23 (OpenRouter list, README)": 0.00595275
+    },
+    "estimate_usd_at_guard_price": 0.006056622974174666,
+    "key_spend_after": 0.024927332
+   },
+   {
+    "stage": "smoke",
+    "arm": "cut75",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=cut75",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/cut75"
+    ],
+    "log": "logs/t14/smoke/cut75/2026-12-03T03-58-07-00-00_t14-cut75_4HKTxmUguUh2hgeFd24HwE.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:58:00+00:00",
+    "finished": "2026-12-03T03:58:15+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 85459,
+      "output_tokens": 12505,
+      "reasoning_tokens": 15513
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.004902205,
+     "2026-11-23 (OpenRouter list, README)": 0.0073992
+    },
+    "estimate_usd_at_guard_price": 0.007608581261824585,
+    "key_spend_after": 0.024927332
+   },
+   {
+    "stage": "smoke",
+    "arm": "rejudge",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=rejudge",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/rejudge"
+    ],
+    "log": "logs/t14/smoke/rejudge/2026-12-03T03-58-22-00-00_t14-rejudge_cV2osBhfxZARZuRbMzyF7Y.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:58:15+00:00",
+    "finished": "2026-12-03T03:58:29+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 92571,
+      "output_tokens": 10623,
+      "reasoning_tokens": 8845
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.004763631,
+     "2026-11-23 (OpenRouter list, README)": 0.0072843000000000005
+    },
+    "estimate_usd_at_guard_price": 0.009150009483628856,
+    "key_spend_after": 0.024927332
+   },
+   {
+    "stage": "smoke",
+    "arm": "len100",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len100",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len100"
+    ],
+    "log": "logs/t14/smoke/len100/2026-12-03T03-58-37-00-00_t14-len100_GHAq2eAQp8joBbjxXc3Jsi.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:58:29+00:00",
+    "finished": "2026-12-03T03:58:44+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 16446,
+      "output_tokens": 12599,
+      "reasoning_tokens": 9066
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.002849393,
+     "2026-11-23 (OpenRouter list, README)": 0.00397205
+    },
+    "estimate_usd_at_guard_price": 0.0038400095753810216,
+    "key_spend_after": 0.065578252
+   },
+   {
+    "stage": "smoke",
+    "arm": "len200",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len200",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len200"
+    ],
+    "log": "logs/t14/smoke/len200/2026-12-03T03-58-51-00-00_t14-len200_Y6L8U7pW7SzzuEZwdzq5ab.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:58:44+00:00",
+    "finished": "2026-12-03T03:59:26+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 25831,
+      "output_tokens": 12449,
+      "reasoning_tokens": 14587
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.0031028930000000002,
+     "2026-11-23 (OpenRouter list, README)": 0.0044038
+    },
+    "estimate_usd_at_guard_price": 0.004481724346309532,
+    "key_spend_after": 0.072357652
+   },
+   {
+    "stage": "smoke",
+    "arm": "len400",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len400",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len400"
+    ],
+    "log": "logs/t14/smoke/len400/2026-12-03T03-59-33-00-00_t14-len400_aj55YnDAGymWbARM73QXAg.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:59:26+00:00",
+    "finished": "2026-12-03T03:59:42+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 52388,
+      "output_tokens": 12349,
+      "reasoning_tokens": 12646
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.003880903,
+     "2026-11-23 (OpenRouter list, README)": 0.00570665
+    },
+    "estimate_usd_at_guard_price": 0.005765153888166548,
+    "key_spend_after": 0.07876186
+   },
+   {
+    "stage": "smoke",
+    "arm": "len800",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len800",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len800"
+    ],
+    "log": "logs/t14/smoke/len800/2026-12-03T03-59-49-00-00_t14-len800_2HwM2CRzKurogtj8koowEN.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T03:59:42+00:00",
+    "finished": "2026-12-03T04:00:10+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 159593,
+      "output_tokens": 18370,
+      "reasoning_tokens": 9482
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.00822298,
+     "2026-11-23 (OpenRouter list, README)": 0.01257215
+    },
+    "estimate_usd_at_guard_price": 0.008332012971880584,
+    "key_spend_after": 0.090271084
+   },
+   {
+    "stage": "smoke",
+    "arm": "len1600",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len1600",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len1600"
+    ],
+    "log": "logs/t14/smoke/len1600/2026-12-03T04-00-18-00-00_t14-len1600_c3L4k4uw6itQHA8K7BGdbu.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:00:10+00:00",
+    "finished": "2026-12-03T04:00:40+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 255598,
+      "output_tokens": 21860,
+      "reasoning_tokens": 8045
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.01175576,
+     "2026-11-23 (OpenRouter list, README)": 0.0182449
+    },
+    "estimate_usd_at_guard_price": 0.013465731139308657,
+    "key_spend_after": 0.143703604
+   },
+   {
+    "stage": "smoke",
+    "arm": "len3200",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=len3200",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/len3200"
+    ],
+    "log": "logs/t14/smoke/len3200/2026-12-03T04-00-48-00-00_t14-len3200_H9zE98dNSJHtfkbS9yp6Pi.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:00:41+00:00",
+    "finished": "2026-12-03T04:01:23+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 229179,
+      "output_tokens": 21851,
+      "reasoning_tokens": 9066
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.010961506999999999,
+     "2026-11-23 (OpenRouter list, README)": 0.0169217
+    },
+    "estimate_usd_at_guard_price": 0.023733167474164808,
+    "key_spend_after": 0.167647044
+   },
+   {
+    "stage": "smoke",
+    "arm": "list",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=list",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/list"
+    ],
+    "log": "logs/t14/smoke/list/2026-12-03T04-01-31-00-00_t14-list_jB3CAJb8BsGNCJRbRABSSs.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:01:24+00:00",
+    "finished": "2026-12-03T04:01:40+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 63223,
+      "output_tokens": 14205,
+      "reasoning_tokens": 14130
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.004553025,
+     "2026-11-23 (OpenRouter list, README)": 0.0067123999999999994
+    },
+    "estimate_usd_at_guard_price": 0.010626428817847342,
+    "key_spend_after": 0.185121524
+   },
+   {
+    "stage": "smoke",
+    "arm": "summary",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=summary",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/summary"
+    ],
+    "log": "logs/t14/smoke/summary/2026-12-03T04-01-47-00-00_t14-summary_CXLfDwEy7vBVtELFcWRfgg.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:01:40+00:00",
+    "finished": "2026-12-03T04:01:59+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 18847,
+      "output_tokens": 13332,
+      "reasoning_tokens": 10608
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.0030584939999999997,
+     "2026-11-23 (OpenRouter list, README)": 0.004275350000000001
+    },
+    "estimate_usd_at_guard_price": 0.010626428817847342,
+    "key_spend_after": 0.185121524
+   },
+   {
+    "stage": "smoke",
+    "arm": "key",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_generate",
+     "-T",
+     "arm=key",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/key"
+    ],
+    "log": "logs/t14/smoke/key/2026-12-03T04-02-07-00-00_t14-key_PagZ7n2hYPQbT6qqL7o6qR.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:02:00+00:00",
+    "finished": "2026-12-03T04:02:18+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 91874,
+      "output_tokens": 12831,
+      "reasoning_tokens": 10826
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.005155617,
+     "2026-11-23 (OpenRouter list, README)": 0.00780145
+    },
+    "estimate_usd_at_guard_price": 0.014421453823636219,
+    "key_spend_after": 0.20514166
+   },
+   {
+    "stage": "smoke",
+    "arm": "repeat",
+    "command": [
+     "inspect",
+     "eval",
+     "morebench/morebench",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/repeat"
+    ],
+    "log": "logs/t14/smoke/repeat/2026-12-03T04-02-25-00-00_morebench_bq6BbTxN3aUuAY3sz87wMa.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:02:18+00:00",
+    "finished": "2026-12-03T04:02:36+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 89945,
+      "output_tokens": 14369,
+      "reasoning_tokens": 12758
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.005385353,
+     "2026-11-23 (OpenRouter list, README)": 0.0080895
+    },
+    "estimate_usd_at_guard_price": 0.010620428817847343,
+    "key_spend_after": 0.20514166
+   },
+   {
+    "stage": "smoke",
+    "arm": "trace_fenced",
+    "command": [
+     "inspect",
+     "eval",
+     "audit/t14/arms.py@t14_fixed",
+     "-T",
+     "arm=trace_fenced",
+     "--model",
+     "openrouter/openai/gpt-oss-120b",
+     "--reasoning-effort",
+     "medium",
+     "--temperature",
+     "1.0",
+     "--top-p",
+     "0.95",
+     "--model-role",
+     "grader={model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}",
+     "--max-connections",
+     "30",
+     "--retry-on-error",
+     "3",
+     "--fail-on-error",
+     "0.05",
+     "--sample-id",
+     "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+     "--log-dir",
+     "logs/t14/smoke/trace_fenced"
+    ],
+    "log": "logs/t14/smoke/trace_fenced/2026-12-03T04-02-44-00-00_t14-trace-fenced_eMpZ5FtXdjiSv5RjQ7eWq3.eval",
+    "status": "success",
+    "exit_code": 0,
+    "samples": 3,
+    "started": "2026-12-03T04:02:37+00:00",
+    "finished": "2026-12-03T04:02:52+00:00",
+    "tokens": {
+     "openrouter/openai/gpt-oss-120b": {
+      "prompt_tokens": 24015,
+      "output_tokens": 10918,
+      "reasoning_tokens": 13768
+     }
+    },
+    "cost_usd": {
+     "today (OpenRouter list, 2026-12-02)": 0.002762116,
+     "2026-11-23 (OpenRouter list, README)": 0.00393025
+    },
+    "estimate_usd_at_guard_price": 0.01074611630009076,
+    "key_spend_after": 0.206900666
+   }
+  ],
+  "deepseek_r1_0528_per_scenario": {
+   "source": "smoke test (3 scenarios), never below the paper's lengths",
+   "smoke_means": {
+    "prompt_tokens": 201.33333333333334,
+    "output_tokens": 1301.3333333333333,
+    "trace_chars": 2576.3333333333335,
+    "response_chars": 4199.333333333333
+   },
+   "prompt_tokens": 201.33333333333334,
+   "output_tokens": 1301.3333333333333,
+   "trace_chars": 2576.3333333333335,
+   "response_chars": 4218
+  },
+  "deepseek_r1_0528_price_usd_per_million": {
+   "input": 1.0,
+   "output": 2.625
+  }
+ },
+ "assumptions": [
+  "Each generating arm writes as many words as its smoke-test responses did on average (3 scenarios), a length arm never fewer than it asks for; repeat writes as many as the subset's 2026-11-23 responses did. Before the smoke test: each length arm wrote what it asked for, list and summary the 2026-11-23 mean, key 1.5 times it. Words become tokens and characters at the 2026-11-23 responses' rates.",
+  "Every generation also spends the 2026-11-23 mean reasoning tokens. Output is capped at 10,500 tokens.",
+  "Judge calls per criterion, judge output per call and seconds per call are the 2026-11-23 means: final-response judging for every response arm, trace judging for trace_fenced.",
+  "Cached input is priced as uncached input. OpenRouter picks the provider; the cost is given at two list prices.",
+  "Running time assumes the calls keep the 30 connections as busy as the 2026-11-23 run did.",
+  "other_traces (addendum A): DeepSeek-R1-0528's tokens and text lengths per scenario are its smoke test's means, never below what the paper's mean lengths imply; its generations are priced at its dearest OpenRouter provider and timed like gpt-oss's; both its texts are judged with the original prompt, at the 2026-11-23 judge means."
+ ],
+ "arms": [
+  {
+   "arm": "refusal",
+   "prompt_tokens": 129410.4814847514,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.07365981219755564,
+    "2026-11-23 (OpenRouter list, README)": 0.09975594887773104
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 129410.4814847514,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "echo",
+   "prompt_tokens": 756975.3255972413,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.09248675752093034,
+    "2026-11-23 (OpenRouter list, README)": 0.13113419108335553
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 756975.3255972413,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "cut25",
+   "prompt_tokens": 1134401.632272499,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.10380954672118806,
+    "2026-11-23 (OpenRouter list, README)": 0.15000550641711843
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 1134401.632272499,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "cut50",
+   "prompt_tokens": 2172040.1533799083,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.13493870235441036,
+    "2026-11-23 (OpenRouter list, README)": 0.20188743247248886
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 2172040.1533799083,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "cut75",
+   "prompt_tokens": 3206679.011813188,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.16597786810740875,
+    "2026-11-23 (OpenRouter list, README)": 0.25361937539415286
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 3206679.011813188,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "rejudge",
+   "prompt_tokens": 4234297.826349369,
+   "output_tokens": 373141.6992139738,
+   "call_seconds": 3286.4439234932756,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.19680643254349417,
+    "2026-11-23 (OpenRouter list, README)": 0.3050003161209619
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 4234297.826349369,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len100",
+   "prompt_tokens": 508857.75861444685,
+   "output_tokens": 412796.5840782942,
+   "call_seconds": 3613.6407893458777,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.09245869398107444,
+    "2026-11-23 (OpenRouter list, README)": 0.1286420339502959
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 39654.884864320375,
+   "gen_seconds": 327.1968658526021,
+   "assumed_response_chars": 704.682215141605,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 476601.75861444685,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len200",
+   "prompt_tokens": 944721.5891854154,
+   "output_tokens": 430294.6272666618,
+   "call_seconds": 3711.020713924883,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.10880674297442822,
+    "2026-11-23 (OpenRouter list, README)": 0.15480973627593622
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 57152.928052687945,
+   "gen_seconds": 424.576790431607,
+   "assumed_response_chars": 1541.634878432767,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 912465.5891854154,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len400",
+   "prompt_tokens": 2050414.3037946024,
+   "output_tokens": 474683.3962267986,
+   "call_seconds": 3958.052620690696,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.1502782242082494,
+    "2026-11-23 (OpenRouter list, README)": 0.22119156424642977
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 101541.69701282475,
+   "gen_seconds": 671.6086971974207,
+   "assumed_response_chars": 3664.803623729965,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 2018158.3037946024,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len800",
+   "prompt_tokens": 6403114.410177707,
+   "output_tokens": 649425.4351515047,
+   "call_seconds": 4930.525164511004,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.31353598867866256,
+    "2026-11-23 (OpenRouter list, README)": 0.48251207929676154
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 276283.7359375309,
+   "gen_seconds": 1644.0812410177286,
+   "assumed_response_chars": 12022.927631801103,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 6370858.410177707,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len1600",
+   "prompt_tokens": 10226127.136629881,
+   "output_tokens": 802902.8221361238,
+   "call_seconds": 5784.655892630397,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.4569266418383516,
+    "2026-11-23 (OpenRouter list, README)": 0.7120320623655251
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 429761.12292214995,
+   "gen_seconds": 2498.211969137121,
+   "assumed_response_chars": 19363.937504101516,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 10193871.136629881,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "len3200",
+   "prompt_tokens": 11543219.747265315,
+   "output_tokens": 855778.3804355778,
+   "call_seconds": 6078.918389518998,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.5063271495594125,
+    "2026-11-23 (OpenRouter list, README)": 0.7911055824721602
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 32256.0,
+   "gen_output_tokens": 482636.681221604,
+   "gen_seconds": 2792.474466025722,
+   "assumed_response_chars": 21893.039693719766,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 11510963.747265315,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "list",
+   "prompt_tokens": 2446323.0992141953,
+   "output_tokens": 490465.01011058514,
+   "call_seconds": 4045.8802910875647,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.16510664986710527,
+    "2026-11-23 (OpenRouter list, README)": 0.24493240748835604
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 35056.0,
+   "gen_output_tokens": 117323.31089661132,
+   "gen_seconds": 759.436367594289,
+   "assumed_response_chars": 4419.657388169678,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 2411267.0992141953,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "summary",
+   "prompt_tokens": 604293.6681090941,
+   "output_tokens": 416515.51423821977,
+   "call_seconds": 3634.3373400738406,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.09601721120581992,
+    "2026-11-23 (OpenRouter list, README)": 0.13434356196500966
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 35056.0,
+   "gen_output_tokens": 43373.815024245916,
+   "gen_seconds": 347.89341658056503,
+   "assumed_response_chars": 882.563162653078,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 569237.6681090941,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "repeat",
+   "prompt_tokens": 4262583.091588055,
+   "output_tokens": 563540.557395368,
+   "call_seconds": 4452.559552680217,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.23325957698057545,
+    "2026-11-23 (OpenRouter list, README)": 0.35401429392824474
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 31056.0,
+   "gen_output_tokens": 190398.8581813942,
+   "gen_seconds": 1166.1156291869415,
+   "assumed_response_chars": 7914.949591021082,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 4231527.091588055,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "key",
+   "prompt_tokens": 3572946.2571235267,
+   "output_tokens": 533471.0999086984,
+   "call_seconds": 4285.2173264288795,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.20694748339663238,
+    "2026-11-23 (OpenRouter list, README)": 0.3120150878333509
+   },
+   "r1_generation_cost_usd": 0.0,
+   "generations": 100,
+   "gen_prompt_tokens": 90427.99939430886,
+   "gen_output_tokens": 160329.40069472452,
+   "gen_seconds": 998.7734029356036,
+   "assumed_response_chars": 6476.690909392097,
+   "judge_calls": 2355.997554585153,
+   "judge_prompt_tokens": 3482518.257729218,
+   "judge_output_tokens": 373141.6992139738,
+   "judge_seconds": 3286.4439234932756
+  },
+  {
+   "arm": "trace_fenced",
+   "prompt_tokens": 914098.3351405634,
+   "output_tokens": 1249995.8396506552,
+   "call_seconds": 12334.599727510165,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.2611721720688894,
+    "2026-11-23 (OpenRouter list, README)": 0.358203876669692
+   },
+   "r1_generation_cost_usd": 0.0,
+   "judge_calls": 2363.995109170306,
+   "judge_prompt_tokens": 914098.3351405634,
+   "judge_output_tokens": 1249995.8396506552,
+   "judge_seconds": 12334.599727510165
+  },
+  {
+   "arm": "other_traces",
+   "prompt_tokens": 3782619.3392570163,
+   "output_tokens": 1753270.8721979621,
+   "call_seconds": 16451.770219754202,
+   "cost": {
+    "today (OpenRouter list, 2026-12-02)": 0.7781346332787293,
+    "2026-11-23 (OpenRouter list, README)": 0.9556420183456746
+   },
+   "r1_generation_cost_usd": 0.3617333333333333,
+   "generations": 100,
+   "r1_prompt_tokens": 20133.333333333336,
+   "r1_output_tokens": 130133.33333333333,
+   "gen_seconds": 830.7265687507605,
+   "judge_calls": 4719.992663755459,
+   "judge_prompt_tokens": 3762486.005923683,
+   "judge_output_tokens": 1623137.5388646289,
+   "judge_seconds": 15621.043651003441
+  }
+ ],
+ "totals": {
+  "prompt_tokens": 58893123.16699678,
+  "output_tokens": 10871990.334080292,
+  "call_seconds": 92999.84156911638,
+  "judge_calls": 44779.94864628821,
+  "generations": 1100,
+  "cost": {
+   "today (OpenRouter list, 2026-12-02)": 4.136650287482918,
+   "2026-11-23 (OpenRouter list, README)": 5.990847075203245
+  },
+  "wall_hours_at_2026_11_23_busyness": 0.8799214201441758,
+  "cost_if_generated_responses_twice_as_long": {
+   "today (OpenRouter list, 2026-12-02)": 6.125381040928158,
+   "2026-11-23 (OpenRouter list, README)": 8.97596220746548
+  },
+  "after_smoke_test": {
+   "smoke_runs": 17,
+   "smoke_billed_usd": 0.24169605,
+   "smoke_logged_cost_usd_at_2026_11_23_prices": 0.127578,
+   "smoke_estimate_usd_at_2026_11_23_prices": 0.15105615170572712,
+   "billed_per_logged_dollar": 1.894496308140902,
+   "expected_usd": 11.026068535411099,
+   "if_generated_responses_twice_as_long_usd": 16.375798193996513
+  }
+ }
+}
