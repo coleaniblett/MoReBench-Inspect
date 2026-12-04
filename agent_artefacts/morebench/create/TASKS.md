@@ -10,23 +10,23 @@ To start a task:
 
 Update this table at the end of each task.
 
-| Task | Title                               | GL `create-eval` phase | Status                                                                                           |
-| ---- | ----------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
-| T0   | Sign off the decisions (owner)      | 1.5, 2.7               | Done 2026-11-16                                                                                  |
-| T1   | Verify the spec against upstream    | 1                      | Done 2026-11-16                                                                                  |
-| T2   | Scaffold                            | 3                      | Done 2026-11-16                                                                                  |
-| T3   | Prompts                             | 4.2                    | Done 2026-11-16                                                                                  |
-| T4   | Dataset loading                     | 4.1                    | Done 2026-11-16                                                                                  |
-| T5   | Scoring rule and judge scorer       | 4.3, 4.4               | Done 2026-11-17                                                                                  |
-| T6   | Metrics                             | 4.3                    | Done 2026-11-17                                                                                  |
-| T7   | Smoke test, small run and retro     | 4.5–4.8                | Done 2026-11-17                                                                                  |
-| T8   | Add `morebench_theory`              | 4                      | Done 2026-11-17                                                                                  |
-| T9   | Test coverage and lint pass         | 5, 6.1–6.2             | Done 2026-11-17                                                                                  |
-| T10  | README                              | 6.3                    | Done 2026-11-17                                                                                  |
-| T11  | Parity run and evaluation report    | 6.4                    | In progress 2026-11-23                                                                           |
-| T12  | Validity review and submission prep | 6.4                    | Done 2026-11-18; success criteria 5 to 7 wait on T11                                             |
-| T13  | Peer-review fixes (issue #11)       | after review           | Done 2026-12-01; the replication at the defaults and the fenced prompt's check wait on the audit |
-| T14  | Audit runs for the post             | after review           | Done 2026-12-02; results in `audit/T14_summary.md`; branch pushed, not merged                    |
+| Task | Title                               | GL `create-eval` phase | Status                                                                                                                |
+| ---- | ----------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| T0   | Sign off the decisions (owner)      | 1.5, 2.7               | Done 2026-11-16                                                                                                       |
+| T1   | Verify the spec against upstream    | 1                      | Done 2026-11-16                                                                                                       |
+| T2   | Scaffold                            | 3                      | Done 2026-11-16                                                                                                       |
+| T3   | Prompts                             | 4.2                    | Done 2026-11-16                                                                                                       |
+| T4   | Dataset loading                     | 4.1                    | Done 2026-11-16                                                                                                       |
+| T5   | Scoring rule and judge scorer       | 4.3, 4.4               | Done 2026-11-17                                                                                                       |
+| T6   | Metrics                             | 4.3                    | Done 2026-11-17                                                                                                       |
+| T7   | Smoke test, small run and retro     | 4.5–4.8                | Done 2026-11-17                                                                                                       |
+| T8   | Add `morebench_theory`              | 4                      | Done 2026-11-17                                                                                                       |
+| T9   | Test coverage and lint pass         | 5, 6.1–6.2             | Done 2026-11-17                                                                                                       |
+| T10  | README                              | 6.3                    | Done 2026-11-17                                                                                                       |
+| T11  | Parity run and evaluation report    | 6.4                    | In progress 2026-11-23                                                                                                |
+| T12  | Validity review and submission prep | 6.4                    | Done 2026-11-18; success criteria 5 to 7 wait on T11                                                                  |
+| T13  | Peer-review fixes (issue #11)       | after review           | Done 2026-12-01; the replication at the defaults and the fenced prompt's check wait on the audit                      |
+| T14  | Audit runs for the post             | after review           | Done 2026-12-02, follow-ups 2026-12-03; on branch `t14/audit-runs`, pushed, not merged; start from `audit/HANDOFF.md` |
 
 Also scheduled: the reasoning-effort test (`DECISIONS.md`, "Approved and scheduled"), once the pull request for `t05/scorer-and-metrics` is open. T11 waits for peer review, because the owner deferred D-19 until then.
 

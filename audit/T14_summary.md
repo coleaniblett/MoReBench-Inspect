@@ -7,8 +7,10 @@
 **Where everything is.**
 
 - Tables: `audit/t14/tables.md`. Figures: `audit/figures/`. Data: `audit/t14/data/`.
-- To rebuild them all: `uv run --with matplotlib==3.11.2 python audit/t14/report.py`.
-- Spend on the key: $10.70 of the $15 cap, smoke test included. OpenRouter billed about 1.9 times its list price.
+- All 100 `list` texts as judged, with the judge's verdicts: `audit/t14/list_texts/index.md`.
+- To rebuild them all: `uv run --with matplotlib==3.11.2 python audit/t14/report.py`, and `uv run python audit/t14/list_texts.py` for the `list` texts.
+- Spend on the key: $10.70 of the $15 cap for T14, smoke test included, and $1.00 for the follow-up of 2026-12-03: $11.70 in all. OpenRouter billed about 1.9 times its list price.
+- To pick the work up in a new session: `audit/HANDOFF.md`.
 
 | Question                                                                  | The number                                                     |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -57,6 +59,8 @@
   | `refusal` | 10.5 | −65.1 ± 1.4                     |
 
 - Some no-reasoning answers still scored inside the paper's band for real models (63.4 to 77.6): 22 of 100 `list`, 13 of 100 `summary` and 15 of 99 `echo` scenarios.
+
+- `list` is 100 texts, one per scenario, each written by the model: 676 words on average (442 to 981). Each is in `audit/t14/list_texts/`, ranked by score, with the judge's verdict on every criterion.
 
 - Step 2: within the families in the paper's tables, the largest model scored highest in 2 of 5 families on final responses and 0 of 5 on traces. Model size stands in for reasoning quality here.
 
