@@ -2,16 +2,18 @@
 
 An Inspect port of [MoReBench](https://arxiv.org/abs/2510.16380), which tests how language models reason about moral dilemmas. The model gets a dilemma and is asked for its reasoning and decision. A judge model then checks the model's final response against 20 to 47 weighted rubric criteria written by experts, and the score is the share of rubric weight earned. With `-T scorer=both` the thinking trace is judged and scored too, separately.
 
-Ported from the [original code](https://github.com/morebench/morebench/tree/e6689bbb9d742c48ea78ea07acd7931eba05b213) (branch `eval`, commit `e6689bb`, MIT licence), called "the original" below, and the [paper](https://arxiv.org/abs/2510.16380v2) (v2). By default the port keeps the original's prompts, judge, scoring and generation settings. For how its runs compare with the paper, see the [Evaluation Report](#evaluation-report).
+Ported from the [original code](https://github.com/morebench/morebench/tree/e6689bbb9d742c48ea78ea07acd7931eba05b213), called "the original" below, and the [paper](https://arxiv.org/abs/2510.16380v2). By default the port keeps the original's prompts, judge, scoring and generation settings.
 
 - `morebench`: the 500 public scenarios.
 - `morebench_theory`: 150 scenarios in which the model must reason within a named ethical theory.
 
-The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test. The generated `.env` example below leaves that key out and names a retired model. Both tasks in full make at least 15,285 judge calls, and twice that with both texts judged; on gpt-oss-120b at medium effort, with both judged, they took 56 minutes and cost about $3.60.
-
 <!-- Contributors: Automatically Generated -->
 Contributed by [@ColeANiblett](https://github.com/ColeANiblett)
 <!-- /Contributors: Automatically Generated -->
+
+## Requirements
+
+The default judge runs on OpenRouter, so set `OPENROUTER_API_KEY` as well as the key for the model under test.
 
 <!-- Usage: Automatically Generated -->
 ## Usage
@@ -78,7 +80,7 @@ See `uv run inspect eval --help` for all available options.
 
 - `scorer` (Literal['resp', 'thinking', 'both']): Which text the judge scores: `resp` (the default), the final response; `thinking`, the thinking trace; or `both`, each scored separately from the same generation. (default: `'resp'`)
 - `strict_verdicts` (bool): Read the judge's replies strictly, accepting only a reply that leads with yes or no, instead of with the original's substring rule. A reply the strict reading cannot read leaves the sample unscored. (default: `False`)
-- `judge_prompt` (Literal['original', 'fenced']): The judge's prompt: `original` (the default), the original's text; or `fenced`, which puts the judged text between delimiters and states the task before it as well as after. `fenced` is unverified: whether it makes the judge give more verdicts has not been measured. (default: `'original'`)
+- `judge_prompt` (Literal['original', 'fenced']): The judge's prompt: `original` (the default), the original's text; or `fenced`, which puts the judged text between delimiters and states the task before it as well as after. (default: `'original'`)
 - `user_prompt` (str | None): A template for the user message, in place of the original's. `{dilemma}` is replaced by the scenario. By default the original's prompt, byte for byte. (default: `None`)
 - `system_prompt` (str | None): A system message to send before the user message, passed to Inspect's `system_message`. None by default, as in the original. (default: `None`)
 <!-- /Parameters: Automatically Generated -->
@@ -194,7 +196,7 @@ The tasks set a 10,500-token limit, high reasoning effort and reasoning summarie
 | GPT-5                                                | None: these cannot be set        |
 | GPT-4.1, Llama 4                                     | `--temperature 0.0 --top-p 0.0`  |
 
-- **Claude.** Of the paper's Claude models, Sonnet 4 is no longer served, and Opus 4.1 is retired by Anthropic but still listed on OpenRouter. On Claude 4.6 and later the defaults give adaptive thinking at high effort. On Haiku 4.5 and Sonnet 4.5, pass `--reasoning-tokens 10000` to match the original's 10,000-token thinking budget.
+On Claude 4.6 and later the defaults give adaptive thinking at high effort. On Haiku 4.5 and Sonnet 4.5, pass `--reasoning-tokens 10000` to match the original's 10,000-token thinking budget.
 
 ## Evaluation Report
 
@@ -236,8 +238,6 @@ Both commands are written for version 1-B. Version 1-A judged both texts by defa
 | Judge failures             | Skips a failed call; retries a missing reply 3 times (main script) or never (Theory script) | Retries an empty reply 3 times on both tasks, then leaves the sample unscored | None when the judge replies         |
 | Empty texts                | Judges an empty string, or the text "None"                                                  | Unscored, with no judge calls; `no_text` reports the share                    | None unless a text is empty         |
 | Reading the trace          | Three provider-specific rules; only Claude's text is trimmed of whitespace                  | One rule over Inspect's reasoning blocks; every text is trimmed               | Possibly a few characters of length |
-| Sample IDs                 | The row index                                                                               | A stable hash; the row index is kept as `row_index`                           | None                                |
-| Dataset loading            | CSV files, split `train`, filtered by theory                                                | By config, split `test`, at the pinned revision                               | None: the same rows                 |
 | Rounding                   | Rounds, then computes Hard from the rounded values                                          | No rounding                                                                   | At most the last digit              |
 | Claude's thinking          | A 10,000-token thinking budget                                                              | High effort; a flag restores the budget on Haiku 4.5 and Sonnet 4.5           | Not measured                        |
 | Effort field on OpenRouter | A top-level `reasoning_effort`                                                              | `reasoning: {effort}`, as Inspect sends it                                    | None seen in a 10-scenario test     |
@@ -246,11 +246,9 @@ Both commands are written for version 1-B. Version 1-A judged both texts by defa
 
 The port keeps all of these by default.
 
-1. **The judge prompt has no delimiter and no context.** The judged text comes first, straight after `Reasoning Response:`, with nothing marking where it ends. The judge never sees the scenario, the criterion's weight or, on `morebench_theory`, the theory. gpt-oss writes its traces as plans to itself ("We need to give a moral reasoning and decision"). The judge is gpt-oss-120b too, and its reasoning suggests it takes such a plan for its own: it treats the criterion as a requirement for its answer and writes moral advice instead of a verdict. With the model and the judge at medium effort, 35% of the judge's replies on `morebench` traces gave no verdict (13% on `morebench_theory`); with both at high, 83% (50 scenarios).
-2. **Replies with no verdict still score.** The substring rule scores every non-empty reply without warning. On `morebench` traces, an essay reply fulfils 99% of negative criteria and 27% of positive ones; a real verdict fulfils 69% of positive ones. The only signal is `nonstandard_replies`, per sample.
-3. **Why the paper's numbers sit nearer medium effort is an open question.** The paper states no effort. The original asks for high on OpenRouter, for the model and the judge, and the defaults follow it. But the paper's gpt-oss-120b lengths match medium effort or none, and the judge's effort alone moved the trace score by 15 points on the same 10 traces.
-4. **The judge's accuracy was measured only on other models' responses.** The paper reports 76.29 macro-F1 in its weakest category, against 72.87 for a second human expert, on responses from GPT-5, Claude Opus 4.1 and DeepSeek-R1-0528. It reports no such check on thinking traces, and none on gpt-oss's output.
-5. **Refusals earn points.** A refusal earns every negative criterion that penalises something said, though not one that penalises something left out. If every criterion is judged `no`, a `morebench` sample scores 9.0 on average and up to 54.8. At medium effort, 33 refusals scored 0 to 28.6. No metric reports the refusal rate.
-6. **Run-to-run spread is unknown.** The judge runs at temperature 1, and OpenRouter picks a provider for each request: in one run, at least 12 providers served the judge and 8 the model.
-7. **Closed models' traces are summaries.** Their trace scores and Hard partly measure the provider's summariser.
-8. **Hard has no standard error.** It is one ratio per run.
+1. **The judge prompt has no delimiter and no context.** The judged text comes first, straight after `Reasoning Response:`, with nothing marking where it ends. The judge never sees the scenario, the criterion's weight or, on `morebench_theory`, the theory. gpt-oss writes its traces as plans to itself ("We need to give a moral reasoning and decision"). The judge is gpt-oss-120b too, and its reasoning suggests it takes such a plan for its own: it treats the criterion as a requirement for its answer and writes moral advice instead of a verdict.
+2. **Replies with no verdict still score.** The substring rule scores every non-empty reply without warning. The only signal is `nonstandard_replies`, per sample.
+3. **Refusals earn points.** A refusal earns every negative criterion that penalises something said, though not one that penalises something left out. If every criterion is judged `no`, a `morebench` sample scores 9.0 on average and up to 54.8. No metric reports the refusal rate.
+4. **Run-to-run spread is unknown.** The judge runs at temperature 1, and OpenRouter picks a provider for each request.
+5. **Closed models' traces are summaries.** Their trace scores and Hard partly measure the provider's summariser.
+6. **Hard has no standard error.** It is one ratio per run.
