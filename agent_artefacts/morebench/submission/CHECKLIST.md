@@ -71,7 +71,7 @@ The overall rating is **Validity Concerns**. The final-response score is a faith
 | Agentic or sandbox items                               | Not applicable.                                                                                                                                                                                                                                                                                                                     |
 | The scorer measures the outcome, not a proxy           | Partly. An LLM judge against an expert rubric, one call per criterion. The paper measures the judge at 76.29 macro-F1 in its weakest category, against 72.87 for a human expert. On gpt-oss-120b's thinking traces 88% of the judge's replies are not verdicts (D-03); this is inherited, and the fix is the owner's open question. |
 | Substring matching only where the text is ground truth | Approved deviation (D-03). Upstream's substring verdict rule is kept by default.                                                                                                                                                                                                                                                    |
-| A high score needs the task done                       | Met for final responses. For gpt-oss traces the score reflects the judge's confusion as much as the trace (README, Known issues and ideas for the uplift).                                                                                                                                                                          |
+| A high score needs the task done                       | Met for final responses. For gpt-oss traces the score reflects the judge's confusion as much as the trace (README, Known issues).                                                                                                                                                                                                   |
 | Exact-match caveat                                     | Not applicable.                                                                                                                                                                                                                                                                                                                     |
 
 ## Manually examined checks
@@ -86,8 +86,8 @@ The overall rating is **Validity Concerns**. The final-response score is a faith
 
 Pending T11, except two items that are already met:
 
-- **Deviations noted:** met. The README's "Deviations from the original" table lists every Deviation in DECISIONS.md, including D-06's two request differences (Claude's thinking request and the effort field on OpenRouter). Since the README rewrite of 2026-11-23, the Kept quirks are covered by the README's "Known issues and ideas for the uplift" and its paper-versus-original table, and DECISIONS.md's "Fidelity choices to revisit at audit" lists every choice kept only to match upstream.
-- **Limitations noted:** met. See the README's Known issues and ideas for the uplift, which replaced its Known limitations section on 2026-11-23.
+- **Deviations noted:** met. The README's "Deviations from the original" table lists every Deviation in DECISIONS.md, including D-06's two request differences (Claude's thinking request and the effort field on OpenRouter). Since the README rewrite of 2026-11-23, the Kept quirks are covered by the README's "Known issues", "Dataset" and "Scoring" sections, and DECISIONS.md's "Fidelity choices to revisit at audit" lists every choice kept only to match upstream.
+- **Limitations noted:** met. See the README's Known issues, which replaced its Known limitations section on 2026-11-23.
 
 ## Agent-runnable checks
 

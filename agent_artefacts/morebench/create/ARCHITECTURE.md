@@ -18,7 +18,7 @@ src/morebench/
   scorers.py      the two judge scorers, the no_text scorer, ScorerChoice and trace/response extraction
   eval.yaml       metadata; lists both tasks
   README.md       generated sections + Dataset, Scoring, Reproducing the paper's settings,
-                  Evaluation Report, paper versus original, Deviations, Known issues, Code layout
+                  Evaluation Report, Deviations, Known issues
 
 tests/morebench/
   __init__.py

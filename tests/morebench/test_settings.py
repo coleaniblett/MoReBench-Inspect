@@ -60,7 +60,7 @@ def test_the_readmes_replication_command_runs_at_the_defaults() -> None:
     # the model or for the judge, so it runs at the settings above.
     readme = README.read_text(encoding="utf-8")
     start = readme.index("### Replication at the defaults")
-    section = readme[start : readme.index("### Comparison run at medium effort")]
+    section = readme[start : readme.index("\n## ", start)]
     commands = [line for line in section.splitlines() if line.startswith("uv run inspect eval")]
     assert len(commands) == 2
     for command in commands:

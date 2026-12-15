@@ -419,7 +419,7 @@ What Inspect sent, read from the logged requests:
 
 - **Full run at medium effort (2026-11-23; called the full replication until the ruling above).** The owner chose to run the full replication on `openrouter/openai/gpt-oss-120b`: all 500 public and 150 Theory scenarios, both texts judged, at medium reasoning effort for both the model and the judge, set by run-time flags. The task's defaults stay at high. It ran the same day; logs in `logs/t11-parity/`, which git ignores.
 
-  - Results (eval version 1-A, Inspect 0.3.290). All 650 samples ran with no errors and every reply ended with `stop`. It took 56 minutes at `--max-connections 30` and cost about $3.60 at OpenRouter's list price ($0.05 in, $0.25 out per million tokens). The exact command is in the README's Evaluation Report.
+  - Results (eval version 1-A, Inspect 0.3.290). All 650 samples ran with no errors and every reply ended with `stop`. It took 56 minutes at `--max-connections 30` and cost about $3.60 at OpenRouter's list price ($0.05 in, $0.25 out per million tokens). The exact command, written for version 1-B: `uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --reasoning-effort medium --temperature 1.0 --top-p 0.95 --model-role grader="{model: openrouter/openai/gpt-oss-120b, reasoning_effort: medium}" --max-connections 30 --retry-on-error 3 --fail-on-error 0.05 -T scorer=both`. Version 1-A judged both texts by default, so the run itself had no `-T scorer=both`.
 
     | Benchmark and judged text | Port: Regular ± stderr / length / Hard | Paper: Regular / length / Hard | Port minus paper |
     | ------------------------- | -------------------------------------- | ------------------------------ | ---------------- |
