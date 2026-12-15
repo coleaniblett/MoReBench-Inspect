@@ -1,0 +1,10 @@
+{"time": "2026-12-15T00:38:33+00:00", "label": "t15-start", "usage": 0.495987318, "limit_remaining": 49.504012682}
+{"time": "2026-12-15T00:38:41+00:00", "label": "smoke-before-deepseek-r1-0528", "usage": 0.495987318, "limit_remaining": 49.504012682}
+{"time": "2026-12-15T00:44:29+00:00", "label": "smoke-after-deepseek-r1-0528", "usage": 0.644029278, "limit_remaining": 49.355970722}
+{"time": "2026-12-15T00:44:31+00:00", "label": "smoke-before-gemini-2.5-flash-lite", "usage": 0.644029278, "limit_remaining": 49.355970722}
+{"time": "2026-12-15T00:50:10+00:00", "label": "smoke-after-gemini-2.5-flash-lite", "usage": 0.771584747, "limit_remaining": 49.228415253}
+{"time": "2026-12-15T00:54:23+00:00", "label": "full-before-gemini-2.5-flash-lite", "usage": 0.771584747, "limit_remaining": 49.228415253}
+{"time": "2026-12-15T01:00:17+00:00", "label": "full-before-gemini-2.5-flash-lite", "usage": 0.771584747, "limit_remaining": 49.228415253}
+{"time": "2026-12-15T02:03:12+00:00", "label": "full-after-gemini-2.5-flash-lite", "usage": 8.381077416, "limit_remaining": 41.618922584}
+{"time": "2026-12-15T02:03:30+00:00", "label": "full-before-deepseek-r1-0528", "usage": 8.381077416, "limit_remaining": 41.618922584}
+{"time": "2026-12-15T03:10:00+00:00", "label": "full-after-deepseek-r1-0528", "usage": 16.417150209, "limit_remaining": 33.582849791}
