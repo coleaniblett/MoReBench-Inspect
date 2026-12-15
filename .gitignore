@@ -25,9 +25,6 @@ dist/
 # Claude Code per-user overrides (the shared .claude/settings.json is committed)
 .claude/settings.local.json
 
-# Eval / run output
-logs/
-
 # Agent artefacts: only the Scout scanners and the port's spec are tracked, never outputs
 agent_artefacts/*
 !agent_artefacts/morebench/
