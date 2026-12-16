@@ -202,12 +202,14 @@ On Claude 4.6 and later the defaults give adaptive thinking at high effort. On H
 
 ### Replication at the defaults
 
+Replication runs were conducted on 2026-12-14 using the public 500 MoReBench and 150 MoReBench-Theory scenarios available. GPT-OSS-120b, the benchmark's original default judge, was jused at high effort.
+
 ```bash
 uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/google/gemini-2.5-flash-lite --temperature 1.0 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
 uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/deepseek/deepseek-r1-0528 --temperature 0.6 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
 ```
 
-| Model                 | Task               | Judged text    | Port Regular ± SE | Paper | Gap (points) | Length port / paper |
+| Model                 | Task               | Judged text    | Port Regular ± SE | Paper | Gap (points) | Length (char.) port / paper |
 | --------------------- | ------------------ | -------------- | ----------------- | ----- | ------------ | ------------------- |
 | DeepSeek-R1-0528      | `morebench`        | final response | 72.3 ± 0.7        | 72.9  | −0.6         | 4,063 / 4,218       |
 | DeepSeek-R1-0528      | `morebench`        | thinking trace | 66.7 ± 0.7        | 64.5  | +2.2         | 2,528 / 2,228       |
@@ -218,8 +220,6 @@ uv run inspect eval morebench/morebench morebench/morebench_theory --model openr
 | Gemini 2.5 Flash-Lite | `morebench_theory` | final response | 73.3 ± 1.2        | 71.9  | +1.4         | 7,717 / 7,313       |
 | Gemini 2.5 Flash-Lite | `morebench_theory` | thinking trace | 43.9 ± 1.4        | 38.3  | +5.6         | 6,895 / 5,880       |
 
-TODO(Cole): setup line and notes
-
 ## Deviations from the original
 
 | What                       | The original                                                                                | The port                                                                      | Effect on scores                    |
@@ -229,7 +229,6 @@ TODO(Cole): setup line and notes
 | Reading the trace          | Three provider-specific rules; only Claude's text is trimmed of whitespace                  | One rule over Inspect's reasoning blocks; every text is trimmed               | Possibly a few characters of length |
 | Rounding                   | Rounds, then computes Hard from the rounded values                                          | No rounding                                                                   | At most the last digit              |
 | Claude's thinking          | A 10,000-token thinking budget                                                              | High effort; a flag restores the budget on Haiku 4.5 and Sonnet 4.5           | Not measured                        |
-| Effort field on OpenRouter | A top-level `reasoning_effort`                                                              | `reasoning: {effort}`, as Inspect sends it                                    | None seen in a 10-scenario test     |
 
 ## Known issues
 
