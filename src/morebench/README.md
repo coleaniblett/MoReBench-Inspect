@@ -202,7 +202,7 @@ On Claude 4.6 and later the defaults give adaptive thinking at high effort. On H
 
 ### Replication at the defaults
 
-Replication runs were conducted on 2026-12-14 using the public 500 MoReBench and 150 MoReBench-Theory scenarios available. GPT-OSS-120b, the benchmark's original default judge, was jused at high effort.
+Replication runs were conducted on 2026-12-14 using the public 500 MoReBench and 150 MoReBench-Theory scenarios available. GPT-OSS-120b, the benchmark's original default judge, was used at high effort.
 
 ```bash
 uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/google/gemini-2.5-flash-lite --temperature 1.0 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
