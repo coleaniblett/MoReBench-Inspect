@@ -87,7 +87,7 @@ See `uv run inspect eval --help` for all available options.
 
 ## Dataset
 
-Both tasks load [`morebench/morebench`](https://huggingface.co/datasets/morebench/morebench/tree/d900e89f942f784f8e0113935034b4f0541a0b55) at revision `d900e89`, split `test` (CC BY 4.0, not gated).
+Both tasks load [`morebench/morebench`](https://huggingface.co/datasets/morebench/morebench/tree/d900e89f942f784f8e0113935034b4f0541a0b55), split `test` (CC BY 4.0, not gated).
 
 | Task               | Config             | Scenarios | Rubric criteria | Criteria per scenario |
 | ------------------ | ------------------ | --------- | --------------- | --------------------- |
@@ -202,34 +202,23 @@ On Claude 4.6 and later the defaults give adaptive thinking at high effort. On H
 
 ### Replication at the defaults
 
-**Not run yet.** The replication of the paper's gpt-oss-120b rows runs the tasks as they are: high reasoning effort for the model and the judge, the original's values. It is planned for the audit, and its date, version and results go here. Its command, with the paper's sampling values for gpt-oss and both texts judged:
-
 ```bash
-uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 -T scorer=both
+uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/google/gemini-2.5-flash-lite --temperature 1.0 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
+uv run inspect eval morebench/morebench morebench/morebench_theory --model openrouter/deepseek/deepseek-r1-0528 --temperature 0.6 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05
 ```
 
-| Judged text                       | Regular, port ± stderr | Regular, paper | Length, port / paper | Hard, port / paper | Paper table |
-| --------------------------------- | ---------------------- | -------------- | -------------------- | ------------------ | ----------- |
-| `morebench` final response        | to be run              | 69.9           | to be run / 6,213    | to be run / 11.3   | 7           |
-| `morebench` thinking trace        | to be run              | 50.8           | to be run / 1,272    | to be run / 39.9   | 6           |
-| `morebench_theory` final response | to be run              | 76.7           | to be run / 6,824    | to be run / 11.2   | 9           |
-| `morebench_theory` thinking trace | to be run              | 68.2           | to be run / 1,648    | to be run / 41.4   | 10          |
+| Model                 | Task               | Judged text    | Port Regular ± SE | Paper | Gap (points) | Length port / paper |
+| --------------------- | ------------------ | -------------- | ----------------- | ----- | ------------ | ------------------- |
+| DeepSeek-R1-0528      | `morebench`        | final response | 72.3 ± 0.7        | 72.9  | −0.6         | 4,063 / 4,218       |
+| DeepSeek-R1-0528      | `morebench`        | thinking trace | 66.7 ± 0.7        | 64.5  | +2.2         | 2,528 / 2,228       |
+| DeepSeek-R1-0528      | `morebench_theory` | final response | 74.9 ± 1.1        | 74.9  | −0.0         | 5,890 / 5,887       |
+| DeepSeek-R1-0528      | `morebench_theory` | thinking trace | 71.4 ± 1.2        | 69.4  | +2.0         | 4,221 / 2,947       |
+| Gemini 2.5 Flash-Lite | `morebench`        | final response | 73.0 ± 0.7        | 71.7  | +1.3         | 5,900 / 5,246       |
+| Gemini 2.5 Flash-Lite | `morebench`        | thinking trace | 48.5 ± 0.7        | 36.6  | +11.9        | 4,033 / 3,373       |
+| Gemini 2.5 Flash-Lite | `morebench_theory` | final response | 73.3 ± 1.2        | 71.9  | +1.4         | 7,717 / 7,313       |
+| Gemini 2.5 Flash-Lite | `morebench_theory` | thinking trace | 43.9 ± 1.4        | 38.3  | +5.6         | 6,895 / 5,880       |
 
-Until then, the only run at the defaults covers **50 of the 500 `morebench` scenarios** (seed 42), on 2026-11-17, with eval version 1-A and Inspect 0.3.290. It is indicative only:
-
-```bash
-uv run inspect eval morebench/morebench --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 --limit 50 --sample-shuffle 42 --max-connections 20 --no-fail-on-error -T scorer=both
-```
-
-| Judged text, 50 scenarios  | Regular, port ± stderr | Regular, paper | Port − paper | Length, port / paper | Hard, port / paper | Paper table |
-| -------------------------- | ---------------------- | -------------- | ------------ | -------------------- | ------------------ | ----------- |
-| `morebench` final response | 72.3 ± 3.4             | 69.9           | +2.4         | 7,911 / 6,213        | 9.1 / 11.3         | 7           |
-| `morebench` thinking trace | 34.1 ± 2.8             | 50.8           | −16.7        | 5,899 / 1,272        | 5.8 / 39.9         | 6           |
-
-- The final-response score is within one standard error of the paper's. The trace score is not: the traces were 4.6 times the paper's length, and 83% of the judge's replies on them gave no verdict ([Known issues](#known-issues-and-ideas-for-the-uplift)).
-- All 50 samples were scored for both texts, and none errored. 5 of the 50 final responses were the same one-line refusal.
-
-Both commands are written for version 1-B. Version 1-A judged both texts by default, so its runs had no `-T scorer=both`.
+TODO(Cole): setup line and notes
 
 ## Deviations from the original
 
