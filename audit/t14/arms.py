@@ -17,6 +17,9 @@ Run one, with the 2026-11-23 run's flags, from the repo root:
 
 The model named by `--model` is never called by a fixed-text arm. It is named so that the
 judge runs under exactly the flags of 2026-11-23, `--max-connections` included.
+
+Under `AUDIT_RUN=t17` (see `t14lib.py`) the same tasks run on all 500 public scenarios,
+with the texts `build_inputs.py` copied out of T17's baseline, at the port's defaults.
 """
 
 import json
@@ -35,7 +38,7 @@ from inspect_ai.model import (
 )
 from inspect_ai.scorer import Scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
-from t14lib import INPUTS, read_json
+from t14lib import INPUTS, RUN, T14_DATA, inputs_dir, read_json
 
 from morebench.dataset import PUBLIC_CONFIG, load_morebench_dataset
 from morebench.morebench import solvers
@@ -59,10 +62,19 @@ FIXED_MODEL = "t14/fixed-text"
 
 def subset_samples() -> list[Sample]:
     """The 100 subset scenarios, through the port's own loader, in dataset order."""
-    ids = set(read_json("subset.json")["ids"])
+    ids = set(read_json("subset.json", T14_DATA)["ids"])
     samples = [s for s in load_morebench_dataset(PUBLIC_CONFIG) if s.id in ids]
     assert len(samples) == len(ids), (len(samples), len(ids))
     return samples
+
+
+def run_samples() -> list[Sample]:
+    """The scenarios the arms run on: T14's 100, or all 500 public ones for T17."""
+    if RUN == "t17":
+        samples = list(load_morebench_dataset(PUBLIC_CONFIG))
+        assert len(samples) == 500, len(samples)
+        return samples
+    return subset_samples()
 
 
 def read_inputs(arm: str, inputs: Path = INPUTS) -> dict[str, dict[str, Any]]:
@@ -123,18 +135,24 @@ def fixed_task(arm: str, samples: list[Sample], texts: dict[str, dict[str, Any]]
         solver=fixed_reply(texts, arm),
         scorer=fixed_scorer(arm),
         config=GENERATION_CONFIG.model_copy(),
-        metadata={"t14_arm": arm, "generated": False},
+        metadata={"t14_arm": arm, "generated": False, "audit_run": RUN},
     )
 
 
 @task
-def t14_fixed(arm: str) -> Task:
-    """T14 steps 3 and 6: judge a fixed text on the 100 subset scenarios.
+def t14_fixed(arm: str, stage: str = "full") -> Task:
+    """T14 steps 3 and 6: judge a fixed text on the 100 subset scenarios (T17: all 500).
 
     Args:
         arm: One of FIXED_ARMS.
+        stage: `smoke` reads T17's smoke inputs, built from its smoke baseline, and runs the
+            scenarios they cover. T14 has one set of inputs for both stages.
     """
-    return fixed_task(arm, subset_samples(), read_inputs(arm))
+    texts = read_inputs(arm, inputs_dir(stage))
+    samples = run_samples()
+    if stage == "smoke":
+        samples = [s for s in samples if str(s.id) in texts]
+    return fixed_task(arm, samples, texts)
 
 
 # Step 4: arms that generate. Each sends upstream's prompt unchanged, then a blank line,
@@ -214,16 +232,17 @@ def generate_task(arm: str, samples: list[Sample]) -> Task:
             "t14_arm": arm,
             "generated": True,
             "instruction_placement": "user message, after upstream's prompt and a blank line",
+            "audit_run": RUN,
         },
     )
 
 
 @task
 def t14_generate(arm: str) -> Task:
-    """T14 step 4: generate with one added instruction on the 100 subset scenarios.
+    """T14 step 4: generate with one added instruction on the 100 subset scenarios (T17: all 500).
 
     Args:
         arm: One of GENERATE_ARMS. The `repeat` arm is the eval itself, run on the same
             scenarios with `--sample-id` (see run_arms.py).
     """
-    return generate_task(arm, subset_samples())
+    return generate_task(arm, run_samples())

@@ -4,6 +4,9 @@
 log in `logs/t14/<stage>/<arm>/` is read (stage `full` unless told otherwise, so the
 scripts can be tried on the smoke test). The 2026-11-23 run comes from `common.T11_MAIN`,
 cut to the 100 subset scenarios.
+
+Under `AUDIT_RUN=t17` the logs are T17's (`t14lib.newest_log`), the run every arm is
+compared with is T17's baseline, and `AUDIT_SCOPE=subset` cuts every run to T14's 100.
 """
 
 import math
@@ -16,7 +19,18 @@ from typing import Any
 
 from arms import FIXED_ARMS, TRACE_ARMS
 from inspect_ai.log import read_eval_log_samples
-from t14lib import LOGS, T11_MAIN, category, is_no_verdict, is_one_line_refusal, read_json
+from t14lib import (
+    RUN,
+    T11_MAIN,
+    T14_DATA,
+    category,
+    is_no_verdict,
+    is_one_line_refusal,
+    newest_log,
+    read_json,
+    reference_log,
+    scope_ids,
+)
 
 from morebench.tables import Row
 
@@ -48,6 +62,9 @@ class Judgement:
             judge's final reply, its reply category (`common.category`), and `fulfilled`,
             the scorer's own verdict (whether it earned its weight), or None when the
             scenario was left unscored.
+        source_refusal: A fixed text copied from a model's reply that was a refusal
+            (`build_inputs.py` marks it). T14's subset left refusals out, so it never
+            occurs there.
     """
 
     arm: str
@@ -58,6 +75,7 @@ class Judgement:
     value: dict[str, float] | None
     reason: str | None
     replies: list[dict[str, Any]]
+    source_refusal: bool = False
 
     @property
     def scored(self) -> bool:
@@ -130,6 +148,7 @@ def judgements(
                 value=score.value if scored else None,  # type: ignore[arg-type]
                 reason=None if scored else score.reason,
                 replies=replies,
+                source_refusal=bool((s.metadata.get("t14") or {}).get("source_refusal")),
             )
     return out
 
@@ -139,25 +158,31 @@ def default_scorer(arm: str) -> str:
 
 
 def newest(arm: str, stage: str = "full") -> Path:
-    logs = sorted((LOGS / stage / arm).glob("*.eval"))
-    assert logs, f"no {stage} log for {arm} in {LOGS / stage / arm}"
-    return logs[-1]
+    return newest_log(arm, stage)
 
 
 @cache
 def load(arm: str, stage: str = "full", scorer: str | None = None) -> dict[str, Judgement]:
-    """One arm's judgements of one text, by sample id."""
+    """One arm's judgements of one text, by sample id, cut to the report's scope."""
     scorer = scorer or default_scorer(arm)
-    return judgements(newest(arm, stage), arm, (scorer,))[scorer]
+    return judgements(newest(arm, stage), arm, (scorer,), scope_ids())[scorer]
 
 
 @cache
-def original() -> dict[str, dict[str, Judgement]]:
-    """The 2026-11-23 run on the 100 subset scenarios: both texts, by scorer and sample id."""
-    ids = set(read_json("subset.json")["ids"])
-    found = judgements(T11_MAIN, "2026-11-23", ("model_resp", "thinking_trace"), ids)
-    assert all(len(v) == len(ids) for v in found.values())
-    return found
+def original(stage: str = "full") -> dict[str, dict[str, Judgement]]:
+    """The run every arm is compared with: both texts, by scorer and sample id.
+
+    T14: the 2026-11-23 run on the 100 subset scenarios. T17: its baseline (at `stage`),
+    on the report's scope.
+    """
+    if RUN == "t14":
+        ids = set(read_json("subset.json", T14_DATA)["ids"])
+        found = judgements(T11_MAIN, "2026-11-23", ("model_resp", "thinking_trace"), ids)
+        assert all(len(v) == len(ids) for v in found.values())
+        return found
+    return judgements(
+        reference_log(stage), "baseline", ("model_resp", "thinking_trace"), scope_ids()
+    )
 
 
 # --- Comparing runs ---------------------------------------------------------------------
@@ -168,8 +193,11 @@ def generated(j: Judgement) -> bool:
 
 
 def refused(j: Judgement) -> bool:
-    """A refusal that comparisons drop: one written by a model, never a fixed text."""
-    return generated(j) and j.refusal
+    """A refusal that comparisons drop: one written by a model, or a fixed text copied from one.
+
+    The `refusal` arm's text is a refusal by design and is never dropped.
+    """
+    return (generated(j) and j.refusal) or j.source_refusal
 
 
 def comparable(a: dict[str, Judgement], b: dict[str, Judgement]) -> list[str]:

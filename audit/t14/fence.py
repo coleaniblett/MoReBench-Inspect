@@ -20,14 +20,18 @@ from collections import Counter
 from typing import Any
 
 from arm_logs import Judgement, load, original
-from t14lib import is_no_verdict, write_json
+from t14lib import REPORT_DATA, RUN, T17_JUDGE_SETTINGS, command_for, is_no_verdict, write_json
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-COMMAND = "uv run python audit/t14/fence.py"
+COMMAND = command_for("uv run python audit/t14/fence.py", scoped=True)
 SETTINGS = (
-    "Judge: gpt-oss-120b on OpenRouter at medium reasoning effort, the settings of the "
-    "2026-11-23 run (not the port's default of high effort)."
+    (
+        "Judge: gpt-oss-120b on OpenRouter at medium reasoning effort, the settings of the "
+        "2026-11-23 run (not the port's default of high effort)."
+    )
+    if RUN == "t14"
+    else T17_JUDGE_SETTINGS
 )
 CATEGORIES = ("a", "b", "c1", "c2", "c3", "empty")
 
@@ -80,7 +84,7 @@ def verdict_changes(fenced: list[Judgement], orig: list[Judgement]) -> dict[str,
 
 def fence(stage: str = "full") -> dict[str, Any]:
     fenced = load("trace_fenced", stage)
-    orig = original()["thinking_trace"]
+    orig = original(stage)["thinking_trace"]
     ids = sorted(fenced)
     # The same traces: each fenced text is the 2026-11-23 trace, byte for byte.
     assert all(fenced[i].text == orig[i].text for i in ids), "fenced traces differ"
@@ -107,7 +111,7 @@ def main() -> None:
     args = parser.parse_args()
     result = fence(args.stage)
     if args.stage == "full":
-        write_json("fence.json", COMMAND, result)
+        write_json("fence.json", COMMAND, result, REPORT_DATA)
     f, o = result["fenced"], result["original"]
     print(f"Traces of {result['scenarios']} subset scenarios. {SETTINGS}")
     print("| Prompt | Replies | No verdict | Share | Empty |")

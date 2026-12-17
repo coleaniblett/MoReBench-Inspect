@@ -40,3 +40,9 @@ def assert_only_judge_calls(log: Any) -> None:
     for sample in log.samples:
         roles = {e.role for e in sample.events if isinstance(e, ModelEvent)}
         assert roles == {"grader"}, roles
+
+
+@pytest.fixture(autouse=True)
+def eval_logs_in_tmp_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Keep the logs of evals run by tests out of `logs/`, as `tests/conftest.py` does."""
+    monkeypatch.setenv("INSPECT_LOG_DIR", str(tmp_path / "logs"))

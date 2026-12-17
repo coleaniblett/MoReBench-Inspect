@@ -37,6 +37,12 @@ agent_artefacts/trajectory_analysis/inspect_scout/scout_results/
 agent_artefacts/trajectory_analysis/inspect_scout/logs/
 agent_artefacts/trajectory_analysis/inspect_scout/__pycache__/
 
+# The audit's arm logs and the texts copied out for its fixed-text arms stay untracked
+# (T14's rule, kept for T17 by the owner's brief of 2026-12-16); the baselines' run logs
+# are committed under logs/<date>_<stage>_<model>/ as T15's are.
+logs/t14/
+logs/t17/
+
 # Editors
 .idea/
 *.swp

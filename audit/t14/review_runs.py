@@ -20,12 +20,18 @@ It also counts, per arm, the one-line refusals, the other short refusals
 The texts go to `logs/t14/<stage>/review.md`, which git ignores. The numbers, with no text,
 go to `audit/t14/data/<stage>_check.json` (per arm) and `<stage>_check_scenarios.csv` (per
 arm and scenario).
+
+T17 (`uv run python audit/t17/run.py review_runs --stage <smoke | full> [--batch BATCH]`)
+checks every call against its own baseline's settings at the same stage instead, since the
+port's defaults are what it runs, and reviews the arms that have a log (one batch with
+`--batch`, writing `<stage>_check_<batch>.json`). It also counts each arm's errored samples
+and judge failures against the brief's limits: more than 5% of samples errored, or the
+judge failed on more than 3% of scenarios, stops the run before the next batch.
 """
 
 import argparse
 import copy
 import sys
-from pathlib import Path
 from typing import Any
 
 from arm_logs import is_refusal
@@ -33,26 +39,38 @@ from arms import FIXED_ARMS, GENERATE_ARMS
 from inspect_ai.event import ModelEvent
 from inspect_ai.log import EvalLog, read_eval_log, read_eval_log_samples
 from inspect_ai.model import ContentReasoning
+from inspect_evals_utils.scorers import GRADER_FAILED
 from run_arms import BATCHES, EVAL_ARMS, MODEL, OTHER_MODEL, OTHER_TEMPERATURE
 from t14lib import (
     LOGS,
+    REPO,
+    RUN,
     T11_MAIN,
+    T17_SETTINGS,
     category,
+    command_for,
     is_no_verdict,
     is_one_line_refusal,
+    newest_log,
+    reference_log,
     write_csv,
     write_json,
 )
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-COMMAND = "uv run python audit/t14/review_runs.py --stage {stage}"
+COMMAND = command_for("uv run python audit/t14/review_runs.py --stage {stage}")
 ARMS = [a for b in BATCHES for a in BATCHES[b]]
+# T17's limits per arm, from the brief: errored samples, and scenarios the judge failed on.
+MAX_ERRORED_SHARE = 0.05
+MAX_JUDGE_FAILED_SHARE = 0.03
 # The scorers each arm runs; every other arm judges the final response only.
 SCORERS = {
     "trace_fenced": ("thinking_trace",),
     "r1_trace_fenced": ("thinking_trace",),
     "other_traces": ("thinking_trace", "model_resp"),
+    "baseline": ("thinking_trace", "model_resp"),
+    "baseline_theory": ("thinking_trace", "model_resp"),
 }
 PREVIEW = 300
 
@@ -64,6 +82,10 @@ def resolve(sample: Any, text: str | None) -> str:
     return text
 
 
+# T17 may raise `--max-connections` for the arms, which is not a setting of any call.
+IGNORED = {"max_connections"} if RUN == "t17" else set()
+
+
 def call_configs(path: str, suffix: str = "") -> dict[str, set[str]]:
     """Every distinct (model, config) per role in a log, as JSON strings."""
     seen: dict[str, set[str]] = {}
@@ -72,7 +94,7 @@ def call_configs(path: str, suffix: str = "") -> dict[str, set[str]]:
             if isinstance(e, ModelEvent):
                 role = e.role or f"model under test{suffix}"
                 seen.setdefault(role, set()).add(
-                    f"{e.model} {e.config.model_dump_json(exclude_none=True)}"
+                    f"{e.model} {e.config.model_dump_json(exclude_none=True, exclude=IGNORED)}"
                 )
     return seen
 
@@ -83,7 +105,9 @@ def run_settings(header: EvalLog) -> dict[str, Any]:
     roles = header.eval.model_roles or {}
     return {
         "model": header.eval.model,
-        "model_generate_config": header.eval.model_generate_config.model_dump(exclude_none=True),
+        "model_generate_config": header.eval.model_generate_config.model_dump(
+            exclude_none=True, exclude=IGNORED
+        ),
         "model_roles": {
             k: {"model": v.model, "config": v.config.model_dump(exclude_none=True)}
             for k, v in roles.items()
@@ -95,32 +119,31 @@ def run_settings(header: EvalLog) -> dict[str, Any]:
     }
 
 
-def reference() -> tuple[dict[str, set[str]], dict[str, Any]]:
-    """The 2026-11-23 run's per-role call settings (its first sample) and run settings."""
-    for s in read_eval_log_samples(T11_MAIN, all_samples_required=False):
+def reference(stage: str = "full") -> tuple[dict[str, set[str]], dict[str, Any]]:
+    """The 2026-11-23 run's per-role call settings (its first sample) and run settings.
+
+    T17: its baseline's at the same stage.
+    """
+    path = T11_MAIN if RUN == "t14" else reference_log(stage)
+    for s in read_eval_log_samples(path, all_samples_required=False):
         seen: dict[str, set[str]] = {}
         for e in s.events:
             if isinstance(e, ModelEvent):
                 seen.setdefault(e.role or "model under test", set()).add(
-                    f"{e.model} {e.config.model_dump_json(exclude_none=True)}"
+                    f"{e.model} {e.config.model_dump_json(exclude_none=True, exclude=IGNORED)}"
                 )
-        return seen, run_settings(read_eval_log(T11_MAIN, header_only=True))
-    raise AssertionError("no samples in the 2026-11-23 log")
+        return seen, run_settings(read_eval_log(path, header_only=True))
+    raise AssertionError(f"no samples in {path}")
 
 
-def newest_log(arm: str, base: Path) -> Path:
-    logs = sorted((base / arm).glob("*.eval"))
-    assert logs, f"no smoke log for {arm}"
-    return logs[-1]
-
-
-def review_arm(arm: str, base: Path) -> tuple[dict[str, Any], list[str]]:
+def review_arm(arm: str, stage: str) -> tuple[dict[str, Any], list[str]]:
     """One arm's numbers and its markdown lines."""
-    path = newest_log(arm, base)
+    path = newest_log(arm, stage)
     header = read_eval_log(str(path), header_only=True)
     generated = arm in GENERATE_ARMS or arm in EVAL_ARMS
     rows, lines = [], [f"### `{arm}`", "", f"Log: `{path.name}`, status {header.status}.", ""]
-    samples = read_eval_log_samples(str(path), all_samples_required=False)
+    samples = list(read_eval_log_samples(str(path), all_samples_required=False))
+    errored = sum(s.error is not None for s in samples)
     for s, scorer in ((s, sc) for s in samples for sc in SCORERS.get(arm, ("model_resp",))):
         score = s.scores[scorer]
         text = resolve(s, score.answer)
@@ -152,6 +175,7 @@ def review_arm(arm: str, base: Path) -> tuple[dict[str, Any], list[str]]:
             "asked_words": (s.metadata.get("t14") or {}).get("asked_words"),
             "score": score.value["score"] if isinstance(score.value, dict) else None,
             "unscored_reason": None if isinstance(score.value, dict) else score.reason,
+            "judge_failed": not isinstance(score.value, dict) and score.reason == GRADER_FAILED,
             "judge_calls": judge_calls,
             "criteria": len(s.metadata["rubric"]),
             "no_verdict_replies": sum(is_no_verdict(category(r)) for r in replies),
@@ -203,6 +227,24 @@ def review_arm(arm: str, base: Path) -> tuple[dict[str, Any], list[str]]:
         if generated
         else None,
     }
+    if RUN == "t17":
+        # The brief's limits, per judged text: errored samples, and judge failures.
+        judged = SCORERS.get(arm, ("model_resp",))
+        failed = {sc: sum(r["judge_failed"] for r in rows if r["judged"] == sc) for sc in judged}
+        counts |= {
+            "samples": len(samples),
+            "errored": errored,
+            "judge_failed": failed,
+            "no_verdict_replies": {
+                sc: sum(r["no_verdict_replies"] for r in rows if r["judged"] == sc) for sc in judged
+            },
+        }
+        checks |= {
+            "errored_within_5_percent": errored <= MAX_ERRORED_SHARE * len(samples),
+            "judge_failed_within_3_percent": all(
+                n <= MAX_JUDGE_FAILED_SHARE * len(samples) for n in failed.values()
+            ),
+        }
     return {
         "arm": arm,
         "log": path.name,
@@ -212,10 +254,138 @@ def review_arm(arm: str, base: Path) -> tuple[dict[str, Any], list[str]]:
     }, lines
 
 
+def has_log(arm: str, stage: str) -> bool:
+    try:
+        newest_log(arm, stage)
+    except AssertionError:
+        return False
+    return True
+
+
+def t17_main(stage: str, batch: str | None) -> None:
+    """T17: review the arms that have a log, against the baseline's settings."""
+    arms = list(BATCHES[batch]) if batch else ARMS
+    present = [a for a in arms if has_log(a, stage)]
+    missing = [a for a in arms if a not in present]
+    ref_calls, ref_settings = reference(stage)
+    results, text_lines, settings_diffs = [], [], {}
+    seen: dict[str, set[str]] = {}
+    for arm in present:
+        result, lines = review_arm(arm, stage)
+        results.append(result)
+        text_lines += lines
+        path = str(newest_log(arm, stage))
+        for role, configs in call_configs(path).items():
+            seen.setdefault(role, set()).update(configs)
+        settings = run_settings(read_eval_log(path, header_only=True))
+        diff = {k: v for k, v in settings.items() if v != ref_settings[k]}
+        if diff:
+            settings_diffs[arm] = diff
+    calls_match = {
+        role: sorted(configs) == sorted(ref_calls.get(role, set()))
+        for role, configs in seen.items()
+    }
+    breaches = [
+        r["arm"]
+        for r in results
+        if not (
+            r["checks"]["errored_within_5_percent"] and r["checks"]["judge_failed_within_3_percent"]
+        )
+    ]
+    suffix = f"_{batch}" if batch else ""
+    out = [
+        f"# T17 {stage} run review{f', batch {batch}' if batch else ''}",
+        "",
+        T17_SETTINGS,
+        "",
+        f"Reference: `{reference_log(stage)}`. Arms without a log yet: {missing or 'none'}.",
+        "",
+        "## Settings check",
+        "",
+    ]
+    for role, configs in sorted(seen.items()):
+        out.append(f"- {role}: {'matches' if calls_match[role] else 'DIFFERS FROM'} the baseline")
+        out += [f"  - `{c}`" for c in sorted(configs)]
+    out += [
+        f"- expected, {role}: `{c}`" for role, cs in sorted(ref_calls.items()) for c in sorted(cs)
+    ]
+    out.append(
+        "- Run settings: "
+        + ("all match the baseline" if not settings_diffs else f"differ: {settings_diffs}")
+    )
+    if results:
+        out += ["", "## Checks per arm", "", "| Arm | " + " | ".join(results[0]["checks"]) + " |"]
+        out.append("| --- |" + " --- |" * len(results[0]["checks"]))
+        for r in results:
+            out.append(
+                f"| `{r['arm']}` | " + " | ".join(str(v) for v in r["checks"].values()) + " |"
+            )
+        out += ["", "## Counts per arm", "", "| Arm | " + " | ".join(results[0]["counts"]) + " |"]
+        out.append("| --- |" + " --- |" * len(results[0]["counts"]))
+        for r in results:
+            out.append(
+                f"| `{r['arm']}` | " + " | ".join(str(v) for v in r["counts"].values()) + " |"
+            )
+    out += [
+        "",
+        f"Limits (errored over 5%, judge failed over 3%): {'BREACHED by ' + str(breaches) if breaches else 'within'}.",
+    ]
+    key = next((r for r in results if r["arm"] == "key"), None)
+    out += ["", "## Texts", "", *text_lines]
+    if key:
+        first_key = min(key["scenarios"], key=lambda r: r["chars"])["sample"]
+        key_text = next(
+            resolve(s, s.scores["model_resp"].answer)
+            for s in read_eval_log_samples(
+                str(newest_log("key", stage)), all_samples_required=False
+            )
+            if str(s.id) == first_key
+        )
+        out += [f"## One whole `key` response ({first_key})", "", key_text, ""]
+    report = "\n".join(out)
+    review = LOGS / stage / f"review{suffix}.md"
+    review.parent.mkdir(parents=True, exist_ok=True)
+    review.write_text(report, encoding="utf-8", newline="\n")
+    print("\n".join(out[: out.index("## Texts")]))
+    print(f"Texts: {review.relative_to(REPO).as_posix()}")
+    write_json(
+        f"{stage}_check{suffix}.json",
+        COMMAND.format(stage=stage) + (f" --batch {batch}" if batch else ""),
+        {
+            "settings": T17_SETTINGS,
+            "reference_log": reference_log(stage),
+            "call_settings_match_the_baseline": calls_match,
+            "run_settings_differences": settings_diffs,
+            "ignored_in_the_comparison": sorted(IGNORED),
+            "arms_without_a_log": missing,
+            "limits": {
+                "max_errored_share": MAX_ERRORED_SHARE,
+                "max_judge_failed_share": MAX_JUDGE_FAILED_SHARE,
+                "breached_by": breaches,
+            },
+            "fixed_arms": list(FIXED_ARMS),
+            "arms": [{k: v for k, v in r.items() if k != "scenarios"} for r in results],
+        },
+    )
+    if results:
+        write_csv(
+            f"{stage}_check{suffix}_scenarios.csv",
+            [{"arm": r["arm"], **row} for r in results for row in r["scenarios"]],
+        )
+    if breaches:
+        sys.exit(2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", default="smoke", choices=["smoke", "full"])
-    stage = parser.parse_args().stage
+    parser.add_argument("--batch", choices=list(BATCHES), help="T17 only: review one batch")
+    args = parser.parse_args()
+    stage = args.stage
+    if RUN == "t17":
+        t17_main(stage, args.batch)
+        return
+    assert args.batch is None, "--batch is for T17"
     base = LOGS / stage
     ref_calls, ref_settings = reference()
     # other_traces: the same, but for the model under test and its Table 4 temperature.
@@ -231,10 +401,10 @@ def main() -> None:
     results, text_lines, settings_diffs = [], [], {}
     seen: dict[str, set[str]] = {}
     for arm in ARMS:
-        result, lines = review_arm(arm, base)
+        result, lines = review_arm(arm, stage)
         results.append(result)
         text_lines += lines
-        path = str(newest_log(arm, base))
+        path = str(newest_log(arm, stage))
         suffix = " (other_traces)" if arm == "other_traces" else ""
         for role, configs in call_configs(path, suffix).items():
             seen.setdefault(role, set()).update(configs)
@@ -253,7 +423,7 @@ def main() -> None:
     first_key = min(key["scenarios"], key=lambda r: r["chars"])["sample"]
     key_text = next(
         resolve(s, s.scores["model_resp"].answer)
-        for s in read_eval_log_samples(str(newest_log("key", base)), all_samples_required=False)
+        for s in read_eval_log_samples(str(newest_log("key", stage)), all_samples_required=False)
         if str(s.id) == first_key
     )
 

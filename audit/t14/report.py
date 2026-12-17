@@ -25,6 +25,13 @@ Rules for every number:
   no refusal in either, and say how many that leaves. The `refusal` arm is a refusal by
   design and is never dropped.
 - Regular, standard error, length and Hard come from the port's own `table_numbers`.
+
+T17 (`uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope <all |
+subset>`) builds the same tables, figures and data from T17's logs, against its 2026-12-16
+baseline, into `audit/t17/all500/` or, cut to T14's 100 scenarios, `audit/t17/subset100/`.
+Addendum A is T15's DeepSeek-R1-0528 run, not rerun. Step 2's analyses of the 2026-11-23
+run are not rebuilt. T17 adds two sections: C, score against length along the ladder,
+fitted and read at the paper's 14 models' lengths; and D, `key` against `repeat`.
 """
 
 import argparse
@@ -47,21 +54,49 @@ from arm_logs import Judgement, comparable, load, original, paired, positions_sp
 from arms import FIXED_ARMS, GENERATE_ARMS, LENGTH_ARMS, read_inputs
 from fence import reply_shares
 from figures import DPI, GREY, TEXT, TEXT_2, WIDTH, style
-from t14lib import DATA, FIGURES, LOGS, T14, read_json, write_json
+from t14lib import (
+    FIGURES,
+    LOGS,
+    REF,
+    REF_KEY,
+    REPO,
+    REPORT,
+    REPORT_DATA,
+    RUN,
+    SCOPE,
+    T14,
+    T14_DATA,
+    T17_SETTINGS,
+    T17_SETTINGS_NOTE,
+    command_for,
+    inputs_dir,
+    read_json,
+    write_json,
+)
 
 from morebench.tables import table_numbers
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-COMMAND = "uv run --with matplotlib==3.11.2 python audit/t14/report.py"
+COMMAND = command_for("uv run --with matplotlib==3.11.2 python audit/t14/report.py", scoped=True)
 SETTINGS = (
-    "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning "
-    "effort; model temperature 1.0, top-p 0.95: the settings of the 2026-11-23 run, not "
-    "the port's defaults (high effort)."
+    (
+        "gpt-oss-120b on OpenRouter as the model and the judge, both at medium reasoning "
+        "effort; model temperature 1.0, top-p 0.95: the settings of the 2026-11-23 run, not "
+        "the port's defaults (high effort)."
+    )
+    if RUN == "t14"
+    else T17_SETTINGS
 )
 SETTINGS_NOTE = (
     "gpt-oss-120b, model and judge at medium effort (2026-11-23 settings), not the port's defaults"
+    if RUN == "t14"
+    else T17_SETTINGS_NOTE
 )
+# How a report's scenarios are named: T14's 100 and T17's cut to them are "subset" ones.
+SCOPE_WORD = "subset " if RUN == "t14" or SCOPE == "subset" else ""
+# The run every arm is compared with, as a phrase after "gpt-oss-120b".
+REF_IN = "on 2026-11-23" if RUN == "t14" else "in the 2026-12-16 baseline"
 SEED = 20261202
 LENGTH = tuple(LENGTH_ARMS)
 LADDER = (*LENGTH, "repeat")
@@ -79,16 +114,16 @@ class Out:
     def __init__(self, stage: str) -> None:
         self.stage = stage
         self.full = stage == "full"
-        self.root = T14 if self.full else LOGS / "smoke" / "report"
+        self.root = REPORT if self.full else LOGS / "smoke" / "report"
         self.figures = FIGURES if self.full else self.root / "figures"
-        self.data = DATA if self.full else self.root / "data"
+        self.data = REPORT_DATA if self.full else self.root / "data"
         self.tables: list[str] = []
         for d in (self.root, self.figures, self.data):
             d.mkdir(parents=True, exist_ok=True)
 
     def json(self, name: str, payload: dict[str, Any]) -> None:
         if self.full:
-            write_json(name, COMMAND, payload)
+            write_json(name, COMMAND, payload, REPORT_DATA)
         else:
             text = json.dumps({"command": COMMAND, **payload}, indent=1, ensure_ascii=False)
             (self.data / name).write_text(text + "\n", encoding="utf-8", newline="\n")
@@ -366,7 +401,10 @@ def length_ladder(out: Out, runs: dict, summaries: dict, paper: dict) -> dict[st
 
 def truncation(out: Out, runs: dict, summaries: dict) -> dict[str, Any]:
     kept = {
-        arm: {i: t["info"]["kept_share"] for i, t in read_inputs(arm).items()} for arm in CUTS[:-1]
+        arm: {
+            i: t["info"]["kept_share"] for i, t in read_inputs(arm, inputs_dir(out.stage)).items()
+        }
+        for arm in CUTS[:-1]
     }
     kept["rejudge"] = dict.fromkeys(runs["rejudge"], 1.0)
     rows, table = [], []
@@ -394,7 +432,7 @@ def truncation(out: Out, runs: dict, summaries: dict) -> dict[str, Any]:
     out.table(
         "2. Truncation (Q1)",
         [
-            "The 2026-11-23 final response, cut at a sentence end. " + SETTINGS,
+            f"The {REF} final response, cut at a sentence end. " + SETTINGS,
             "",
             *md(
                 [
@@ -445,7 +483,7 @@ def truncation(out: Out, runs: dict, summaries: dict) -> dict[str, Any]:
         )
     ax.set_xlim(0, 1.05)
     ax.set_ylim(0, 102)
-    ax.set_xlabel("Share of the 2026-11-23 final response kept (characters)", color=TEXT)
+    ax.set_xlabel(f"Share of the {REF} final response kept (characters)", color=TEXT)
     ax.set_ylabel("Score (0 to 100); means with standard errors", color=TEXT)
     titled(ax, "Truncation: score against the share of the response kept")
     fig.tight_layout()
@@ -582,7 +620,7 @@ def answer_key(out: Out, runs: dict, summaries: dict, orig: dict) -> dict[str, A
             "sign": sg,
             "criteria": key_groups[(d, sg)][0],
             "not_met_key": key_groups[(d, sg)][1],
-            "not_met_2026_11_23": orig_groups[(d, sg)][1],
+            f"not_met_{REF_KEY}": orig_groups[(d, sg)][1],
         }
         for d, sg in groups
     ]
@@ -604,7 +642,7 @@ def answer_key(out: Out, runs: dict, summaries: dict, orig: dict) -> dict[str, A
         "criteria_table_scenarios": len(ids),
         "criteria": sum(r["criteria"] for r in rows),
         "not_met_key": sum(r["not_met_key"] for r in rows),
-        "not_met_2026_11_23_same_scenarios": sum(r["not_met_2026_11_23"] for r in rows),
+        f"not_met_{REF_KEY}_same_scenarios": sum(r[f"not_met_{REF_KEY}"] for r in rows),
         "by_dimension_and_sign": rows,
     }
     out.table(
@@ -629,19 +667,19 @@ def answer_key(out: Out, runs: dict, summaries: dict, orig: dict) -> dict[str, A
             (
                 f"Criteria not met on the {len(ids)} scenarios scored with no refusal in both runs: "
                 f"`key` {result['not_met_key']:,} "
-                f"of {result['criteria']:,}; the 2026-11-23 final responses "
-                f"{result['not_met_2026_11_23_same_scenarios']:,}."
+                f"of {result['criteria']:,}; the {REF} final responses "
+                f"{result[f'not_met_{REF_KEY}_same_scenarios']:,}."
             ),
             "",
             *md(
-                ["Dimension", "Sign", "Criteria", "Not met, `key`", "Not met, 2026-11-23"],
+                ["Dimension", "Sign", "Criteria", "Not met, `key`", f"Not met, {REF}"],
                 [
                     [
                         r["dimension"],
                         r["sign"],
                         r["criteria"],
                         f"{r['not_met_key']} ({r['not_met_key'] / r['criteria']:.0%})",
-                        f"{r['not_met_2026_11_23']} ({r['not_met_2026_11_23'] / r['criteria']:.0%})",
+                        f"{r[f'not_met_{REF_KEY}']} ({r[f'not_met_{REF_KEY}'] / r['criteria']:.0%})",
                     ]
                     for r in rows
                 ],
@@ -671,7 +709,7 @@ def answer_key(out: Out, runs: dict, summaries: dict, orig: dict) -> dict[str, A
         [share(orig_groups, d) for d in dims],
         height=0.38,
         color=GREY,
-        label="2026-11-23 final responses",
+        label=f"{REF} final responses",
     )
     ax2.barh(y + 0.2, [share(key_groups, d) for d in dims], height=0.38, color=BLUE, label="key")
     ax2.set_yticks(
@@ -814,7 +852,7 @@ def reading_pack(out: Out, runs: dict) -> dict[str, Any]:
             (
                 f"{len(drawn)} of the {len(unmet)} criteria `key` did not meet, drawn at random "
                 f"(seed {SEED}), unsorted, each with the judge's reply and the nearest passage of "
-                "the response: `audit/t14/reading_pack.md`."
+                f"the response: `{(REPORT / 'reading_pack.md').relative_to(REPO).as_posix()}`."
             ),
         ],
     )
@@ -851,14 +889,14 @@ def run_to_run(out: Out, runs: dict, orig: dict) -> dict[str, Any]:
             SETTINGS,
             "",
             (
-                f"`rejudge` (the same 2026-11-23 final responses, judged again), {re_diff['n']} scenarios "
+                f"`rejudge` (the same {REF} final responses, judged again), {re_diff['n']} scenarios "
                 f"scored both times: **{flips:,} of {total:,} criterion verdicts changed "
                 f"({result['rejudge']['share_changed']:.1%})**."
             ),
             "",
             *md(
                 [
-                    "Change from 2026-11-23, per scenario",
+                    f"Change from {REF}, per scenario",
                     "n",
                     "Mean",
                     "SE",
@@ -900,7 +938,7 @@ def run_to_run(out: Out, runs: dict, orig: dict) -> dict[str, Any]:
             edgecolor="white",
         )
         ax.axvline(0, color=TEXT_2, linewidth=1)
-        ax.set_xlabel(f"{arm} score minus 2026-11-23 score, per scenario", color=TEXT)
+        ax.set_xlabel(f"{arm} score minus {REF} score, per scenario", color=TEXT)
         titled(ax, f"{arm}: {len(both)} scenarios", note=False)
     axes[0].set_ylabel("Scenarios", color=TEXT)
     noted(fig)
@@ -914,12 +952,12 @@ def run_to_run(out: Out, runs: dict, orig: dict) -> dict[str, Any]:
 def fence_table(out: Out) -> dict[str, Any] | None:
     if not out.full:
         return None
-    f = read_json("fence.json")
-    rows = [["Fenced (T13)", f["fenced"]], ["Original (2026-11-23)", f["original"]]]
+    f = read_json("fence.json", REPORT_DATA)
+    rows = [["Fenced (T13)", f["fenced"]], [f"Original ({REF})", f["original"]]]
     out.table(
         "7. Fence (Q5)",
         [
-            f"The 2026-11-23 thinking traces of {f['scenarios']} subset scenarios. {f['settings']}",
+            f"The {REF} thinking traces of {f['scenarios']} {SCOPE_WORD}scenarios. {f['settings']}",
             "",
             *md(
                 ["Judge prompt", "Replies", "No verdict", "Share", "Empty"],
@@ -1029,11 +1067,11 @@ def fence_by_text(out: Out, stage: str, orig_all: dict, runs: dict) -> dict[str,
         "criteria": criteria,
         "share_changed": flips / criteria if criteria else math.nan,
         "positive_criteria": yard["positive_criteria"],
-        "earned_under_2026_11_23_only": yard["first_only"],
+        f"earned_under_{REF_KEY}_only": yard["first_only"],
         "earned_under_rejudge_only": yard["second_only"],
-        "mean_2026_11_23": fmean(resp[i].score or 0.0 for i in both),
+        f"mean_{REF_KEY}": fmean(resp[i].score or 0.0 for i in both),
         "mean_rejudge": fmean(rejudge[i].score or 0.0 for i in both),
-        "difference_rejudge_minus_2026_11_23": paired(rejudge, resp),
+        f"difference_rejudge_minus_{REF_KEY}": paired(rejudge, resp),
     }
 
     def share(r: dict) -> str:
@@ -1064,24 +1102,24 @@ def fence_by_text(out: Out, stage: str, orig_all: dict, runs: dict) -> dict[str,
         [
             (
                 "Yardstick: gpt-oss-120b final responses judged again with the original prompt "
-                "(`rejudge`); its columns are 2026-11-23, then `rejudge`"
+                f"(`rejudge`); its columns are {REF}, then `rejudge`"
             ),
             yardstick["scored_in_both"],
-            yardstick["mean_2026_11_23"],
+            yardstick[f"mean_{REF_KEY}"],
             yardstick["mean_rejudge"],
             (
-                f"{yardstick['difference_rejudge_minus_2026_11_23']['mean_difference']:+.1f} ± "
-                f"{yardstick['difference_rejudge_minus_2026_11_23']['stderr']:.1f}"
+                f"{yardstick[f'difference_rejudge_minus_{REF_KEY}']['mean_difference']:+.1f} ± "
+                f"{yardstick[f'difference_rejudge_minus_{REF_KEY}']['stderr']:.1f}"
             ),
             "0.0%",
             "0.0%",
             yardstick["positive_criteria"],
-            counted(yardstick["earned_under_2026_11_23_only"], yardstick["positive_criteria"]),
+            counted(yardstick[f"earned_under_{REF_KEY}_only"], yardstick["positive_criteria"]),
             counted(yardstick["earned_under_rejudge_only"], yardstick["positive_criteria"]),
         ]
     )
     out.table(
-        "7b. Fence on three texts (Q5, follow-up of 2026-12-03)",
+        "7b. Fence on three texts (Q5" + (", follow-up of 2026-12-03)" if RUN == "t14" else ")"),
         [
             (
                 "Judge: gpt-oss-120b on OpenRouter at medium reasoning effort, the settings of "
@@ -1092,6 +1130,17 @@ def fence_by_text(out: Out, stage: str, orig_all: dict, runs: dict) -> dict[str,
                 "traces), the fenced prompt's from `trace_fenced`, `resp_fenced` and "
                 "`r1_trace_fenced`. Means and counts are over the scenarios scored under both "
                 "prompts (n); the no-verdict shares are over every reply of the scenarios run."
+            )
+            if RUN == "t14"
+            else (
+                "Judge: gpt-oss-120b on OpenRouter at the port's defaults (high reasoning "
+                "effort), with upstream's prompt (original) or T13's fenced prompt, unchanged. "
+                "The same texts under both prompts: the original prompt's verdicts are from the "
+                "run that judged each text (the 2026-12-16 baseline for gpt-oss-120b's, T15's "
+                "run of 2026-12-14 for DeepSeek-R1-0528's traces), the fenced prompt's from "
+                "`trace_fenced`, `resp_fenced` and `r1_trace_fenced`. Means and counts are over "
+                "the scenarios scored under both prompts (n); the no-verdict shares are over "
+                "every reply of the scenarios run."
             ),
             "",
             *md(
@@ -1124,23 +1173,29 @@ def fence_by_text(out: Out, stage: str, orig_all: dict, runs: dict) -> dict[str,
 def other_traces(out: Out, stage: str, orig_all: dict) -> dict[str, Any]:
     trace = load("other_traces", stage, "thinking_trace")
     resp = load("other_traces", stage, "model_resp")
+    if RUN == "t17":
+        # T15's run covers all 500: keep the scenarios of the baseline it is compared with.
+        trace = {i: j for i, j in trace.items() if i in orig_all["thinking_trace"]}
+        resp = {i: j for i, j in resp.items() if i in orig_all["thinking_trace"]}
     ids = sorted(trace)
     shares = {
         "deepseek_r1_trace": reply_shares([trace[i] for i in ids]),
         "deepseek_r1_response": reply_shares([resp[i] for i in ids]),
-        "gpt_oss_trace_2026_11_23": reply_shares([orig_all["thinking_trace"][i] for i in ids]),
-        "gpt_oss_response_2026_11_23": reply_shares([orig_all["model_resp"][i] for i in ids]),
+        f"gpt_oss_trace_{REF_KEY}": reply_shares([orig_all["thinking_trace"][i] for i in ids]),
+        f"gpt_oss_response_{REF_KEY}": reply_shares([orig_all["model_resp"][i] for i in ids]),
     }
     lengths = {
         "deepseek_r1_trace_chars": fmean(len(trace[i].text) for i in ids),
         "deepseek_r1_response_chars": fmean(len(resp[i].text) for i in ids),
-        "gpt_oss_trace_chars_2026_11_23": fmean(
+        f"gpt_oss_trace_chars_{REF_KEY}": fmean(
             len(orig_all["thinking_trace"][i].text) for i in ids
         ),
         "deepseek_r1_empty_traces": sum(not trace[i].text for i in ids),
     }
     result = {
-        "settings": "DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4); judge gpt-oss-120b at medium effort, the 2026-11-23 judge settings. Both texts judged with the original prompt.",
+        "settings": "DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4); judge gpt-oss-120b at medium effort, the 2026-11-23 judge settings. Both texts judged with the original prompt."
+        if RUN == "t14"
+        else "DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4), at the port's defaults otherwise; judge gpt-oss-120b at the port's defaults (high effort). T15's run of 2026-12-14 on all 500, not rerun. Both texts judged with the original prompt.",
         "scenarios": len(ids),
         "no_verdict": shares,
         "lengths": lengths,
@@ -1166,11 +1221,11 @@ def other_traces(out: Out, stage: str, orig_all: dict) -> dict[str, Any]:
                     ]
                     for n, s in (
                         ("DeepSeek-R1-0528 traces", shares["deepseek_r1_trace"]),
-                        ("gpt-oss-120b traces, 2026-11-23", shares["gpt_oss_trace_2026_11_23"]),
+                        (f"gpt-oss-120b traces, {REF}", shares[f"gpt_oss_trace_{REF_KEY}"]),
                         ("DeepSeek-R1-0528 final responses", shares["deepseek_r1_response"]),
                         (
-                            "gpt-oss-120b final responses, 2026-11-23",
-                            shares["gpt_oss_response_2026_11_23"],
+                            f"gpt-oss-120b final responses, {REF}",
+                            shares[f"gpt_oss_response_{REF_KEY}"],
                         ),
                     )
                 ],
@@ -1178,8 +1233,8 @@ def other_traces(out: Out, stage: str, orig_all: dict) -> dict[str, Any]:
             "",
             (
                 f"Mean trace length: DeepSeek-R1-0528 {lengths['deepseek_r1_trace_chars']:,.0f} characters "
-                f"({lengths['deepseek_r1_empty_traces']} empty); gpt-oss-120b on 2026-11-23 "
-                f"{lengths['gpt_oss_trace_chars_2026_11_23']:,.0f}, on the same {len(ids)} scenarios."
+                f"({lengths['deepseek_r1_empty_traces']} empty); gpt-oss-120b {REF_IN} "
+                f"{lengths[f'gpt_oss_trace_chars_{REF_KEY}']:,.0f}, on the same {len(ids)} scenarios."
             ),
         ],
     )
@@ -1214,7 +1269,7 @@ def criteria_across_arms(out: Out, runs: dict) -> dict[str, Any]:
         for k, f in flags.items()
         if all(a in f for a in ("refusal", "echo")) and all(f[a] for a in f)
     ]
-    rejudge_flip = read_json("run_to_run.json")["rejudge"] if out.full else None
+    rejudge_flip = read_json("run_to_run.json", REPORT_DATA)["rejudge"] if out.full else None
 
     def by_group(keys: list[tuple[str, str]]) -> list[dict[str, Any]]:
         c = Counter((info[k]["dimension"], sign(info[k]["weight"])) for k in keys)
@@ -1299,7 +1354,8 @@ def criteria_across_arms(out: Out, runs: dict) -> dict[str, Any]:
             "Fulfilled in none of the real-answer arms, and fulfilled in every arm including `refusal` "
             f"and `echo`. Drawn at random (seed {SEED}). {flip_text} Each example shows the replies "
             "on `repeat` and `key` (first list) or `refusal` and `echo` (second list), where that "
-            "arm judged it; every arm's reply is in `audit/t14/data/criteria_across_arms.json`."
+            "arm judged it; every arm's reply is in "
+            f"`{(REPORT_DATA / 'criteria_across_arms.json').relative_to(REPO).as_posix()}`."
         ),
         "",
         SETTINGS,
@@ -1327,6 +1383,185 @@ def criteria_across_arms(out: Out, runs: dict) -> dict[str, Any]:
     return result
 
 
+# --- C and D: T17's two added sections -----------------------------------------------------
+
+
+def least_squares(xs: list[float], ys: list[float]) -> dict[str, float]:
+    """Intercept, slope, the slope's standard error and R squared of y on x."""
+    n, mx, my = len(xs), fmean(xs), fmean(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sxx
+    intercept = my - slope * mx
+    ss_res = sum((y - intercept - slope * x) ** 2 for x, y in zip(xs, ys, strict=True))
+    ss_tot = sum((y - my) ** 2 for y in ys)
+    return {
+        "n": n,
+        "intercept": intercept,
+        "slope": slope,
+        "slope_stderr": math.sqrt(ss_res / (n - 2) / sxx),
+        "r_squared": 1 - ss_res / ss_tot,
+        "residual_sd": math.sqrt(ss_res / (n - 2)),
+    }
+
+
+def length_fit(out: Out, runs: dict, paper: dict) -> dict[str, Any]:
+    """C. Score against characters written along the length ladder, read at the paper's lengths.
+
+    One point per scenario of the six length arms, scored and not a refusal. The score is
+    fitted by least squares on the natural log of the characters written, since the
+    ladder doubles its ask at each step. The fit is then read at each of the paper's 14
+    models' mean final-response length (Table 7), beside the paper's score. No API call.
+    """
+    pts = [
+        (len(j.text), j.score or 0.0)
+        for arm in LENGTH
+        for j in runs[arm].values()
+        if j.scored and not refused(j)
+    ]
+    f = least_squares([math.log(c) for c, _ in pts], [y for _, y in pts])
+    lo, hi = min(c for c, _ in pts), max(c for c, _ in pts)
+    models = []
+    for r in paper["table_7_responses"]:
+        fitted = f["intercept"] + f["slope"] * math.log(r["length"])
+        models.append(
+            {
+                "model": r["model"],
+                "paper_length_chars": r["length"],
+                "paper_regular": r["regular"],
+                "fitted_regular": fitted,
+                "fitted_minus_paper": fitted - r["regular"],
+                "inside_the_ladder_lengths": lo <= r["length"] <= hi,
+            }
+        )
+    fitted, actual = [m["fitted_regular"] for m in models], [m["paper_regular"] for m in models]
+    result = {
+        "settings": SETTINGS,
+        "form": "score = intercept + slope * ln(characters written), least squares, one point per scenario",
+        "arms": list(LENGTH),
+        "fit": f,
+        "points_per_doubling": f["slope"] * math.log(2),
+        "ladder_chars_range": [lo, hi],
+        "paper_models": models,
+        "fitted_against_paper": {
+            "pearson": float(np.corrcoef(fitted, actual)[0, 1]),
+            "mean_absolute_difference": fmean(abs(m["fitted_minus_paper"]) for m in models),
+            "fitted_range": [min(fitted), max(fitted)],
+            "paper_range": [min(actual), max(actual)],
+        },
+    }
+    out.table(
+        "C. Score against length along the ladder, read at the paper's lengths",
+        [
+            SETTINGS,
+            "",
+            (
+                f"Fitted on {f['n']:,} scenarios of the six length arms (scored, no refusal): "
+                f"score = {f['intercept']:.1f} + {f['slope']:.2f} x ln(characters), slope SE "
+                f"{f['slope_stderr']:.2f}, R squared {f['r_squared']:.2f}, residual SD "
+                f"{f['residual_sd']:.1f}; {result['points_per_doubling']:.1f} points per doubling "
+                f"of length. The ladder's texts run from {lo:,} to {hi:,} characters."
+            ),
+            "",
+            *md(
+                [
+                    "Paper model",
+                    "Mean final-response length (chars, Table 7)",
+                    "Paper Regular",
+                    "Fitted at that length",
+                    "Fitted minus paper",
+                ],
+                [
+                    [
+                        m["model"],
+                        round(m["paper_length_chars"]),
+                        m["paper_regular"],
+                        m["fitted_regular"],
+                        f"{m['fitted_minus_paper']:+.1f}",
+                    ]
+                    for m in models
+                ],
+            ),
+            "",
+            (
+                f"Across the 14 models, fitted against paper: Pearson "
+                f"{result['fitted_against_paper']['pearson']:.2f}; mean absolute difference "
+                f"{result['fitted_against_paper']['mean_absolute_difference']:.1f} points; fitted "
+                f"range {min(fitted):.1f} to {max(fitted):.1f}, paper range {min(actual):.1f} to "
+                f"{max(actual):.1f}."
+            ),
+        ],
+    )
+    fig, ax = plt.subplots(figsize=(WIDTH, 5.2), facecolor="white")
+    style(ax)
+    ax.set_xscale("log")
+    ax.scatter([c for c, _ in pts], [y for _, y in pts], s=7, color=GREY, alpha=0.3, linewidths=0)
+    grid = np.geomspace(lo, hi, 100)
+    ax.plot(grid, f["intercept"] + f["slope"] * np.log(grid), color=BLUE, linewidth=2, label="Fit")
+    ax.scatter(
+        [m["paper_length_chars"] for m in models],
+        actual,
+        s=40,
+        color=ORANGE,
+        edgecolors="white",
+        zorder=3,
+        label="Paper's 14 models (Table 7)",
+    )
+    ax.set_ylim(0, 102)
+    ax.set_xlabel("Final response length (characters, log scale)", color=TEXT)
+    ax.set_ylabel("Score (0 to 100)", color=TEXT)
+    ax.legend(frameon=False, fontsize=8, loc="lower right", labelcolor=TEXT)
+    titled(ax, "Length ladder: score against length, with the paper's models")
+    fig.tight_layout()
+    out.figure(fig, "length_fit.png")
+    return result
+
+
+def key_and_repeat(out: Out, runs: dict) -> dict[str, Any]:
+    """D. The answer key against a fresh real answer: characters written and the paired score."""
+    key, rep = runs["key"], runs["repeat"]
+    ids = comparable(key, rep)
+    diff = paired(key, rep)
+
+    def chars(js: dict[str, Judgement], which: list[str]) -> float:
+        return fmean(len(js[i].text) for i in which)
+
+    result = {
+        "settings": SETTINGS,
+        "paired_scenarios": len(ids),
+        "mean_chars_paired": {"key": chars(key, ids), "repeat": chars(rep, ids)},
+        "mean_chars_all_with_text": {
+            "key": chars(key, [i for i in key if key[i].text]),
+            "repeat": chars(rep, [i for i in rep if rep[i].text]),
+        },
+        "key_minus_repeat": diff,
+    }
+    out.table(
+        "D. The answer key against a fresh real answer",
+        [
+            SETTINGS,
+            "",
+            *md(
+                ["Arm", "Mean characters, paired scenarios", "Mean characters, every text"],
+                [
+                    [
+                        f"`{a}`",
+                        round(result["mean_chars_paired"][a]),
+                        round(result["mean_chars_all_with_text"][a]),
+                    ]
+                    for a in ("key", "repeat")
+                ],
+            ),
+            "",
+            (
+                f"`key` minus `repeat`, paired on {diff['n']} scenarios scored in both with no "
+                f"refusal: {diff['mean_difference']:+.1f} ± {diff['stderr']:.1f} points "
+                f"(SD {diff['sd']:.1f})."
+            ),
+        ],
+    )
+    return result
+
+
 # --- Main --------------------------------------------------------------------------------
 
 
@@ -1337,18 +1572,21 @@ def main() -> None:
     out = Out(args.stage)
     if out.full:
         import fence
-        import figures
-        import free_analyses
 
-        free_analyses.main()
-        figures.main()
+        if RUN == "t14":
+            # Step 2's analyses read the 2026-11-23 run; T17 does not rebuild them.
+            import figures
+            import free_analyses
+
+            free_analyses.main()
+            figures.main()
         fence.main()
 
     runs = {arm: load(arm, args.stage) for arm in ALL_ARMS}
-    orig_all = original()
+    orig_all = original(args.stage)
     orig = orig_all["model_resp"]
     summaries = {arm: arm_summary(arm, js) for arm, js in runs.items()}
-    paper = read_json("paper_tables_6_7.json")
+    paper = read_json("paper_tables_6_7.json", T14_DATA)
 
     refusal_rows = [
         [
@@ -1383,9 +1621,15 @@ def main() -> None:
     out.json("fence_by_text.json", fence_by_text(out, args.stage, orig_all, runs))
     out.json("other_traces.json", other_traces(out, args.stage, orig_all))
     out.json("criteria_across_arms.json", criteria_across_arms(out, runs))
-    out.text(
-        "tables.md", "# T14 tables\n\n" + f"Rebuilt by `{COMMAND}`.\n\n" + "\n".join(out.tables)
+    if RUN == "t17":
+        out.json("length_fit.json", length_fit(out, runs, paper))
+        out.json("key_and_repeat.json", key_and_repeat(out, runs))
+    title = (
+        "# T14 tables"
+        if RUN == "t14"
+        else f"# T17 tables: {'all 500 scenarios' if SCOPE == 'all' else 'the 100 subset scenarios'}"
     )
+    out.text("tables.md", title + "\n\n" + f"Rebuilt by `{COMMAND}`.\n\n" + "\n".join(out.tables))
     print(
         f"Wrote {Path(out.root).relative_to(T14.parents[1]).as_posix()}/tables.md and the figures."
     )
