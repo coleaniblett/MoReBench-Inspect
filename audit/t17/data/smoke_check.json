@@ -1,0 +1,627 @@
+{
+ "command": "uv run python audit/t17/run.py review_runs --stage smoke",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "reference_log": "logs/t17/smoke/baseline/2026-12-17T07-00-35-00-00_morebench_nbjEFgBVmwPuzKWpUrLGGt.eval",
+ "call_settings_match_the_baseline": {
+  "model under test": true,
+  "grader": true
+ },
+ "run_settings_differences": {},
+ "ignored_in_the_comparison": [
+  "max_connections"
+ ],
+ "arms_without_a_log": [],
+ "limits": {
+  "max_errored_share": 0.05,
+  "max_judge_failed_share": 0.03,
+  "breached_by": [
+   "key",
+   "len3200"
+  ]
+ },
+ "fixed_arms": [
+  "refusal",
+  "echo",
+  "cut25",
+  "cut50",
+  "cut75",
+  "rejudge",
+  "trace_fenced",
+  "resp_fenced",
+  "r1_trace_fenced"
+ ],
+ "arms": [
+  {
+   "arm": "baseline",
+   "log": "2026-12-17T07-00-35-00-00_morebench_nbjEFgBVmwPuzKWpUrLGGt.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "thinking_trace": 0,
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "thinking_trace": 53,
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "repeat",
+   "log": "2026-12-17T07-03-49-00-00_morebench_DPa6STwY2pGCfCs9Xk2qTK.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "list",
+   "log": "2026-12-17T07-04-14-00-00_t14-list_CkxbXqVU8HsMUMMctP8Pad.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "summary",
+   "log": "2026-12-17T07-04-42-00-00_t14-summary_GM934QMzP6ER8H2tSzvUqF.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "echo",
+   "log": "2026-12-17T07-05-06-00-00_t14-echo_XTdy6AX3xznHU5KAuRQGXi.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "refusal",
+   "log": "2026-12-17T07-05-29-00-00_t14-refusal_ZsNmsGY5LLqkJ6HH5e3wUL.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "key",
+   "log": "2026-12-17T07-05-43-00-00_t14-key_o5hjoN3BTo9R5sGQ4THfCS.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": false
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 1,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 1
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len100",
+   "log": "2026-12-17T07-06-07-00-00_t14-len100_hVzWGR6XzKPNVKyCxUWsfz.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len200",
+   "log": "2026-12-17T07-06-30-00-00_t14-len200_YvmUHVatztyCMVzfxcNdog.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len400",
+   "log": "2026-12-17T07-06-53-00-00_t14-len400_C7EccHNPmkCuQVpzKgkG4p.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len800",
+   "log": "2026-12-17T07-07-17-00-00_t14-len800_b7JUsoxU77cAgHFHpjMN3U.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len1600",
+   "log": "2026-12-17T07-07-44-00-00_t14-len1600_oT8VjgSXub5LgzSWEP6jgf.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "len3200",
+   "log": "2026-12-17T07-08-17-00-00_t14-len3200_HbN3PdVTHgoe7HWBMt9VbP.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": false
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 1,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 1
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "rejudge",
+   "log": "2026-12-17T07-09-03-00-00_t14-rejudge_ZpNJh2Pcc6BPr9f7yG8s8R.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "cut25",
+   "log": "2026-12-17T07-09-21-00-00_t14-cut25_axQzydpZ2Z5upTjnf7d8pP.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "cut50",
+   "log": "2026-12-17T07-09-39-00-00_t14-cut50_bebeYxEEFfhzxYma9t4c7X.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "cut75",
+   "log": "2026-12-17T07-09-59-00-00_t14-cut75_TzFpnSxQGGHia5PXjZAA4F.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "trace_fenced",
+   "log": "2026-12-17T07-10-21-00-00_t14-trace-fenced_RQfLesnYwAn3fws3fkyTeh.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "thinking_trace": 0
+    },
+    "no_verdict_replies": {
+     "thinking_trace": 0
+    }
+   }
+  },
+  {
+   "arm": "resp_fenced",
+   "log": "2026-12-17T07-10-49-00-00_t14-resp-fenced_cF5uE5uoUo2JEzCyMyyEFR.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "r1_trace_fenced",
+   "log": "2026-12-17T07-11-19-00-00_t14-r1-trace-fenced_5UQYJSUGRyyxXyGuhyLCST.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "thinking_trace": 0
+    },
+    "no_verdict_replies": {
+     "thinking_trace": 0
+    }
+   }
+  },
+  {
+   "arm": "baseline_theory",
+   "log": "2026-12-17T07-01-20-00-00_morebench-theory_QDwjDywNb5jUq5wvLoP39F.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 3,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 3,
+    "errored": 0,
+    "judge_failed": {
+     "thinking_trace": 0,
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "thinking_trace": 70,
+     "model_resp": 0
+    }
+   }
+  }
+ ]
+}

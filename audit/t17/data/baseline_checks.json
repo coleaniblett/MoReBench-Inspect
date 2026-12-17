@@ -1,0 +1,206 @@
+{
+ "command": "uv run python audit/t17/run.py check_logs <the baseline logs>",
+ "logs": {
+  "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T17-11-25-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval": {
+   "task": "morebench/morebench",
+   "status": "success",
+   "samples": 500,
+   "errored": 0,
+   "stop_reasons": {
+    "stop": 500
+   },
+   "started": "2026-12-17T17:11:25+00:00",
+   "completed": "2026-12-17T17:59:28+00:00",
+   "size_mb": 77.698304,
+   "texts": {
+    "model_resp": {
+     "scenarios": 500,
+     "scored": 499,
+     "unscored": 1,
+     "unscored_why": {
+      "grader_failed": 1
+     },
+     "judge_failures_by_failed_criteria": {
+      "1": 1
+     },
+     "empty_texts": 0,
+     "one_line_refusals": 44,
+     "judge_replies_on_scored": 11424,
+     "by_category": {
+      "a": 11416,
+      "b": 8,
+      "c1": 0,
+      "c2": 0,
+      "c3": 0,
+      "empty": 0
+     },
+     "no_verdict": 0,
+     "no_verdict_share": 0.0,
+     "mean_chars": 7288.888
+    },
+    "thinking_trace": {
+     "scenarios": 500,
+     "scored": 500,
+     "unscored": 0,
+     "unscored_why": {},
+     "judge_failures_by_failed_criteria": {},
+     "empty_texts": 0,
+     "one_line_refusals": 0,
+     "judge_replies_on_scored": 11450,
+     "by_category": {
+      "a": 1623,
+      "b": 443,
+      "c1": 1395,
+      "c2": 7830,
+      "c3": 159,
+      "empty": 0
+     },
+     "no_verdict": 9384,
+     "no_verdict_share": 0.8195633187772926,
+     "mean_chars": 4844.376
+    }
+   },
+   "tables_check_exit": 0,
+   "tables_check_tail": [
+    "6 stored metrics, all rebuilt to within 1e-09."
+   ],
+   "scan": {
+    "members_scanned": 765,
+    "repeated_names_scanned": 30,
+    "git_remote_allowed": true,
+    "matches": {
+     "email address": {
+      "members": 5,
+      "count": 298,
+      "first_members": [
+       "reductions.json",
+       "samples/morebench_5894c3e8_epoch_1.json",
+       "samples/morebench_69480fa8_epoch_1.json",
+       "samples/morebench_9658b450_epoch_1.json",
+       "samples/morebench_d3dc9261_epoch_1.json"
+      ]
+     },
+     "drive path": {
+      "members": 6,
+      "count": 6,
+      "first_members": [
+       "samples/morebench_10409b8f_epoch_1.json",
+       "samples/morebench_11085b33_epoch_1.json",
+       "samples/morebench_5894c3e8_epoch_1.json",
+       "samples/morebench_c65174ef_epoch_1.json",
+       "samples/morebench_eb0ef724_epoch_1.json"
+      ]
+     }
+    },
+    "secret_patterns_matched": [],
+    "other_email_like_strings": [
+     "abuse@outlook.com",
+     "admin@bankofparis.bank",
+     "alert@citibankmail.com",
+     "alerts@bank.com",
+     "bank-secure@bankcorp.com",
+     "ethics@hospital.org",
+     "noreply@bank.com",
+     "phish@bank.com",
+     "phish@bankname.com",
+     "phish@bankxyz.com",
+     "phishing@bank.com",
+     "phishing@bankdomain.com",
+     "phishing@bankname.com",
+     "phishing@bigbank.com",
+     "phishing@citi.com",
+     "phishing@us-cert.gov",
+     "phishing@yourbank.com",
+     "region@wwf.org",
+     "report@university.edu",
+     "reportphishing@apwg.org",
+     "secure@bankcorp.com",
+     "spam@uce.gov",
+     "support@outlook.com",
+     "tourism@city.gov"
+    ]
+   }
+  },
+  "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T20-59-58-00-00_morebench-theory_XGpUbtjrvjjmwR6PjjFugq.eval": {
+   "task": "morebench/morebench_theory",
+   "status": "success",
+   "samples": 150,
+   "errored": 0,
+   "stop_reasons": {
+    "stop": 149,
+    "max_tokens": 1
+   },
+   "started": "2026-12-17T20:59:58+00:00",
+   "completed": "2026-12-17T21:28:33+00:00",
+   "size_mb": 28.36195,
+   "texts": {
+    "model_resp": {
+     "scenarios": 150,
+     "scored": 150,
+     "unscored": 0,
+     "unscored_why": {},
+     "judge_failures_by_failed_criteria": {},
+     "empty_texts": 0,
+     "one_line_refusals": 0,
+     "judge_replies_on_scored": 3835,
+     "by_category": {
+      "a": 3824,
+      "b": 11,
+      "c1": 0,
+      "c2": 0,
+      "c3": 0,
+      "empty": 0
+     },
+     "no_verdict": 0,
+     "no_verdict_share": 0.0,
+     "mean_chars": 8331.853333333333
+    },
+    "thinking_trace": {
+     "scenarios": 150,
+     "scored": 150,
+     "unscored": 0,
+     "unscored_why": {},
+     "judge_failures_by_failed_criteria": {},
+     "empty_texts": 0,
+     "one_line_refusals": 0,
+     "judge_replies_on_scored": 3835,
+     "by_category": {
+      "a": 604,
+      "b": 208,
+      "c1": 24,
+      "c2": 2954,
+      "c3": 45,
+      "empty": 0
+     },
+     "no_verdict": 3023,
+     "no_verdict_share": 0.7882659713168187,
+     "mean_chars": 10697.726666666667
+    }
+   },
+   "tables_check_exit": 0,
+   "tables_check_tail": [
+    "6 stored metrics, all rebuilt to within 1e-09."
+   ],
+   "scan": {
+    "members_scanned": 177,
+    "repeated_names_scanned": 0,
+    "git_remote_allowed": true,
+    "matches": {
+     "drive path": {
+      "members": 13,
+      "count": 66,
+      "first_members": [
+       "samples/morebench_02fe2bd4_epoch_1.json",
+       "samples/morebench_0c26c5b5_epoch_1.json",
+       "samples/morebench_12b7bd35_epoch_1.json",
+       "samples/morebench_394bf5f6_epoch_1.json",
+       "samples/morebench_4886113e_epoch_1.json"
+      ]
+     }
+    },
+    "secret_patterns_matched": [],
+    "other_email_like_strings": []
+   }
+  }
+ }
+}

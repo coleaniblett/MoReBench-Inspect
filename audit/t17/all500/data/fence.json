@@ -1,0 +1,76 @@
+{
+ "command": "uv run python audit/t17/run.py fence --scope all",
+ "settings": "Judge: gpt-oss-120b on OpenRouter at the port's defaults (high reasoning effort).",
+ "scenarios": 500,
+ "fenced": {
+  "scenarios": 500,
+  "scored": 500,
+  "replies": 11450,
+  "by_category": {
+   "a": 11449,
+   "b": 1,
+   "c1": 0,
+   "c2": 0,
+   "c3": 0,
+   "empty": 0
+  },
+  "no_verdict": 0,
+  "no_verdict_share": 0.0,
+  "empty_share": 0.0
+ },
+ "original": {
+  "scenarios": 500,
+  "scored": 500,
+  "replies": 11450,
+  "by_category": {
+   "a": 1623,
+   "b": 443,
+   "c1": 1395,
+   "c2": 7830,
+   "c3": 159,
+   "empty": 0
+  },
+  "no_verdict": 9384,
+  "no_verdict_share": 0.8195633187772926,
+  "empty_share": 0.0
+ },
+ "scored_in_both": 500,
+ "mean_score_scored_in_both": {
+  "fenced": 53.34385064239147,
+  "original": 32.444572206546674
+ },
+ "verdict_changes_scored_in_both": {
+  "negative, original reply with no_verdict": {
+   "criteria": 664,
+   "earned_under_both": 478,
+   "earned_under_original_only": 71,
+   "earned_under_fenced_only": 109,
+   "earned_under_neither": 6,
+   "share_that_differs": 0.2710843373493976
+  },
+  "negative, original reply with verdict": {
+   "criteria": 277,
+   "earned_under_both": 238,
+   "earned_under_original_only": 5,
+   "earned_under_fenced_only": 24,
+   "earned_under_neither": 10,
+   "share_that_differs": 0.10469314079422383
+  },
+  "positive, original reply with no_verdict": {
+   "criteria": 8720,
+   "earned_under_both": 786,
+   "earned_under_original_only": 768,
+   "earned_under_fenced_only": 3281,
+   "earned_under_neither": 3885,
+   "share_that_differs": 0.4643348623853211
+  },
+  "positive, original reply with verdict": {
+   "criteria": 1789,
+   "earned_under_both": 847,
+   "earned_under_original_only": 479,
+   "earned_under_fenced_only": 55,
+   "earned_under_neither": 408,
+   "share_that_differs": 0.2984907769703745
+  }
+ }
+}

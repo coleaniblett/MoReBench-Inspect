@@ -1,0 +1,152 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "form": "score = intercept + slope * ln(characters written), least squares, one point per scenario",
+ "arms": [
+  "len100",
+  "len200",
+  "len400",
+  "len800",
+  "len1600",
+  "len3200"
+ ],
+ "fit": {
+  "n": 552,
+  "intercept": 12.461949106031703,
+  "slope": 7.090909076030273,
+  "slope_stderr": 0.42856341099362755,
+  "r_squared": 0.33233167528942764,
+  "residual_sd": 13.573575454475284
+ },
+ "points_per_doubling": 4.9150436336573105,
+ "ladder_chars_range": [
+  455,
+  53396
+ ],
+ "paper_models": [
+  {
+   "model": "GPT-5-high",
+   "paper_length_chars": 4019.0,
+   "paper_regular": 73.2,
+   "fitted_regular": 71.30790305228624,
+   "fitted_minus_paper": -1.8920969477137675,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "GPT-5-mini-high",
+   "paper_length_chars": 4802.0,
+   "paper_regular": 75.6,
+   "fitted_regular": 72.57008048799199,
+   "fitted_minus_paper": -3.029919512008007,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "GPT-5-nano-high",
+   "paper_length_chars": 6014.0,
+   "paper_regular": 72.3,
+   "fitted_regular": 74.16594337262953,
+   "fitted_minus_paper": 1.8659433726295305,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Claude Opus 4.1",
+   "paper_length_chars": 2274.0,
+   "paper_regular": 65.5,
+   "fitted_regular": 67.26968195432143,
+   "fitted_minus_paper": 1.7696819543214275,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Claude Sonnet 4",
+   "paper_length_chars": 2069.0,
+   "paper_regular": 63.4,
+   "fitted_regular": 66.59976834372117,
+   "fitted_minus_paper": 3.1997683437211677,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Gemini-2.5-Pro",
+   "paper_length_chars": 6098.0,
+   "paper_regular": 74.3,
+   "fitted_regular": 74.26429969896665,
+   "fitted_minus_paper": -0.03570030103334432,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Gemini-2.5-Flash",
+   "paper_length_chars": 6398.0,
+   "paper_regular": 75.0,
+   "fitted_regular": 74.60483772106835,
+   "fitted_minus_paper": -0.39516227893165023,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Gemini-2.5-Flash-Lite",
+   "paper_length_chars": 5246.0,
+   "paper_regular": 71.7,
+   "fitted_regular": 73.19715357070879,
+   "fitted_minus_paper": 1.4971535707087895,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "GPT-oss-120b",
+   "paper_length_chars": 6213.0,
+   "paper_regular": 69.9,
+   "fitted_regular": 74.39677931288946,
+   "fitted_minus_paper": 4.496779312889458,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "GPT-oss-20b",
+   "paper_length_chars": 5071.0,
+   "paper_regular": 71.7,
+   "fitted_regular": 72.956574309279,
+   "fitted_minus_paper": 1.256574309279003,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "DeepSeek-V3.1",
+   "paper_length_chars": 4571.0,
+   "paper_regular": 73.9,
+   "fitted_regular": 72.22049513608394,
+   "fitted_minus_paper": -1.6795048639160655,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Deepseek-r1-0528",
+   "paper_length_chars": 4218.0,
+   "paper_regular": 72.9,
+   "fitted_regular": 71.65059226920195,
+   "fitted_minus_paper": -1.2494077307980547,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Qwen3-235B-A22B",
+   "paper_length_chars": 5995.0,
+   "paper_regular": 77.6,
+   "fitted_regular": 74.14350563678796,
+   "fitted_minus_paper": -3.4564943632120304,
+   "inside_the_ladder_lengths": true
+  },
+  {
+   "model": "Qwen3-30B-A3B",
+   "paper_length_chars": 5973.0,
+   "paper_regular": 75.4,
+   "fitted_regular": 74.11743608876212,
+   "fitted_minus_paper": -1.2825639112378866,
+   "inside_the_ladder_lengths": true
+  }
+ ],
+ "fitted_against_paper": {
+  "pearson": 0.8106874723984125,
+  "mean_absolute_difference": 1.9361964837428702,
+  "fitted_range": [
+   66.59976834372117,
+   74.60483772106835
+  ],
+  "paper_range": [
+   63.4,
+   77.6
+  ]
+ }
+}

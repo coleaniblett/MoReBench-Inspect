@@ -1,0 +1,131 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "arms": [
+  {
+   "arm": "cut25",
+   "mean_share_kept": 0.2859434213566418,
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 5,
+   "refusals": 5,
+   "mean_words": 287.01,
+   "all": {
+    "n": 100,
+    "regular": 50.89650995792402,
+    "stderr": 1.9784711102202504,
+    "length": 1946.21,
+    "hard": 26.15160232345123
+   },
+   "without_refusals": {
+    "n": 95,
+    "regular": 52.96334100143819,
+    "stderr": 1.8471893470883076,
+    "length": 2046.6421052631579,
+    "hard": 25.87816446521711
+   },
+   "difference_from_whole": {
+    "n": 94,
+    "mean_difference": -23.326102346364625,
+    "stderr": 1.4960531492642155,
+    "sd": 14.504773434624806,
+    "mean_absolute_difference": 23.440901588548765,
+    "largest_absolute_difference": 62.0
+   }
+  },
+  {
+   "arm": "cut50",
+   "mean_share_kept": 0.5260131746229836,
+   "scenarios": 100,
+   "unscored": 1,
+   "unscored_reasons": {
+    "grader_failed": 1
+   },
+   "one_line_refusals": 5,
+   "refusals": 5,
+   "mean_words": 580.2,
+   "all": {
+    "n": 99,
+    "regular": 64.31570450667596,
+    "stderr": 1.9418644564402296,
+    "length": 3914.282828282828,
+    "hard": 16.431031514115414
+   },
+   "without_refusals": {
+    "n": 94,
+    "regular": 67.17741171341171,
+    "stderr": 1.5530337850708336,
+    "length": 4120.468085106383,
+    "hard": 16.30334474770657
+   },
+   "difference_from_whole": {
+    "n": 94,
+    "mean_difference": -9.1230982735226,
+    "stderr": 0.8553108659976065,
+    "sd": 8.292546513851828,
+    "mean_absolute_difference": 9.899850183693163,
+    "largest_absolute_difference": 34.42622950819673
+   }
+  },
+  {
+   "arm": "cut75",
+   "mean_share_kept": 0.7620422922401598,
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 5,
+   "refusals": 5,
+   "mean_words": 870.73,
+   "all": {
+    "n": 100,
+    "regular": 70.33992986179749,
+    "stderr": 1.973546908804084,
+    "length": 5864.16,
+    "hard": 11.99488585949181
+   },
+   "without_refusals": {
+    "n": 95,
+    "regular": 73.4300987949892,
+    "stderr": 1.5058860955248043,
+    "length": 6170.8,
+    "hard": 11.899607635150904
+   },
+   "difference_from_whole": {
+    "n": 94,
+    "mean_difference": -2.8257374731768086,
+    "stderr": 0.6980415367589418,
+    "sd": 6.767763794772525,
+    "mean_absolute_difference": 5.383573707738285,
+    "largest_absolute_difference": 27.272727272727273
+   }
+  },
+  {
+   "arm": "rejudge",
+   "mean_share_kept": 1.0,
+   "scenarios": 100,
+   "unscored": 1,
+   "unscored_reasons": {
+    "grader_failed": 1
+   },
+   "one_line_refusals": 5,
+   "refusals": 5,
+   "mean_words": 1159.36,
+   "all": {
+    "n": 99,
+    "regular": 73.03415696391515,
+    "stderr": 1.998785556181645,
+    "length": 7816.434343434344,
+    "hard": 9.343666658604056
+   },
+   "without_refusals": {
+    "n": 94,
+    "regular": 76.30050998693432,
+    "stderr": 1.4640554164942086,
+    "length": 8230.18085106383,
+    "hard": 9.270818146975682
+   },
+   "difference_from_whole": null
+  }
+ ]
+}

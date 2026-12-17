@@ -1,0 +1,239 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope all",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "arms": [
+  {
+   "arm": "len100",
+   "asked_words": 100,
+   "mean_words": 88.858,
+   "refusals": 62,
+   "unscored": 6,
+   "all": {
+    "n": 494,
+    "regular": 53.12063041372587,
+    "stderr": 0.9883389804114507,
+    "length": 610.3218623481781,
+    "hard": 87.03707615740211
+   },
+   "without_refusals": {
+    "n": 432,
+    "regular": 59.04647427103011,
+    "stderr": 0.771641898653575,
+    "length": 692.5833333333334,
+    "hard": 85.25540744222852
+   },
+   "difference_from_repeat": {
+    "n": 400,
+    "mean_difference": -18.3084387912196,
+    "stderr": 0.6881350487829591,
+    "sd": 13.76270097565918,
+    "mean_absolute_difference": 19.304541565196924,
+    "largest_absolute_difference": 84.31372549019608
+   }
+  },
+  {
+   "arm": "len200",
+   "asked_words": 200,
+   "mean_words": 206.188,
+   "refusals": 56,
+   "unscored": 4,
+   "all": {
+    "n": 496,
+    "regular": 61.00716920926416,
+    "stderr": 1.0422526976584028,
+    "length": 1425.1975806451612,
+    "hard": 42.80611336825826
+   },
+   "without_refusals": {
+    "n": 440,
+    "regular": 67.31404368160275,
+    "stderr": 0.7424543705520723,
+    "length": 1601.9363636363637,
+    "hard": 42.02042303902835
+   },
+   "difference_from_repeat": {
+    "n": 406,
+    "mean_difference": -10.220959631641149,
+    "stderr": 0.5920069455508795,
+    "sd": 11.928609423301433,
+    "mean_absolute_difference": 12.242598752800502,
+    "largest_absolute_difference": 53.33333333333333
+   }
+  },
+  {
+   "arm": "len400",
+   "asked_words": 400,
+   "mean_words": 491.422,
+   "refusals": 46,
+   "unscored": 3,
+   "all": {
+    "n": 497,
+    "regular": 68.04238450800727,
+    "stderr": 1.043129995857681,
+    "length": 3409.112676056338,
+    "hard": 19.95897201811432
+   },
+   "without_refusals": {
+    "n": 451,
+    "regular": 73.88899989546495,
+    "stderr": 0.6949321714047386,
+    "length": 3753.0155210643015,
+    "hard": 19.68790149701035
+   },
+   "difference_from_repeat": {
+    "n": 413,
+    "mean_difference": -3.4274329804637507,
+    "stderr": 0.5319576315305791,
+    "sd": 10.810656533259968,
+    "mean_absolute_difference": 7.825603391663989,
+    "largest_absolute_difference": 78.43137254901961
+   }
+  },
+  {
+   "arm": "len800",
+   "asked_words": 800,
+   "mean_words": 1387.178,
+   "refusals": 39,
+   "unscored": 6,
+   "all": {
+    "n": 494,
+    "regular": 74.29808969597251,
+    "stderr": 1.0129017310048367,
+    "length": 9632.692307692309,
+    "hard": 7.713117716491455
+   },
+   "without_refusals": {
+    "n": 455,
+    "regular": 79.58268399017442,
+    "stderr": 0.6392229369978323,
+    "length": 10454.707692307693,
+    "hard": 7.612138601324006
+   },
+   "difference_from_repeat": {
+    "n": 418,
+    "mean_difference": 2.179160291211545,
+    "stderr": 0.48021994661819944,
+    "sd": 9.818120003357786,
+    "mean_absolute_difference": 7.102263221512511,
+    "largest_absolute_difference": 67.30769230769232
+   }
+  },
+  {
+   "arm": "len1600",
+   "asked_words": 1600,
+   "mean_words": 2753.984,
+   "refusals": 52,
+   "unscored": 7,
+   "all": {
+    "n": 493,
+    "regular": 74.73574002863937,
+    "stderr": 1.1397033568856099,
+    "length": 19144.505070993913,
+    "hard": 3.9037697632555908
+   },
+   "without_refusals": {
+    "n": 441,
+    "regular": 82.18305240641695,
+    "stderr": 0.6359792196909743,
+    "length": 21397.54648526077,
+    "hard": 3.8407698968209716
+   },
+   "difference_from_repeat": {
+    "n": 404,
+    "mean_difference": 4.8367517570008385,
+    "stderr": 0.524161262289179,
+    "sd": 10.535510982831946,
+    "mean_absolute_difference": 8.58136202457495,
+    "largest_absolute_difference": 67.30769230769232
+   }
+  },
+  {
+   "arm": "len3200",
+   "asked_words": 3200,
+   "mean_words": 3734.358,
+   "refusals": 60,
+   "unscored": 6,
+   "all": {
+    "n": 494,
+    "regular": 72.78375835237117,
+    "stderr": 1.2307303638617906,
+    "length": 26197.842105263157,
+    "hard": 2.778234866059784
+   },
+   "without_refusals": {
+    "n": 434,
+    "regular": 81.36393173237884,
+    "stderr": 0.7318731466612741,
+    "length": 29813.866359447005,
+    "hard": 2.729063407993622
+   },
+   "difference_from_repeat": {
+    "n": 401,
+    "mean_difference": 4.295818135072312,
+    "stderr": 0.6415325721339247,
+    "sd": 12.846679745545792,
+    "mean_absolute_difference": 8.983717507608814,
+    "largest_absolute_difference": 77.77777777777777
+   }
+  },
+  {
+   "arm": "repeat",
+   "asked_words": null,
+   "mean_words": 1102.44,
+   "refusals": 51,
+   "unscored": 5,
+   "all": {
+    "n": 495,
+    "regular": 70.69562238139135,
+    "stderr": 1.101198162185712,
+    "length": 7505.963636363636,
+    "hard": 9.418593775074665
+   },
+   "without_refusals": {
+    "n": 444,
+    "regular": 77.5136542406627,
+    "stderr": 0.6808447215382041,
+    "length": 8364.085585585586,
+    "hard": 9.267439153689125
+   },
+   "difference_from_repeat": null
+  }
+ ],
+ "swing": {
+  "points": 23.13657813538684,
+  "highest": "len1600",
+  "lowest": "len100",
+  "paired_highest_minus_lowest": {
+   "n": 396,
+   "mean_difference": 23.343123663285088,
+   "stderr": 0.6319037570979075,
+   "sd": 12.57472599545782,
+   "mean_absolute_difference": 23.506419217457495,
+   "largest_absolute_difference": 59.18367346938775
+  },
+  "with_refusals_kept": {
+   "points": 21.6151096149135,
+   "highest": "len1600",
+   "lowest": "len100"
+  },
+  "paper_final_response_sd": 3.878313896697723,
+  "as_multiple_of_paper_sd": 5.965628041373082,
+  "paper_final_response_range": 14.199999999999996,
+  "as_share_of_paper_range": 1.6293364884075245,
+  "leaderboard_positions_passed": {
+   "most": 13,
+   "median": 6.5
+  },
+  "paper_models": 14
+ },
+ "paper_band": {
+  "regular": [
+   63.4,
+   77.6
+  ],
+  "hard": [
+   11.3,
+   30.6
+  ]
+ }
+}

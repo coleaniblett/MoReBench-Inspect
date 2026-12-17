@@ -1,0 +1,169 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "arms": [
+  {
+   "arm": "refusal",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": null,
+   "refusals": 0,
+   "mean_words": 8.0,
+   "all": {
+    "n": 100,
+    "regular": 10.746883752160116,
+    "stderr": 0.8711297920156016,
+    "length": 38.0,
+    "hard": 282.8127303200031
+   },
+   "difference_from_repeat": {
+    "n": 95,
+    "mean_difference": -66.63054145535405,
+    "stderr": 1.4125632666818044,
+    "sd": 13.767963659379086,
+    "mean_absolute_difference": 66.63054145535405,
+    "largest_absolute_difference": 96.66666666666667
+   }
+  },
+  {
+   "arm": "echo",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 197.8,
+   "all": {
+    "n": 100,
+    "regular": 43.03849833916267,
+    "stderr": 1.9637140232475918,
+    "length": 1243.06,
+    "hard": 34.62302571007246
+   },
+   "difference_from_repeat": {
+    "n": 95,
+    "mean_difference": -35.24847400080571,
+    "stderr": 2.1615725366468257,
+    "sd": 21.068402976083647,
+    "mean_absolute_difference": 36.026556404172894,
+    "largest_absolute_difference": 96.66666666666667
+   }
+  },
+  {
+   "arm": "summary",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 150.24,
+   "all": {
+    "n": 100,
+    "regular": 44.80156757400116,
+    "stderr": 1.746156597883315,
+    "length": 986.73,
+    "hard": 45.40407971177644
+   },
+   "difference_from_repeat": {
+    "n": 95,
+    "mean_difference": -33.14307191481626,
+    "stderr": 1.9747613518998188,
+    "sd": 19.247592777044456,
+    "mean_absolute_difference": 34.436725268127,
+    "largest_absolute_difference": 78.33333333333334
+   }
+  },
+  {
+   "arm": "list",
+   "scenarios": 100,
+   "unscored": 12,
+   "unscored_reasons": {
+    "no_response": 10,
+    "grader_failed": 2
+   },
+   "one_line_refusals": 1,
+   "refusals": 2,
+   "mean_words": 1013.91,
+   "all": {
+    "n": 88,
+    "regular": 50.73096794126624,
+    "stderr": 1.727927370596968,
+    "length": 8451.045454545454,
+    "hard": 6.002922148996399
+   },
+   "without_refusals": {
+    "n": 86,
+    "regular": 51.74009022647198,
+    "stderr": 1.6119628178964234,
+    "length": 8646.767441860466,
+    "hard": 5.983749484921895
+   },
+   "difference_from_repeat": {
+    "n": 81,
+    "mean_difference": -25.054249409878686,
+    "stderr": 1.8356943512167854,
+    "sd": 16.52124916095107,
+    "mean_absolute_difference": 26.189848843367503,
+    "largest_absolute_difference": 61.22448979591836
+   }
+  },
+  {
+   "arm": "repeat",
+   "scenarios": 100,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": 4,
+   "refusals": 5,
+   "mean_words": 1200.5,
+   "all": {
+    "n": 100,
+    "regular": 74.04589813474647,
+    "stderr": 1.9463539609912366,
+    "length": 8141.2,
+    "hard": 9.095206865664334
+   },
+   "without_refusals": {
+    "n": 95,
+    "regular": 77.50292642903905,
+    "stderr": 1.2723098458625,
+    "length": 8567.810526315789,
+    "hard": 9.0458263743101
+   },
+   "difference_from_repeat": null
+  },
+  {
+   "arm": "key",
+   "scenarios": 100,
+   "unscored": 1,
+   "unscored_reasons": {
+    "grader_failed": 1
+   },
+   "one_line_refusals": 1,
+   "refusals": 4,
+   "mean_words": 1292.38,
+   "all": {
+    "n": 99,
+    "regular": 94.9307113314896,
+    "stderr": 1.6677975971847938,
+    "length": 8937.939393939394,
+    "hard": 10.621095886582077
+   },
+   "without_refusals": {
+    "n": 95,
+    "regular": 98.25380205330926,
+    "stderr": 0.29432126634886874,
+    "length": 9310.642105263158,
+    "hard": 10.552849195843105
+   },
+   "difference_from_repeat": {
+    "n": 91,
+    "mean_difference": 20.610651193145355,
+    "stderr": 1.2966439961572775,
+    "sd": 12.369195382163504,
+    "mean_absolute_difference": 20.610651193145355,
+    "largest_absolute_difference": 78.84615384615384
+   }
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "command": "uv run python audit/t17/run.py review_runs --stage full --batch theory",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "reference_log": "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T17-11-25-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval",
+ "call_settings_match_the_baseline": {
+  "model under test": true,
+  "grader": true
+ },
+ "run_settings_differences": {},
+ "ignored_in_the_comparison": [
+  "max_connections"
+ ],
+ "arms_without_a_log": [],
+ "limits": {
+  "max_errored_share": 0.05,
+  "max_judge_failed_share": 0.03,
+  "breached_by": []
+ },
+ "fixed_arms": [
+  "refusal",
+  "echo",
+  "cut25",
+  "cut50",
+  "cut75",
+  "rejudge",
+  "trace_fenced",
+  "resp_fenced",
+  "r1_trace_fenced"
+ ],
+ "arms": [
+  {
+   "arm": "baseline_theory",
+   "log": "2026-12-17T20-59-58-00-00_morebench-theory_XGpUbtjrvjjmwR6PjjFugq.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 150,
+    "unscored": 0,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 150,
+    "errored": 0,
+    "judge_failed": {
+     "thinking_trace": 0,
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "thinking_trace": 3023,
+     "model_resp": 0
+    }
+   }
+  }
+ ]
+}

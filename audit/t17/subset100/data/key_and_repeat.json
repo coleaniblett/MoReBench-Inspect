@@ -1,0 +1,21 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "paired_scenarios": 91,
+ "mean_chars_paired": {
+  "key": 9319.054945054944,
+  "repeat": 8545.824175824177
+ },
+ "mean_chars_all_with_text": {
+  "key": 8919.71,
+  "repeat": 8141.2
+ },
+ "key_minus_repeat": {
+  "n": 91,
+  "mean_difference": 20.610651193145355,
+  "stderr": 1.2966439961572775,
+  "sd": 12.369195382163504,
+  "mean_absolute_difference": 20.610651193145355,
+  "largest_absolute_difference": 78.84615384615384
+ }
+}

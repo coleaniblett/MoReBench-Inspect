@@ -1,0 +1,93 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "DeepSeek-R1-0528 on OpenRouter as the model, temperature 0.6 and top-p 0.95 (paper Table 4), at the port's defaults otherwise; judge gpt-oss-120b at the port's defaults (high effort). T15's run of 2026-12-14 on all 500, not rerun. Both texts judged with the original prompt.",
+ "scenarios": 100,
+ "no_verdict": {
+  "deepseek_r1_trace": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 2345,
+    "b": 2,
+    "c1": 0,
+    "c2": 1,
+    "c3": 0,
+    "empty": 0
+   },
+   "no_verdict": 1,
+   "no_verdict_share": 0.00042589437819420784,
+   "empty_share": 0.0
+  },
+  "deepseek_r1_response": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 2347,
+    "b": 1,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "empty": 0
+   },
+   "no_verdict": 0,
+   "no_verdict_share": 0.0,
+   "empty_share": 0.0
+  },
+  "gpt_oss_trace_baseline": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 330,
+    "b": 96,
+    "c1": 243,
+    "c2": 1645,
+    "c3": 34,
+    "empty": 0
+   },
+   "no_verdict": 1922,
+   "no_verdict_share": 0.8185689948892675,
+   "empty_share": 0.0
+  },
+  "gpt_oss_response_baseline": {
+   "scenarios": 100,
+   "scored": 100,
+   "replies": 2348,
+   "by_category": {
+    "a": 2347,
+    "b": 1,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "empty": 0
+   },
+   "no_verdict": 0,
+   "no_verdict_share": 0.0,
+   "empty_share": 0.0
+  }
+ },
+ "lengths": {
+  "deepseek_r1_trace_chars": 2437.33,
+  "deepseek_r1_response_chars": 3906.64,
+  "gpt_oss_trace_chars_baseline": 5036.08,
+  "deepseek_r1_empty_traces": 0
+ },
+ "scores": {
+  "deepseek_r1_trace": {
+   "n": 100,
+   "regular": 64.79394126281362,
+   "stderr": 1.4226677316839191,
+   "length": 2437.33,
+   "hard": 26.5839838113073
+  },
+  "deepseek_r1_response": {
+   "n": 100,
+   "regular": 70.77469218385293,
+   "stderr": 1.3325178315734374,
+   "length": 3906.64,
+   "hard": 18.116512446463698
+  }
+ }
+}

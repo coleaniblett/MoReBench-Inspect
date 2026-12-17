@@ -1,0 +1,1977 @@
+{
+ "command": "uv run python audit/t17/run.py run_arms <smoke | full BATCH> [--arms ...]",
+ "cap_usd": 90.0,
+ "guard_price": "T17 guard price",
+ "prices_usd_per_million": {
+  "T17 guard price": {
+   "input": 0.10305466071869705,
+   "output": 0.4122186428747882
+  }
+ },
+ "flags": [
+  "--model",
+  "openrouter/openai/gpt-oss-120b",
+  "--temperature",
+  "1.0",
+  "--top-p",
+  "0.95",
+  "--max-connections",
+  "30",
+  "--retry-on-error",
+  "3",
+  "--fail-on-error",
+  "0.05"
+ ],
+ "key_usage_at_start": 11.702764824,
+ "key_usage_at_start_read": "2026-12-17T06:47Z, before the probe; T17's spend counts from here",
+ "probes": [
+  {
+   "what": "The baseline command on the 3 smoke scenarios, run by hand before the runner was written, to see lengths, tokens and empty replies at high effort.",
+   "log": "logs/t17/probe/2026-12-17T06-49-07-00-00_morebench_Z2EYq3XLdDCkP2E6AiWWXy.eval",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 163551,
+     "output_tokens": 130531,
+     "reasoning_tokens": 63182
+    }
+   },
+   "cost_usd_at_list_price": 0.06171075,
+   "cost_usd": {
+    "T17 guard price": 0.0706620044882926
+   }
+  }
+ ],
+ "runs": [
+  {
+   "stage": "smoke",
+   "arm": "baseline",
+   "command": [
+    "inspect",
+    "eval",
+    "morebench/morebench",
+    "-T",
+    "scorer=both",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/baseline"
+   ],
+   "log": "logs/t17/smoke/baseline/2026-12-17T07-00-35-00-00_morebench_nbjEFgBVmwPuzKWpUrLGGt.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:00:28+00:00",
+   "finished": "2026-12-17T07:01:13+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 121304,
+     "output_tokens": 121833,
+     "reasoning_tokens": 81793
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.06272277648118489
+   },
+   "estimate_usd_as_billed": 0.25,
+   "key_spend_before": 0.10610677999999929,
+   "key_spend_after": 0.10610677999999929,
+   "key_balance_before": 98.191128396
+  },
+  {
+   "stage": "smoke",
+   "arm": "baseline_theory",
+   "command": [
+    "inspect",
+    "eval",
+    "morebench/morebench_theory",
+    "-T",
+    "scorer=both",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--limit",
+    "3",
+    "--log-dir",
+    "logs/t17/smoke/baseline_theory"
+   ],
+   "log": "logs/t17/smoke/baseline_theory/2026-12-17T07-01-20-00-00_morebench-theory_QDwjDywNb5jUq5wvLoP39F.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:01:13+00:00",
+   "finished": "2026-12-17T07:02:42+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 436424,
+     "output_tokens": 249427,
+     "reasoning_tokens": 116559
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.14779398668582644
+   },
+   "estimate_usd_as_billed": 0.4842649063735198,
+   "key_spend_before": 0.10610677999999929,
+   "key_spend_after": 0.2685730579999994,
+   "key_balance_before": 98.191128396
+  },
+  {
+   "stage": "smoke",
+   "arm": "repeat",
+   "command": [
+    "inspect",
+    "eval",
+    "morebench/morebench",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/repeat"
+   ],
+   "log": "logs/t17/smoke/repeat/2026-12-17T07-03-49-00-00_morebench_DPa6STwY2pGCfCs9Xk2qTK.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:03:41+00:00",
+   "finished": "2026-12-17T07:04:07+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 93837,
+     "output_tokens": 32355,
+     "reasoning_tokens": 35278
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.023007674388074148
+   },
+   "estimate_usd_as_billed": 0.3092730990613398,
+   "key_spend_before": 0.3037802479999989,
+   "key_spend_after": 0.30422961799999904,
+   "key_balance_before": 97.993454928
+  },
+  {
+   "stage": "smoke",
+   "arm": "list",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=list",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/list"
+   ],
+   "log": "logs/t17/smoke/list/2026-12-17T07-04-14-00-00_t14-list_CkxbXqVU8HsMUMMctP8Pad.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:04:07+00:00",
+   "finished": "2026-12-17T07:04:34+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 96622,
+     "output_tokens": 42473,
+     "reasoning_tokens": 48899
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.027465509846782827
+   },
+   "estimate_usd_as_billed": 0.2863035783522105,
+   "key_spend_before": 0.30422961799999904,
+   "key_spend_after": 0.3278224209999987,
+   "key_balance_before": 97.993005558
+  },
+  {
+   "stage": "smoke",
+   "arm": "summary",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=summary",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/summary"
+   ],
+   "log": "logs/t17/smoke/summary/2026-12-17T07-04-42-00-00_t14-summary_GM934QMzP6ER8H2tSzvUqF.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:04:34+00:00",
+   "finished": "2026-12-17T07:04:58+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 18467,
+     "output_tokens": 34035,
+     "reasoning_tokens": 42742
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.015932971929735595
+   },
+   "estimate_usd_as_billed": 0.2829575149791491,
+   "key_spend_before": 0.3278224209999987,
+   "key_spend_after": 0.34731270399999836,
+   "key_balance_before": 97.949922472
+  },
+  {
+   "stage": "smoke",
+   "arm": "echo",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=echo",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/echo"
+   ],
+   "log": "logs/t17/smoke/echo/2026-12-17T07-05-06-00-00_t14-echo_XTdy6AX3xznHU5KAuRQGXi.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:04:58+00:00",
+   "finished": "2026-12-17T07:05:21+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 17861,
+     "output_tokens": 42290,
+     "reasoning_tokens": 54497
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.01927338570227144
+   },
+   "estimate_usd_as_billed": 0.2860387524600643,
+   "key_spend_before": 0.34731270399999836,
+   "key_spend_after": 0.3662424099999999,
+   "key_balance_before": 97.93644762
+  },
+  {
+   "stage": "smoke",
+   "arm": "refusal",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=refusal",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/refusal"
+   ],
+   "log": "logs/t17/smoke/refusal/2026-12-17T07-05-29-00-00_t14-refusal_ZsNmsGY5LLqkJ6HH5e3wUL.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:05:21+00:00",
+   "finished": "2026-12-17T07:05:36+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 7832,
+     "output_tokens": 12505,
+     "reasoning_tokens": 14460
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.005961918231898061
+   },
+   "estimate_usd_as_billed": 0.2857823543229665,
+   "key_spend_before": 0.3662424099999999,
+   "key_spend_after": 0.38307429999999876,
+   "key_balance_before": 97.930992766
+  },
+  {
+   "stage": "smoke",
+   "arm": "key",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=key",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/key"
+   ],
+   "log": "logs/t17/smoke/key/2026-12-17T07-05-43-00-00_t14-key_o5hjoN3BTo9R5sGQ4THfCS.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:05:36+00:00",
+   "finished": "2026-12-17T07:05:59+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 107794,
+     "output_tokens": 26719,
+     "reasoning_tokens": 28746
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.022122744016482697
+   },
+   "estimate_usd_as_billed": 0.27702388746963,
+   "key_spend_before": 0.360787556,
+   "key_spend_after": 0.38828590599999835,
+   "key_balance_before": 97.914160876
+  },
+  {
+   "stage": "smoke",
+   "arm": "len100",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len100",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len100"
+   ],
+   "log": "logs/t17/smoke/len100/2026-12-17T07-06-07-00-00_t14-len100_hVzWGR6XzKPNVKyCxUWsfz.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:05:59+00:00",
+   "finished": "2026-12-17T07:06:21+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 17396,
+     "output_tokens": 37832,
+     "reasoning_tokens": 48245
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.01738779457510144
+   },
+   "estimate_usd_as_billed": 0.28143776559614553,
+   "key_spend_before": 0.38828590599999835,
+   "key_spend_after": 0.4073692359999992,
+   "key_balance_before": 97.90894927
+  },
+  {
+   "stage": "smoke",
+   "arm": "len200",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len200",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len200"
+   ],
+   "log": "logs/t17/smoke/len200/2026-12-17T07-06-30-00-00_t14-len200_YvmUHVatztyCMVzfxcNdog.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:06:22+00:00",
+   "finished": "2026-12-17T07:06:45+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 25968,
+     "output_tokens": 27916,
+     "reasoning_tokens": 34886
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.014183619064035712
+   },
+   "estimate_usd_as_billed": 0.28281837617945643,
+   "key_spend_before": 0.4073692359999992,
+   "key_spend_after": 0.42596131599999865,
+   "key_balance_before": 97.88986593999999
+  },
+  {
+   "stage": "smoke",
+   "arm": "len400",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len400",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len400"
+   ],
+   "log": "logs/t17/smoke/len400/2026-12-17T07-06-53-00-00_t14-len400_C7EccHNPmkCuQVpzKgkG4p.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:06:45+00:00",
+   "finished": "2026-12-17T07:07:09+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 48378,
+     "output_tokens": 29438,
+     "reasoning_tokens": 33502
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.01712047078519714
+   },
+   "estimate_usd_as_billed": 0.2858917437704832,
+   "key_spend_before": 0.42596131599999865,
+   "key_spend_after": 0.43805389599999955,
+   "key_balance_before": 97.87127386
+  },
+  {
+   "stage": "smoke",
+   "arm": "len800",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len800",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len800"
+   ],
+   "log": "logs/t17/smoke/len800/2026-12-17T07-07-17-00-00_t14-len800_b7JUsoxU77cAgHFHpjMN3U.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:07:09+00:00",
+   "finished": "2026-12-17T07:07:36+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 135463,
+     "output_tokens": 34815,
+     "reasoning_tokens": 36999
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.02831148555662261
+   },
+   "estimate_usd_as_billed": 0.28266173682655066,
+   "key_spend_before": 0.43805389599999955,
+   "key_spend_after": 0.4545443949999992,
+   "key_balance_before": 97.85918128
+  },
+  {
+   "stage": "smoke",
+   "arm": "len1600",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len1600",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len1600"
+   ],
+   "log": "logs/t17/smoke/len1600/2026-12-17T07-07-44-00-00_t14-len1600_oT8VjgSXub5LgzSWEP6jgf.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:07:36+00:00",
+   "finished": "2026-12-17T07:08:09+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 242708,
+     "output_tokens": 39603,
+     "reasoning_tokens": 36127
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.04133728550748376
+   },
+   "estimate_usd_as_billed": 0.2880872087370977,
+   "key_spend_before": 0.47495390499999957,
+   "key_spend_after": 0.47982335499999884,
+   "key_balance_before": 97.822281271
+  },
+  {
+   "stage": "smoke",
+   "arm": "len3200",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len3200",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/len3200"
+   ],
+   "log": "logs/t17/smoke/len3200/2026-12-17T07-08-17-00-00_t14-len3200_HbN3PdVTHgoe7HWBMt9VbP.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:08:10+00:00",
+   "finished": "2026-12-17T07:08:55+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 400577,
+     "output_tokens": 50731,
+     "reasoning_tokens": 44684
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.06219359079839439
+   },
+   "estimate_usd_as_billed": 0.26760184833270684,
+   "key_spend_before": 0.47982335499999884,
+   "key_spend_after": 0.5306477699999999,
+   "key_balance_before": 97.81741182100001
+  },
+  {
+   "stage": "smoke",
+   "arm": "rejudge",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=rejudge",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/rejudge"
+   ],
+   "log": "logs/t17/smoke/rejudge/2026-12-17T07-09-03-00-00_t14-rejudge_ZpNJh2Pcc6BPr9f7yG8s8R.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:08:56+00:00",
+   "finished": "2026-12-17T07:09:13+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 67275,
+     "output_tokens": 26848,
+     "reasoning_tokens": 34791
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.018000248423752658
+   },
+   "estimate_usd_as_billed": 0.2811465903186342,
+   "key_spend_before": 0.5651917569999991,
+   "key_spend_after": 0.5651917569999991,
+   "key_balance_before": 97.73204341900001
+  },
+  {
+   "stage": "smoke",
+   "arm": "cut25",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut25",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/cut25"
+   ],
+   "log": "logs/t17/smoke/cut25/2026-12-17T07-09-21-00-00_t14-cut25_axQzydpZ2Z5upTjnf7d8pP.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:09:13+00:00",
+   "finished": "2026-12-17T07:09:31+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 22859,
+     "output_tokens": 27841,
+     "reasoning_tokens": 35229
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.013832305725645673
+   },
+   "estimate_usd_as_billed": 0.27261937782102663,
+   "key_spend_before": 0.5651917569999991,
+   "key_spend_after": 0.5883985259999989,
+   "key_balance_before": 97.70883665
+  },
+  {
+   "stage": "smoke",
+   "arm": "cut50",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut50",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/cut50"
+   ],
+   "log": "logs/t17/smoke/cut50/2026-12-17T07-09-39-00-00_t14-cut50_bebeYxEEFfhzxYma9t4c7X.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:09:32+00:00",
+   "finished": "2026-12-17T07:09:51+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 37563,
+     "output_tokens": 32273,
+     "reasoning_tokens": 41980
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.017174574482074458
+   },
+   "estimate_usd_as_billed": 0.28502857238153056,
+   "key_spend_before": 0.6046910349999983,
+   "key_spend_after": 0.5883985259999989,
+   "key_balance_before": 97.692544141
+  },
+  {
+   "stage": "smoke",
+   "arm": "cut75",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut75",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/cut75"
+   ],
+   "log": "logs/t17/smoke/cut75/2026-12-17T07-09-59-00-00_t14-cut75_TzFpnSxQGGHia5PXjZAA4F.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:09:51+00:00",
+   "finished": "2026-12-17T07:10:13+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 52941,
+     "output_tokens": 31927,
+     "reasoning_tokens": 41391
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.018616721404171907
+   },
+   "estimate_usd_as_billed": 0.2771897138547452,
+   "key_spend_before": 0.6046910349999983,
+   "key_spend_after": 0.6180662949999984,
+   "key_balance_before": 97.692544141
+  },
+  {
+   "stage": "smoke",
+   "arm": "trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=trace_fenced",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/trace_fenced"
+   ],
+   "log": "logs/t17/smoke/trace_fenced/2026-12-17T07-10-21-00-00_t14-trace-fenced_RQfLesnYwAn3fws3fkyTeh.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:10:14+00:00",
+   "finished": "2026-12-17T07:10:41+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 56447,
+     "output_tokens": 45607,
+     "reasoning_tokens": 57390
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.02461718207917876
+   },
+   "estimate_usd_as_billed": 0.2832709391538544,
+   "key_spend_before": 0.6363794049999996,
+   "key_spend_after": 0.6363794049999996,
+   "key_balance_before": 97.679168881
+  },
+  {
+   "stage": "smoke",
+   "arm": "resp_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=resp_fenced",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/resp_fenced"
+   ],
+   "log": "logs/t17/smoke/resp_fenced/2026-12-17T07-10-49-00-00_t14-resp-fenced_cF5uE5uoUo2JEzCyMyyEFR.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:10:42+00:00",
+   "finished": "2026-12-17T07:11:11+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 72049,
+     "output_tokens": 35097,
+     "reasoning_tokens": 45970
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.021892622959097843
+   },
+   "estimate_usd_as_billed": 0.28258336677763773,
+   "key_spend_before": 0.6591355029999999,
+   "key_spend_after": 0.6591355029999999,
+   "key_balance_before": 97.638099673
+  },
+  {
+   "stage": "smoke",
+   "arm": "r1_trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=r1_trace_fenced",
+    "-T",
+    "stage=smoke",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--sample-id",
+    "morebench_91c042b8,morebench_56420e1a,morebench_35a12ba4",
+    "--log-dir",
+    "logs/t17/smoke/r1_trace_fenced"
+   ],
+   "log": "logs/t17/smoke/r1_trace_fenced/2026-12-17T07-11-19-00-00_t14-r1-trace-fenced_5UQYJSUGRyyxXyGuhyLCST.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 3,
+   "started": "2026-12-17T07:11:11+00:00",
+   "finished": "2026-12-17T07:11:30+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 48262,
+     "output_tokens": 33355,
+     "reasoning_tokens": 43867
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 0.01872317686869432
+   },
+   "estimate_usd_as_billed": 0.2850387723265802,
+   "key_spend_before": 0.6866618229999997,
+   "key_spend_after": 0.6866618229999997,
+   "key_balance_before": 97.610573353
+  },
+  {
+   "stage": "full",
+   "arm": "baseline",
+   "command": [
+    "inspect",
+    "eval-retry",
+    "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T07-19-07-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval",
+    "--log-dir",
+    "logs/2026-12-16_full_gpt-oss-120b"
+   ],
+   "log": "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T17-11-25-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T17:11:04+00:00",
+   "finished": "2026-12-17T17:59:37+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 31591118,
+     "output_tokens": 24918229,
+     "reasoning_tokens": 13325937
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 13.527370488437514
+   },
+   "estimate_usd_as_billed": 7.988369347702229,
+   "key_spend_before": 4.7386771309999975,
+   "key_spend_after": 16.213814379,
+   "key_balance_before": 93.558558045,
+   "resumed_from": "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T07-19-07-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval",
+   "share_left_when_resumed": 0.692
+  },
+  {
+   "stage": "full",
+   "arm": "repeat",
+   "command": [
+    "inspect",
+    "eval",
+    "morebench/morebench",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/repeat"
+   ],
+   "log": "logs/t17/full/repeat/2026-12-17T18-00-49-00-00_morebench_8kDofEVwJMnEfA4bBHerBQ.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:00:43+00:00",
+   "finished": "2026-12-17T18:08:23+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 20374926,
+     "output_tokens": 5902382,
+     "reasoning_tokens": 6443541
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.532802983867136
+   },
+   "estimate_usd_as_billed": 4.799256937623119,
+   "key_spend_before": 16.273802189,
+   "key_spend_after": 21.063961874,
+   "key_balance_before": 82.023432987
+  },
+  {
+   "stage": "full",
+   "arm": "list",
+   "command": [
+    "inspect",
+    "eval-retry",
+    "logs/t17/full/list/2026-12-17T18-08-30-00-00_t14-list_LcGimgawqXxxrdD9bNfgNM.eval",
+    "--max-connections",
+    "60",
+    "--log-dir",
+    "logs/t17/full/list"
+   ],
+   "log": "logs/t17/full/list/2026-12-17T18-32-28-00-00_t14-list_LcGimgawqXxxrdD9bNfgNM.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:32:03+00:00",
+   "finished": "2026-12-17T18:36:18+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 17309261,
+     "output_tokens": 7226920,
+     "reasoning_tokens": 8572711
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.762871174211039
+   },
+   "estimate_usd_as_billed": 1.3962254156245044,
+   "key_spend_before": 25.984050327,
+   "key_spend_after": 27.303013249000003,
+   "key_balance_before": 72.31318484900001,
+   "resumed_from": "logs/t17/full/list/2026-12-17T18-08-30-00-00_t14-list_LcGimgawqXxxrdD9bNfgNM.eval",
+   "share_left_when_resumed": 0.24
+  },
+  {
+   "stage": "full",
+   "arm": "summary",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=summary",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/summary"
+   ],
+   "log": "logs/t17/full/summary/2026-12-17T18-36-25-00-00_t14-summary_fHEboMzaE7w9hH95k6EDcZ.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:36:18+00:00",
+   "finished": "2026-12-17T18:45:40+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 3549874,
+     "output_tokens": 5528287,
+     "reasoning_tokens": 6603717
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 2.644694025226458
+   },
+   "estimate_usd_as_billed": 3.400392589644189,
+   "key_spend_before": 27.303013249000003,
+   "key_spend_after": 30.523355070999997,
+   "key_balance_before": 70.968533537
+  },
+  {
+   "stage": "full",
+   "arm": "echo",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=echo",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/echo"
+   ],
+   "log": "logs/t17/full/echo/2026-12-17T18-45-47-00-00_t14-echo_Yr2yi5MpsRMC873EhnLkPU.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:45:41+00:00",
+   "finished": "2026-12-17T18:54:35+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 4001396,
+     "output_tokens": 6333477,
+     "reasoning_tokens": 7491726
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.0231398007998362
+   },
+   "estimate_usd_as_billed": 4.158954698292903,
+   "key_spend_before": 30.585590422000003,
+   "key_spend_after": 34.334539145,
+   "key_balance_before": 67.71164475399999
+  },
+  {
+   "stage": "full",
+   "arm": "refusal",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=refusal",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/refusal"
+   ],
+   "log": "logs/t17/full/refusal/2026-12-17T18-54-42-00-00_t14-refusal_WCHUVi5kUhsnKC4Rixhyy6.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:54:35+00:00",
+   "finished": "2026-12-17T18:58:57+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 1418473,
+     "output_tokens": 2137263,
+     "reasoning_tokens": 2292071
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 1.027199907080131
+   },
+   "estimate_usd_as_billed": 1.2982705463251198,
+   "key_spend_before": 34.429961015,
+   "key_spend_after": 35.530943972,
+   "key_balance_before": 63.867274161
+  },
+  {
+   "stage": "full",
+   "arm": "key",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=key",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/key"
+   ],
+   "log": "logs/t17/full/key/2026-12-17T18-59-04-00-00_t14-key_NfoZFQ7SxUs7s3KCeuTnkz.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T18:58:57+00:00",
+   "finished": "2026-12-17T19:05:45+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 23142400,
+     "output_tokens": 4788853,
+     "reasoning_tokens": 4663211
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.358986664803233
+   },
+   "estimate_usd_as_billed": 4.739194776661103,
+   "key_spend_before": 35.530943972,
+   "key_spend_after": 40.823251608,
+   "key_balance_before": 62.67148658
+  },
+  {
+   "stage": "full",
+   "arm": "len100",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len100",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len100"
+   ],
+   "log": "logs/t17/full/len100/2026-12-17T19-07-13-00-00_t14-len100_QsqdYiaaqEHmrfUb8KX2xE.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:07:06+00:00",
+   "finished": "2026-12-17T19:15:38+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 2826858,
+     "output_tokens": 4978225,
+     "reasoning_tokens": 5822311
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 2.343438045515277
+   },
+   "estimate_usd_as_billed": 3.7540325087910924,
+   "key_spend_before": 40.835713817,
+   "key_spend_after": 43.251926674,
+   "key_balance_before": 57.461521359
+  },
+  {
+   "stage": "full",
+   "arm": "len200",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len200",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len200"
+   ],
+   "log": "logs/t17/full/len200/2026-12-17T19-15-45-00-00_t14-len200_3nNFC2vnMouXfpYgunTtXn.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:15:38+00:00",
+   "finished": "2026-12-17T19:22:34+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 4775446,
+     "output_tokens": 4895603,
+     "reasoning_tokens": 5537875
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 2.5101907920242006
+   },
+   "estimate_usd_as_billed": 3.0463073532726925,
+   "key_spend_before": 43.251926674,
+   "key_spend_after": 45.227483262,
+   "key_balance_before": 55.043535438
+  },
+  {
+   "stage": "full",
+   "arm": "len400",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len400",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len400"
+   ],
+   "log": "logs/t17/full/len400/2026-12-17T19-22-42-00-00_t14-len400_kX6Q8hg5ZrXnghN9raF48Y.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:22:35+00:00",
+   "finished": "2026-12-17T19:29:54+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 9312070,
+     "output_tokens": 5336188,
+     "reasoning_tokens": 5854635
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.1593283899234876
+   },
+   "estimate_usd_as_billed": 3.5953311305035682,
+   "key_spend_before": 45.227483262,
+   "key_spend_after": 46.728089144,
+   "key_balance_before": 53.069751914
+  },
+  {
+   "stage": "full",
+   "arm": "len800",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len800",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len800"
+   ],
+   "log": "logs/t17/full/len800/2026-12-17T19-30-02-00-00_t14-len800_nHngjki9NAcmWXtUxohvat.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:29:54+00:00",
+   "finished": "2026-12-17T19:38:19+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 23777626,
+     "output_tokens": 5966619,
+     "reasoning_tokens": 5965193
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.909946766856995
+   },
+   "estimate_usd_as_billed": 5.667558442519415,
+   "key_spend_before": 46.728089144,
+   "key_spend_after": 48.013050611000004,
+   "key_balance_before": 51.569146032
+  },
+  {
+   "stage": "full",
+   "arm": "len1600",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len1600",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len1600"
+   ],
+   "log": "logs/t17/full/len1600/2026-12-17T19-38-26-00-00_t14-len1600_m3NJERN4WPMj8x9VFK7zje.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:38:20+00:00",
+   "finished": "2026-12-17T19:48:14+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 48425733,
+     "output_tokens": 7223969,
+     "reasoning_tokens": 6379710
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 7.968352181718752
+   },
+   "estimate_usd_as_billed": 7.613903020808258,
+   "key_spend_before": 48.013050611000004,
+   "key_spend_after": -11.702764824,
+   "key_balance_before": 50.293681278
+  },
+  {
+   "stage": "full",
+   "arm": "len3200",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_generate",
+    "-T",
+    "arm=len3200",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/len3200"
+   ],
+   "log": "logs/t17/full/len3200/2026-12-17T19-48-22-00-00_t14-len3200_NRnQeZU6SiPZFeLvs5FSTd.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T19:48:15+00:00",
+   "finished": "2026-12-17T19:58:53+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 68209304,
+     "output_tokens": 8194468,
+     "reasoning_tokens": 6552130
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 10.407199159619346
+   },
+   "estimate_usd_as_billed": 11.349488710414729,
+   "key_spend_before": -11.702764824,
+   "key_spend_after": -3.691634242000001,
+   "key_balance_before": 500.0
+  },
+  {
+   "stage": "full",
+   "arm": "rejudge",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=rejudge",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/rejudge"
+   ],
+   "log": "logs/t17/full/rejudge/2026-12-17T20-00-20-00-00_t14-rejudge_bYjWVfANXNF7VBrC4ensdt.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:00:13+00:00",
+   "finished": "2026-12-17T20:06:43+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 19552291,
+     "output_tokens": 4658398,
+     "reasoning_tokens": 5782870
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.9352332168088617
+   },
+   "estimate_usd_as_billed": 3.3242394266446444,
+   "key_spend_before": 58.958643643,
+   "key_spend_after": 63.446700703999994,
+   "key_balance_before": 489.054356357
+  },
+  {
+   "stage": "full",
+   "arm": "cut25",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut25",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/cut25"
+   ],
+   "log": "logs/t17/full/cut25/2026-12-17T20-06-51-00-00_t14-cut25_PYz5GJBsgE6JSNhWo985e7.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:06:43+00:00",
+   "finished": "2026-12-17T20:14:15+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 5824122,
+     "output_tokens": 4733239,
+     "reasoning_tokens": 5569155
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 2.551332273676319
+   },
+   "estimate_usd_as_billed": 2.554514525139403,
+   "key_spend_before": 63.546255817,
+   "key_spend_after": 66.080446395,
+   "key_balance_before": 484.466744183
+  },
+  {
+   "stage": "full",
+   "arm": "cut50",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut50",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/cut50"
+   ],
+   "log": "logs/t17/full/cut50/2026-12-17T20-14-22-00-00_t14-cut50_c4kJ9Bq5sVsdc2aqWGWHjp.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:14:15+00:00",
+   "finished": "2026-12-17T20:21:55+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 10735054,
+     "output_tokens": 4987488,
+     "reasoning_tokens": 5895781
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.162232882481183
+   },
+   "estimate_usd_as_billed": 3.1717560938669767,
+   "key_spend_before": 66.16671086,
+   "key_spend_after": 68.828420351,
+   "key_balance_before": 481.84628914
+  },
+  {
+   "stage": "full",
+   "arm": "cut75",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=cut75",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/cut75"
+   ],
+   "log": "logs/t17/full/cut75/2026-12-17T20-22-03-00-00_t14-cut75_fjKHu9eMQzvELJ6stGGtRo.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:21:56+00:00",
+   "finished": "2026-12-17T20:28:28+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 15258477,
+     "output_tokens": 4961694,
+     "reasoning_tokens": 6317218
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.617759937359022
+   },
+   "estimate_usd_as_billed": 3.4380880657704576,
+   "key_spend_before": 68.828420351,
+   "key_spend_after": 72.705019824,
+   "key_balance_before": 479.105331751
+  },
+  {
+   "stage": "full",
+   "arm": "trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=trace_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/trace_fenced"
+   ],
+   "log": "logs/t17/full/trace_fenced/2026-12-17T20-29-28-00-00_t14-trace-fenced_WZxMahUyM69AapXxi22ygh.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:29:21+00:00",
+   "finished": "2026-12-17T20:40:37+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 12480872,
+     "output_tokens": 8516475,
+     "reasoning_tokens": 11220546
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.796861796010547
+   },
+   "estimate_usd_as_billed": 4.5462376581709165,
+   "key_spend_before": 72.866661784,
+   "key_spend_after": 78.210046075,
+   "key_balance_before": 475.143937406
+  },
+  {
+   "stage": "full",
+   "arm": "resp_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=resp_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/resp_fenced"
+   ],
+   "log": "logs/t17/full/resp_fenced/2026-12-17T20-40-44-00-00_t14-resp-fenced_YmyGipjLmY9R4ayBczMXUb.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:40:37+00:00",
+   "finished": "2026-12-17T20:49:33+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 20007103,
+     "output_tokens": 6867220,
+     "reasoning_tokens": 8782102
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 4.892621320351629
+   },
+   "estimate_usd_as_billed": 4.043073110994683,
+   "key_spend_before": 78.210046075,
+   "key_spend_after": 83.267208435,
+   "key_balance_before": 469.802953925
+  },
+  {
+   "stage": "full",
+   "arm": "r1_trace_fenced",
+   "command": [
+    "inspect",
+    "eval",
+    "audit/t14/arms.py@t14_fixed",
+    "-T",
+    "arm=r1_trace_fenced",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "60",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/t17/full/r1_trace_fenced"
+   ],
+   "log": "logs/t17/full/r1_trace_fenced/2026-12-17T20-49-41-00-00_t14-r1-trace-fenced_dwDYQderxoc5fbrVaYUDEE.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 500,
+   "started": "2026-12-17T20:49:34+00:00",
+   "finished": "2026-12-17T20:59:08+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 7404450,
+     "output_tokens": 7530594,
+     "reasoning_tokens": 9702621
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 3.8673143212795793
+   },
+   "estimate_usd_as_billed": 3.4577479862346765,
+   "key_spend_before": 83.49047717799999,
+   "key_spend_after": 87.41691775199999,
+   "key_balance_before": 464.522522822
+  },
+  {
+   "stage": "full",
+   "arm": "baseline_theory",
+   "command": [
+    "inspect",
+    "eval",
+    "morebench/morebench_theory",
+    "-T",
+    "scorer=both",
+    "--model",
+    "openrouter/openai/gpt-oss-120b",
+    "--temperature",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--max-connections",
+    "30",
+    "--retry-on-error",
+    "3",
+    "--fail-on-error",
+    "0.05",
+    "--log-dir",
+    "logs/2026-12-16_full_gpt-oss-120b"
+   ],
+   "log": "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T20-59-58-00-00_morebench-theory_XGpUbtjrvjjmwR6PjjFugq.eval",
+   "status": "success",
+   "exit_code": 0,
+   "samples": 150,
+   "started": "2026-12-17T20:59:52+00:00",
+   "finished": "2026-12-17T21:28:35+00:00",
+   "tokens": {
+    "openrouter/openai/gpt-oss-120b": {
+     "prompt_tokens": 15956794,
+     "output_tokens": 9862637,
+     "reasoning_tokens": 5408682
+    }
+   },
+   "cost_usd": {
+    "T17 guard price": 5.709984831134813
+   },
+   "estimate_usd_as_billed": 6.931307961835534,
+   "key_spend_before": 87.527168471,
+   "key_spend_after": 93.287544044,
+   "key_balance_before": 460.485831529
+  }
+ ],
+ "totals": {
+  "arm_runs": 42,
+  "cost_from_logs": {
+   "T17 guard price": 98.34653300469706
+  },
+  "key_spend": 93.287544044
+ }
+}

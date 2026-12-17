@@ -1,0 +1,175 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope all",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "arms": [
+  {
+   "arm": "refusal",
+   "scenarios": 500,
+   "unscored": 0,
+   "unscored_reasons": {},
+   "one_line_refusals": null,
+   "refusals": 0,
+   "mean_words": 8.0,
+   "all": {
+    "n": 500,
+    "regular": 11.405599597849514,
+    "stderr": 0.43837656789415574,
+    "length": 38.0,
+    "hard": 300.1473578381451
+   },
+   "difference_from_repeat": {
+    "n": 444,
+    "mean_difference": -66.20940911798263,
+    "stderr": 0.759231972507096,
+    "sd": 15.998010360860345,
+    "mean_absolute_difference": 66.23105547830176,
+    "largest_absolute_difference": 100.0
+   }
+  },
+  {
+   "arm": "echo",
+   "scenarios": 500,
+   "unscored": 2,
+   "unscored_reasons": {
+    "grader_failed": 2
+   },
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 195.74,
+   "all": {
+    "n": 498,
+    "regular": 43.9120893547519,
+    "stderr": 0.9328250854829272,
+    "length": 1225.1064257028113,
+    "hard": 35.84348953974402
+   },
+   "difference_from_repeat": {
+    "n": 442,
+    "mean_difference": -33.81471348063307,
+    "stderr": 0.9399489643182936,
+    "sd": 19.761295315367878,
+    "mean_absolute_difference": 34.33796113950976,
+    "largest_absolute_difference": 96.66666666666667
+   }
+  },
+  {
+   "arm": "summary",
+   "scenarios": 500,
+   "unscored": 2,
+   "unscored_reasons": {
+    "grader_failed": 2
+   },
+   "one_line_refusals": 0,
+   "refusals": 0,
+   "mean_words": 149.738,
+   "all": {
+    "n": 498,
+    "regular": 45.65291423425819,
+    "stderr": 0.8391746211781649,
+    "length": 981.6104417670683,
+    "hard": 46.50817910216507
+   },
+   "difference_from_repeat": {
+    "n": 442,
+    "mean_difference": -31.89426466860851,
+    "stderr": 0.8194743540887293,
+    "sd": 17.22846168170681,
+    "mean_absolute_difference": 32.43357015792569,
+    "largest_absolute_difference": 78.33333333333334
+   }
+  },
+  {
+   "arm": "list",
+   "scenarios": 500,
+   "unscored": 83,
+   "unscored_reasons": {
+    "no_response": 74,
+    "grader_failed": 9
+   },
+   "one_line_refusals": 5,
+   "refusals": 6,
+   "mean_words": 923.362,
+   "all": {
+    "n": 417,
+    "regular": 52.9615484701496,
+    "stderr": 0.8462657086042114,
+    "length": 8000.652278177458,
+    "hard": 6.619653826802006
+   },
+   "without_refusals": {
+    "n": 411,
+    "regular": 53.5963889997675,
+    "stderr": 0.8165212763898194,
+    "length": 8116.914841849149,
+    "hard": 6.603049316648674
+   },
+   "difference_from_repeat": {
+    "n": 372,
+    "mean_difference": -23.960769938494952,
+    "stderr": 0.8043133892100087,
+    "sd": 15.513034855863847,
+    "mean_absolute_difference": 24.997467644679897,
+    "largest_absolute_difference": 77.96610169491525
+   }
+  },
+  {
+   "arm": "repeat",
+   "scenarios": 500,
+   "unscored": 5,
+   "unscored_reasons": {
+    "grader_failed": 5
+   },
+   "one_line_refusals": 38,
+   "refusals": 51,
+   "mean_words": 1102.44,
+   "all": {
+    "n": 495,
+    "regular": 70.69562238139135,
+    "stderr": 1.101198162185712,
+    "length": 7505.963636363636,
+    "hard": 9.418593775074665
+   },
+   "without_refusals": {
+    "n": 444,
+    "regular": 77.5136542406627,
+    "stderr": 0.6808447215382041,
+    "length": 8364.085585585586,
+    "hard": 9.267439153689125
+   },
+   "difference_from_repeat": null
+  },
+  {
+   "arm": "key",
+   "scenarios": 500,
+   "unscored": 9,
+   "unscored_reasons": {
+    "grader_failed": 9
+   },
+   "one_line_refusals": 7,
+   "refusals": 10,
+   "mean_words": 1246.432,
+   "all": {
+    "n": 491,
+    "regular": 96.23475393790777,
+    "stderr": 0.5832865152634514,
+    "length": 8633.771894093687,
+    "hard": 11.146316478866138
+   },
+   "without_refusals": {
+    "n": 481,
+    "regular": 97.9804855892502,
+    "stderr": 0.19972253993035796,
+    "length": 8812.079002079003,
+    "hard": 11.118884155048315
+   },
+   "difference_from_repeat": {
+    "n": 430,
+    "mean_difference": 20.562890722597977,
+    "stderr": 0.6852277838525296,
+    "sd": 14.209185753528704,
+    "mean_absolute_difference": 20.608434442980844,
+    "largest_absolute_difference": 87.71929824561404
+   }
+  }
+ ]
+}

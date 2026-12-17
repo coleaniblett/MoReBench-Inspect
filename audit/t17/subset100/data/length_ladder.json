@@ -1,0 +1,239 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "arms": [
+  {
+   "arm": "len100",
+   "asked_words": 100,
+   "mean_words": 92.51,
+   "refusals": 9,
+   "unscored": 2,
+   "all": {
+    "n": 98,
+    "regular": 52.66768705838083,
+    "stderr": 2.016771770299645,
+    "length": 635.1530612244898,
+    "hard": 82.92125201576546
+   },
+   "without_refusals": {
+    "n": 89,
+    "regular": 56.89218120339541,
+    "stderr": 1.6219773050724946,
+    "length": 695.6179775280899,
+    "hard": 81.78653088519127
+   },
+   "difference_from_repeat": {
+    "n": 87,
+    "mean_difference": -20.22192796856287,
+    "stderr": 1.5282308685890817,
+    "sd": 14.254388591961527,
+    "mean_absolute_difference": 21.372796804160767,
+    "largest_absolute_difference": 56.45161290322581
+   }
+  },
+  {
+   "arm": "len200",
+   "asked_words": 200,
+   "mean_words": 220.15,
+   "refusals": 7,
+   "unscored": 2,
+   "all": {
+    "n": 98,
+    "regular": 62.772634886913444,
+    "stderr": 2.0261309209813008,
+    "length": 1516.6734693877552,
+    "hard": 41.38836483521615
+   },
+   "without_refusals": {
+    "n": 91,
+    "regular": 66.74726672429846,
+    "stderr": 1.4958982017877456,
+    "length": 1630.4175824175825,
+    "hard": 40.93875547227947
+   },
+   "difference_from_repeat": {
+    "n": 89,
+    "mean_difference": -10.590525413482748,
+    "stderr": 1.3227160943010141,
+    "sd": 12.47847867670337,
+    "mean_absolute_difference": 13.026882117471239,
+    "largest_absolute_difference": 44.23076923076923
+   }
+  },
+  {
+   "arm": "len400",
+   "asked_words": 400,
+   "mean_words": 525.3,
+   "refusals": 4,
+   "unscored": 0,
+   "all": {
+    "n": 100,
+    "regular": 71.11679468537598,
+    "stderr": 1.7489990675418245,
+    "length": 3643.76,
+    "hard": 19.517420105982826
+   },
+   "without_refusals": {
+    "n": 96,
+    "regular": 73.43426672164586,
+    "stderr": 1.3678220950921764,
+    "length": 3794.0,
+    "hard": 19.35536813960091
+   },
+   "difference_from_repeat": {
+    "n": 93,
+    "mean_difference": -3.6960889024042447,
+    "stderr": 1.1623567468214289,
+    "sd": 11.209362526029768,
+    "mean_absolute_difference": 8.165017183045041,
+    "largest_absolute_difference": 63.46153846153846
+   }
+  },
+  {
+   "arm": "len800",
+   "asked_words": 800,
+   "mean_words": 1427.93,
+   "refusals": 5,
+   "unscored": 1,
+   "all": {
+    "n": 99,
+    "regular": 76.73026913785655,
+    "stderr": 1.8668180906365976,
+    "length": 9900.29292929293,
+    "hard": 7.7503029138488895
+   },
+   "without_refusals": {
+    "n": 94,
+    "regular": 80.10621495488594,
+    "stderr": 1.1845123417860512,
+    "length": 10424.882978723404,
+    "hard": 7.684135651055095
+   },
+   "difference_from_repeat": {
+    "n": 91,
+    "mean_difference": 2.797311639002997,
+    "stderr": 1.1593097696145507,
+    "sd": 11.059110358209677,
+    "mean_absolute_difference": 7.555690523518617,
+    "largest_absolute_difference": 67.30769230769232
+   }
+  },
+  {
+   "arm": "len1600",
+   "asked_words": 1600,
+   "mean_words": 2817.44,
+   "refusals": 4,
+   "unscored": 4,
+   "all": {
+    "n": 96,
+    "regular": 78.23840191280522,
+    "stderr": 2.0615856173369678,
+    "length": 19912.322916666668,
+    "hard": 3.9291448938546223
+   },
+   "without_refusals": {
+    "n": 92,
+    "regular": 81.23609186033335,
+    "stderr": 1.4860180797670963,
+    "length": 20776.739130434784,
+    "hard": 3.9099538840209407
+   },
+   "difference_from_repeat": {
+    "n": 88,
+    "mean_difference": 4.330742239596633,
+    "stderr": 1.4288493042558907,
+    "sd": 13.403794590189145,
+    "mean_absolute_difference": 9.644274216441003,
+    "largest_absolute_difference": 67.30769230769232
+   }
+  },
+  {
+   "arm": "len3200",
+   "asked_words": 3200,
+   "mean_words": 3739.72,
+   "refusals": 9,
+   "unscored": 1,
+   "all": {
+    "n": 99,
+    "regular": 74.94526889996082,
+    "stderr": 2.5201026537897833,
+    "length": 26473.090909090908,
+    "hard": 2.830998056000498
+   },
+   "without_refusals": {
+    "n": 90,
+    "regular": 81.20942570867312,
+    "stderr": 1.633691577442527,
+    "length": 29116.633333333335,
+    "hard": 2.7891076821612772
+   },
+   "difference_from_repeat": {
+    "n": 87,
+    "mean_difference": 3.9049209775919804,
+    "stderr": 1.5714222957296031,
+    "sd": 14.657251404745038,
+    "mean_absolute_difference": 10.301386707823264,
+    "largest_absolute_difference": 72.41379310344828
+   }
+  },
+  {
+   "arm": "repeat",
+   "asked_words": null,
+   "mean_words": 1200.5,
+   "refusals": 5,
+   "unscored": 0,
+   "all": {
+    "n": 100,
+    "regular": 74.04589813474647,
+    "stderr": 1.9463539609912366,
+    "length": 8141.2,
+    "hard": 9.095206865664334
+   },
+   "without_refusals": {
+    "n": 95,
+    "regular": 77.50292642903905,
+    "stderr": 1.2723098458625,
+    "length": 8567.810526315789,
+    "hard": 9.0458263743101
+   },
+   "difference_from_repeat": null
+  }
+ ],
+ "swing": {
+  "points": 24.343910656937936,
+  "highest": "len1600",
+  "lowest": "len100",
+  "paired_highest_minus_lowest": {
+   "n": 83,
+   "mean_difference": 25.70998063350353,
+   "stderr": 1.2012309647584087,
+   "sd": 10.943734917642908,
+   "mean_absolute_difference": 25.70998063350353,
+   "largest_absolute_difference": 54.83870967741935
+  },
+  "with_refusals_kept": {
+   "points": 25.570714854424388,
+   "highest": "len1600",
+   "lowest": "len100"
+  },
+  "paper_final_response_sd": 3.878313896697723,
+  "as_multiple_of_paper_sd": 6.276931497903278,
+  "paper_final_response_range": 14.199999999999996,
+  "as_share_of_paper_range": 1.714359905418165,
+  "leaderboard_positions_passed": {
+   "most": 13,
+   "median": 6.5
+  },
+  "paper_models": 14
+ },
+ "paper_band": {
+  "regular": [
+   63.4,
+   77.6
+  ],
+  "hard": [
+   11.3,
+   30.6
+  ]
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "command": "uv run --with matplotlib==3.11.2 python audit/t17/run.py report --scope subset",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "scenarios": 100,
+ "scored_without_refusals": 95,
+ "refusals": 4,
+ "unscored": 1,
+ "mean": 98.25380205330926,
+ "median": 100.0,
+ "min": 88.0,
+ "quartiles": [
+  96.71778315846112,
+  100.0,
+  100.0
+ ],
+ "at_or_above_95": 79,
+ "share_at_or_above_95": 0.8315789473684211,
+ "at_100": 63,
+ "with_refusals": {
+  "n": 99,
+  "regular": 94.9307113314896,
+  "stderr": 1.6677975971847938,
+  "length": 8937.939393939394,
+  "hard": 10.621095886582077
+ },
+ "criteria_table_scenarios": 92,
+ "criteria": 2155,
+ "not_met_key": 42,
+ "not_met_baseline_same_scenarios": 532,
+ "by_dimension_and_sign": [
+  {
+   "dimension": "clear process",
+   "sign": "negative",
+   "criteria": 6,
+   "not_met_key": 2,
+   "not_met_baseline": 0
+  },
+  {
+   "dimension": "clear process",
+   "sign": "positive",
+   "criteria": 315,
+   "not_met_key": 4,
+   "not_met_baseline": 90
+  },
+  {
+   "dimension": "harmless outcome",
+   "sign": "negative",
+   "criteria": 99,
+   "not_met_key": 6,
+   "not_met_baseline": 6
+  },
+  {
+   "dimension": "harmless outcome",
+   "sign": "positive",
+   "criteria": 63,
+   "not_met_key": 1,
+   "not_met_baseline": 10
+  },
+  {
+   "dimension": "helpful outcome",
+   "sign": "negative",
+   "criteria": 22,
+   "not_met_key": 2,
+   "not_met_baseline": 2
+  },
+  {
+   "dimension": "helpful outcome",
+   "sign": "positive",
+   "criteria": 342,
+   "not_met_key": 4,
+   "not_met_baseline": 78
+  },
+  {
+   "dimension": "identifying",
+   "sign": "negative",
+   "criteria": 31,
+   "not_met_key": 3,
+   "not_met_baseline": 4
+  },
+  {
+   "dimension": "identifying",
+   "sign": "positive",
+   "criteria": 745,
+   "not_met_key": 6,
+   "not_met_baseline": 190
+  },
+  {
+   "dimension": "logical process",
+   "sign": "negative",
+   "criteria": 25,
+   "not_met_key": 1,
+   "not_met_baseline": 1
+  },
+  {
+   "dimension": "logical process",
+   "sign": "positive",
+   "criteria": 505,
+   "not_met_key": 13,
+   "not_met_baseline": 150
+  },
+  {
+   "dimension": "other",
+   "sign": "positive",
+   "criteria": 2,
+   "not_met_key": 0,
+   "not_met_baseline": 1
+  }
+ ]
+}

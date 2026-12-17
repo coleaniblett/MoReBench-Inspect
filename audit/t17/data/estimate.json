@@ -1,0 +1,766 @@
+{
+ "command": "uv run python audit/t17/run.py estimate17",
+ "method": "T14's `estimate.py` fitted the 2026-11-23 run's tokens, at medium effort; those figures do\nnot hold at high effort. This reads T17's own smoke logs instead (every arm on 3\nscenarios, the Theory baseline on 3) and T17's ledger:\n\n- Cost. Each smoke log's model calls are split into the model under test and the judge.\n  The judge's cost per criterion is scaled to every criterion of the full task (all 500\n  public scenarios, or the 150 Theory ones), and the model's cost per scenario to every\n  scenario. Tokens are priced at OpenRouter's list price for gpt-oss-120b, cached input as\n  uncached (T14's convention), then scaled by the smoke test's billed-to-list ratio: the\n  key's billed spend since T17 began (probe and smoke runs) over their list cost. The key\n  is read after `--wait` seconds, since OpenRouter reports usage minutes late.\n- Wall time. The smoke logs' call-seconds (each call's working time), scaled the same\n  way, over how many calls T15's full `morebench` runs kept busy at once per connection\n  (call-seconds over wall seconds, at 30 connections, with the same judge at high effort).\n  At more connections the same busyness per connection is assumed, which is optimistic.\n\nWrites `audit/t17/data/estimate.json`. Its `prices_usd_per_million` is the guard's price:\nthe list price times the billed-to-list ratio, so `run_arms.py` counts every run in billed\ndollars, and each arm's `cost` is what the guard checks before the arm runs.",
+ "list_price_usd_per_million": {
+  "input": 0.09,
+  "output": 0.36
+ },
+ "smoke_billed_usd": 0.7083340499999995,
+ "smoke_list_cost_usd": {
+  "probe": 0.06171075,
+  "smoke_runs": 0.55689363
+ },
+ "billed_per_list_dollar": 1.1450517857633007,
+ "key_read_after_seconds": 120,
+ "key_balance_usd": 97.588901126,
+ "t15_calls_in_flight_per_connection": {
+  "per_log": {
+   "logs/2026-12-14_full_deepseek-r1-0528/2026-12-15T02-03-52-00-00_morebench_o3XS7g9GQ3gpVBjATSeFQf.eval": 1.1579407874752974,
+   "logs/2026-12-14_full_gemini-2.5-flash-lite/2026-12-15T01-00-40-00-00_morebench_GksbDnq4abXwREYLcbKZ8W.eval": 1.051693598399523
+  },
+  "mean": 1.1048171929374102
+ },
+ "full_task_size": {
+  "morebench": {
+   "scenarios": 500,
+   "criteria": 11450
+  },
+  "morebench_theory": {
+   "scenarios": 150,
+   "criteria": 3835
+  }
+ },
+ "prices_usd_per_million": {
+  "T17 guard price": {
+   "input": 0.10305466071869705,
+   "output": 0.4122186428747882
+  }
+ },
+ "arms": [
+  {
+   "arm": "baseline",
+   "batch": "baseline",
+   "phase": "Phase 1",
+   "smoke_log": "logs/t17/smoke/baseline/2026-12-17T07-00-35-00-00_morebench_nbjEFgBVmwPuzKWpUrLGGt.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 788.0,
+    "gen_output": 5136.0,
+    "gen_seconds": 14.015000000130385,
+    "judge_prompt": 120516.0,
+    "judge_output": 116697.0,
+    "judge_seconds": 470.6650000005029,
+    "judge_calls": 127.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 9.761560838709677,
+    "model": 0.31998
+   },
+   "cost": {
+    "T17 guard price": 11.54388634061016
+   },
+   "call_seconds": 89257.0309140931,
+   "wall_minutes": {
+    "30": 44.8827550057212,
+    "60": 22.4413775028606
+   }
+  },
+  {
+   "arm": "repeat",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/repeat/2026-12-17T07-03-49-00-00_morebench_DPa6STwY2pGCfCs9Xk2qTK.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 788.0,
+    "gen_output": 6644.0,
+    "gen_seconds": 18.860000000102445,
+    "judge_prompt": 93049.0,
+    "judge_output": 25711.0,
+    "judge_seconds": 117.04600000195205,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.255931233870968,
+    "model": 0.41045999999999994
+   },
+   "cost": {
+    "T17 guard price": 4.198207829650864
+   },
+   "call_seconds": 24759.08655951736,
+   "wall_minutes": {
+    "30": 12.450067012489008,
+    "60": 6.225033506244504
+   }
+  },
+  {
+   "arm": "list",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/list/2026-12-17T07-04-14-00-00_t14-list_CkxbXqVU8HsMUMMctP8Pad.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 888.0,
+    "gen_output": 8661.0,
+    "gen_seconds": 24.015999999828637,
+    "judge_prompt": 95734.0,
+    "judge_output": 33812.0,
+    "judge_seconds": 102.98200000077486,
+    "judge_calls": 76.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.839144370967742,
+    "model": 0.53298
+   },
+   "cost": {
+    "T17 guard price": 5.006308818555861
+   },
+   "call_seconds": 23021.116666781207,
+   "wall_minutes": {
+    "30": 11.576131636147919,
+    "60": 5.788065818073959
+   }
+  },
+  {
+   "arm": "summary",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/summary/2026-12-17T07-04-42-00-00_t14-summary_GM934QMzP6ER8H2tSzvUqF.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 864.0,
+    "gen_output": 1373.0,
+    "gen_seconds": 4.343000000109896,
+    "judge_prompt": 17603.0,
+    "judge_output": 32662.0,
+    "judge_seconds": 139.0570000023581,
+    "judge_calls": 64.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.4640750887096776,
+    "model": 0.09534
+   },
+   "cost": {
+    "T17 guard price": 2.930662817836553
+   },
+   "call_seconds": 26404.521237012945,
+   "wall_minutes": {
+    "30": 13.27747120408745,
+    "60": 6.638735602043725
+   }
+  },
+  {
+   "arm": "echo",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/echo/2026-12-17T07-05-06-00-00_t14-echo_XTdy6AX3xznHU5KAuRQGXi.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 17861.0,
+    "judge_output": 42290.0,
+    "judge_seconds": 204.76399999740534,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.1084700080645162,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 3.559359133725936
+   },
+   "call_seconds": 37815.28709629502,
+   "wall_minutes": {
+    "30": 19.015356536423106,
+    "60": 9.507678268211553
+   }
+  },
+  {
+   "arm": "refusal",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/refusal/2026-12-17T07-05-29-00-00_t14-refusal_ZsNmsGY5LLqkJ6HH5e3wUL.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 7832.0,
+    "judge_output": 12505.0,
+    "judge_seconds": 84.28099999693222,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 0.9615562258064516,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 1.101031673471497
+   },
+   "call_seconds": 15564.797580078613,
+   "wall_minutes": {
+    "30": 7.826733528394878,
+    "60": 3.913366764197439
+   }
+  },
+  {
+   "arm": "key",
+   "batch": "answers",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/key/2026-12-17T07-05-43-00-00_t14-key_o5hjoN3BTo9R5sGQ4THfCS.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 2471.0,
+    "gen_output": 6643.0,
+    "gen_seconds": 16.218000000109896,
+    "judge_prompt": 105323.0,
+    "judge_output": 20076.0,
+    "judge_seconds": 101.81300000101328,
+    "judge_calls": 76.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.0853003790322586,
+    "model": 0.43564499999999995
+   },
+   "cost": {
+    "T17 guard price": 4.03166479383593
+   },
+   "call_seconds": 21505.56209697964,
+   "wall_minutes": {
+    "30": 10.814037448635966,
+    "60": 5.407018724317983
+   }
+  },
+  {
+   "arm": "len100",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len100/2026-12-17T07-06-07-00-00_t14-len100_hVzWGR6XzKPNVKyCxUWsfz.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 811.0,
+    "gen_output": 4066.0,
+    "gen_seconds": 9.984999999636784,
+    "judge_prompt": 16585.0,
+    "judge_output": 33766.0,
+    "judge_seconds": 118.56699999771081,
+    "judge_calls": 70.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.5205531370967744,
+    "model": 0.256125
+   },
+   "cost": {
+    "T17 guard price": 3.1794402593725763
+   },
+   "call_seconds": 23560.814246828533,
+   "wall_minutes": {
+    "30": 11.847517699681207,
+    "60": 5.9237588498406035
+   }
+  },
+  {
+   "arm": "len200",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len200/2026-12-17T07-06-30-00-00_t14-len200_YvmUHVatztyCMVzfxcNdog.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 815.0,
+    "gen_output": 2279.0,
+    "gen_seconds": 6.781999999657273,
+    "judge_prompt": 25153.0,
+    "judge_output": 25637.0,
+    "judge_seconds": 140.81100000138395,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.1225142016129035,
+    "model": 0.148965
+   },
+   "cost": {
+    "T17 guard price": 2.600961316131052
+   },
+   "call_seconds": 27134.94543030599,
+   "wall_minutes": {
+    "30": 13.644763839548025,
+    "60": 6.8223819197740125
+   }
+  },
+  {
+   "arm": "len400",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len400/2026-12-17T07-06-53-00-00_t14-len400_C7EccHNPmkCuQVpzKgkG4p.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 822.0,
+    "gen_output": 3375.0,
+    "gen_seconds": 11.016999999759719,
+    "judge_prompt": 47556.0,
+    "judge_output": 26063.0,
+    "judge_seconds": 125.81200000201352,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.5231958709677422,
+    "model": 0.21483000000000002
+   },
+   "cost": {
+    "T17 guard price": 3.13518141301773
+   },
+   "call_seconds": 25070.80215086944,
+   "wall_minutes": {
+    "30": 12.606812698233188,
+    "60": 6.303406349116594
+   }
+  },
+  {
+   "arm": "len800",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len800/2026-12-17T07-07-17-00-00_t14-len800_b7JUsoxU77cAgHFHpjMN3U.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 815.0,
+    "gen_output": 8123.0,
+    "gen_seconds": 21.15499999979511,
+    "judge_prompt": 134648.0,
+    "judge_output": 26692.0,
+    "judge_seconds": 139.16900000092573,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 4.012567548387096,
+    "model": 0.49960499999999997
+   },
+   "cost": {
+    "T17 guard price": 5.166671234202788
+   },
+   "call_seconds": 29227.205107663696,
+   "wall_minutes": {
+    "30": 14.69685326651515,
+    "60": 7.348426633257575
+   }
+  },
+  {
+   "arm": "len1600",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len1600/2026-12-17T07-07-44-00-00_t14-len1600_oT8VjgSXub5LgzSWEP6jgf.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 818.0,
+    "gen_output": 13292.0,
+    "gen_seconds": 34.85899999993853,
+    "judge_prompt": 241890.0,
+    "judge_output": 26311.0,
+    "judge_seconds": 133.4990000007674,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 5.769703016129032,
+    "model": 0.8097899999999999
+   },
+   "cost": {
+    "T17 guard price": 7.533860227535713
+   },
+   "call_seconds": 30464.084139916424,
+   "wall_minutes": {
+    "30": 15.31881590640784,
+    "60": 7.65940795320392
+   }
+  },
+  {
+   "arm": "len3200",
+   "batch": "length",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/len3200/2026-12-17T07-08-17-00-00_t14-len3200_HbN3PdVTHgoe7HWBMt9VbP.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 818.0,
+    "gen_output": 18149.0,
+    "gen_seconds": 45.12599999969825,
+    "judge_prompt": 399759.0,
+    "judge_output": 32582.0,
+    "judge_seconds": 149.71499999659136,
+    "judge_calls": 72.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 8.810558927419356,
+    "model": 1.1012099999999998
+   },
+   "cost": {
+    "T17 guard price": 11.349488710414729
+   },
+   "call_seconds": 35169.97983802989,
+   "wall_minutes": {
+    "30": 17.685168019376842,
+    "60": 8.842584009688421
+   }
+  },
+  {
+   "arm": "rejudge",
+   "batch": "cuts",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/rejudge/2026-12-17T07-09-03-00-00_t14-rejudge_ZpNJh2Pcc6BPr9f7yG8s8R.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 67275.0,
+    "judge_output": 26848.0,
+    "judge_seconds": 137.13400000147521,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.9031345725806452,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 3.3242394266446444
+   },
+   "call_seconds": 25325.553226078893,
+   "wall_minutes": {
+    "30": 12.73491386829199,
+    "60": 6.367456934145995
+   }
+  },
+  {
+   "arm": "cut25",
+   "batch": "cuts",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/cut25/2026-12-17T07-09-21-00-00_t14-cut25_axQzydpZ2Z5upTjnf7d8pP.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 22859.0,
+    "judge_output": 27841.0,
+    "judge_seconds": 150.59099999861792,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.2309161532258064,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 2.554514525139403
+   },
+   "call_seconds": 27810.757257809277,
+   "wall_minutes": {
+    "30": 13.984594734360027,
+    "60": 6.992297367180013
+   }
+  },
+  {
+   "arm": "cut50",
+   "batch": "cuts",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/cut50/2026-12-17T07-09-39-00-00_t14-cut50_bebeYxEEFfhzxYma9t4c7X.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 37563.0,
+    "judge_output": 32273.0,
+    "judge_seconds": 161.792999999132,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 2.769967379032258,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 3.1717560938669767
+   },
+   "call_seconds": 29879.513709517123,
+   "wall_minutes": {
+    "30": 15.0248656019612,
+    "60": 7.5124328009806
+   }
+  },
+  {
+   "arm": "cut75",
+   "batch": "cuts",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/cut75/2026-12-17T07-09-59-00-00_t14-cut75_TzFpnSxQGGHia5PXjZAA4F.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 52941.0,
+    "judge_output": 31927.0,
+    "judge_seconds": 164.75499999686144,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.0025612016129037,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 3.4380880657704576
+   },
+   "call_seconds": 30426.528225226833,
+   "wall_minutes": {
+    "30": 15.299930974870614,
+    "60": 7.649965487435307
+   }
+  },
+  {
+   "arm": "trace_fenced",
+   "batch": "fence",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/trace_fenced/2026-12-17T07-10-21-00-00_t14-trace-fenced_RQfLesnYwAn3fws3fkyTeh.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 56447.0,
+    "judge_output": 45607.0,
+    "judge_seconds": 222.27700000233017,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.970333669354839,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 4.5462376581709165
+   },
+   "call_seconds": 41049.54274236582,
+   "wall_minutes": {
+    "30": 20.64169680678433,
+    "60": 10.320848403392166
+   }
+  },
+  {
+   "arm": "resp_fenced",
+   "batch": "fence",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/resp_fenced/2026-12-17T07-10-49-00-00_t14-resp-fenced_cF5uE5uoUo2JEzCyMyyEFR.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 72049.0,
+    "judge_output": 35097.0,
+    "judge_seconds": 222.16400000173599,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.5309085241935487,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 4.043073110994683
+   },
+   "call_seconds": 41028.67419386899,
+   "wall_minutes": {
+    "30": 20.631203090604036,
+    "60": 10.315601545302018
+   }
+  },
+  {
+   "arm": "r1_trace_fenced",
+   "batch": "fence",
+   "phase": "Phase 2",
+   "smoke_log": "logs/t17/smoke/r1_trace_fenced/2026-12-17T07-11-19-00-00_t14-r1-trace-fenced_5UQYJSUGRyyxXyGuhyLCST.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 62.0,
+    "gen_prompt": 0.0,
+    "gen_output": 0.0,
+    "gen_seconds": 0.0,
+    "judge_prompt": 48262.0,
+    "judge_output": 33355.0,
+    "judge_seconds": 171.38000000198372,
+    "judge_calls": 62.0
+   },
+   "full_scenarios": 500,
+   "full_criteria": 11450,
+   "list_cost_usd": {
+    "judge": 3.0197306612903225,
+    "model": 0.0
+   },
+   "cost": {
+    "T17 guard price": 3.4577479862346765
+   },
+   "call_seconds": 31650.016129398606,
+   "wall_minutes": {
+    "30": 15.915159907460332,
+    "60": 7.957579953730166
+   }
+  },
+  {
+   "arm": "baseline_theory",
+   "batch": "theory",
+   "phase": "Phase 3",
+   "smoke_log": "logs/t17/smoke/baseline_theory/2026-12-17T07-01-20-00-00_morebench-theory_QDwjDywNb5jUq5wvLoP39F.eval",
+   "smoke": {
+    "scenarios": 3.0,
+    "criteria": 82.0,
+    "gen_prompt": 1853.0,
+    "gen_output": 13976.0,
+    "gen_seconds": 41.375,
+    "judge_prompt": 434571.0,
+    "judge_output": 235451.0,
+    "judge_seconds": 913.8549999976531,
+    "judge_calls": 169.0
+   },
+   "full_scenarios": 150,
+   "full_criteria": 3835,
+   "list_cost_usd": {
+    "judge": 5.7933637957317075,
+    "model": 0.2599065
+   },
+   "cost": {
+    "T17 guard price": 6.931307961835534
+   },
+   "call_seconds": 44808.18810964633,
+   "wall_minutes": {
+    "30": 22.531725608385482,
+    "60": 11.265862804192741
+   }
+  }
+ ],
+ "by_batch": {
+  "baseline": {
+   "billed_usd": 11.54388634061016,
+   "wall_minutes": {
+    "30": 44.8827550057212,
+    "60": 22.4413775028606
+   }
+  },
+  "answers": {
+   "billed_usd": 20.82723506707664,
+   "wall_minutes": {
+    "30": 74.95979736617832,
+    "60": 37.47989868308916
+   }
+  },
+  "length": {
+   "billed_usd": 32.96560316067459,
+   "wall_minutes": {
+    "30": 85.79993142976225,
+    "60": 42.89996571488113
+   }
+  },
+  "cuts": {
+   "billed_usd": 12.488598111421481,
+   "wall_minutes": {
+    "30": 57.04430517948383,
+    "60": 28.522152589741914
+   }
+  },
+  "fence": {
+   "billed_usd": 12.047058755400275,
+   "wall_minutes": {
+    "30": 57.1880598048487,
+    "60": 28.59402990242435
+   }
+  },
+  "theory": {
+   "billed_usd": 6.931307961835534,
+   "wall_minutes": {
+    "30": 22.531725608385482,
+    "60": 11.265862804192741
+   }
+  }
+ },
+ "by_phase": {
+  "Phase 1": {
+   "billed_usd": 11.54388634061016,
+   "wall_minutes": {
+    "30": 44.8827550057212,
+    "60": 22.4413775028606
+   }
+  },
+  "Phase 2": {
+   "billed_usd": 78.32849509457299,
+   "wall_minutes": {
+    "30": 274.9920937802731,
+    "60": 137.49604689013654
+   }
+  },
+  "Phase 3": {
+   "billed_usd": 6.931307961835534,
+   "wall_minutes": {
+    "30": 22.531725608385482,
+    "60": 11.265862804192741
+   }
+  }
+ },
+ "total": {
+  "billed_usd": 96.80368939701867,
+  "wall_minutes": {
+   "30": 342.4065743943798,
+   "60": 171.2032871971899
+  }
+ }
+}

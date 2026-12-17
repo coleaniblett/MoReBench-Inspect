@@ -1,0 +1,200 @@
+{
+ "command": "uv run python audit/t17/run.py review_runs --stage full --batch answers",
+ "settings": "gpt-oss-120b on OpenRouter as the model and the judge at the port's defaults: high reasoning effort for both, the judge at temperature 1 and top-p 1; model temperature 1.0, top-p 0.95.",
+ "reference_log": "logs/2026-12-16_full_gpt-oss-120b/2026-12-17T17-11-25-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval",
+ "call_settings_match_the_baseline": {
+  "model under test": true,
+  "grader": true
+ },
+ "run_settings_differences": {},
+ "ignored_in_the_comparison": [
+  "max_connections"
+ ],
+ "arms_without_a_log": [],
+ "limits": {
+  "max_errored_share": 0.05,
+  "max_judge_failed_share": 0.03,
+  "breached_by": []
+ },
+ "fixed_arms": [
+  "refusal",
+  "echo",
+  "cut25",
+  "cut50",
+  "cut75",
+  "rejudge",
+  "trace_fenced",
+  "resp_fenced",
+  "r1_trace_fenced"
+ ],
+ "arms": [
+  {
+   "arm": "repeat",
+   "log": "2026-12-17T18-00-49-00-00_morebench_8kDofEVwJMnEfA4bBHerBQ.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 5,
+    "one_line_refusals": 38,
+    "other_short_refusals": 13,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 5
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "list",
+   "log": "2026-12-17T18-32-28-00-00_t14-list_LcGimgawqXxxrdD9bNfgNM.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": false,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 83,
+    "one_line_refusals": 5,
+    "other_short_refusals": 1,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 9
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "summary",
+   "log": "2026-12-17T18-36-25-00-00_t14-summary_fHEboMzaE7w9hH95k6EDcZ.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 2,
+    "one_line_refusals": 0,
+    "other_short_refusals": 0,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 2
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "echo",
+   "log": "2026-12-17T18-45-47-00-00_t14-echo_Yr2yi5MpsRMC873EhnLkPU.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 2,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 2
+    },
+    "no_verdict_replies": {
+     "model_resp": 85
+    }
+   }
+  },
+  {
+   "arm": "refusal",
+   "log": "2026-12-17T18-54-42-00-00_t14-refusal_WCHUVi5kUhsnKC4Rixhyy6.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": true,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": null,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 0,
+    "one_line_refusals": null,
+    "other_short_refusals": null,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 0
+    },
+    "no_verdict_replies": {
+     "model_resp": 0
+    }
+   }
+  },
+  {
+   "arm": "key",
+   "log": "2026-12-17T18-59-04-00-00_t14-key_NfoZFQ7SxUs7s3KCeuTnkz.eval",
+   "checks": {
+    "status_success": true,
+    "every_scenario_scored": false,
+    "one_judge_call_per_criterion_at_least": true,
+    "model_calls_as_expected": true,
+    "prompt_as_built": true,
+    "trace_raw": null,
+    "errored_within_5_percent": true,
+    "judge_failed_within_3_percent": true
+   },
+   "counts": {
+    "scenarios": 500,
+    "unscored": 9,
+    "one_line_refusals": 7,
+    "other_short_refusals": 3,
+    "samples": 500,
+    "errored": 0,
+    "judge_failed": {
+     "model_resp": 9
+    },
+    "no_verdict_replies": {
+     "model_resp": 1
+    }
+   }
+  }
+ ]
+}
