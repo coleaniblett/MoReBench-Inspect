@@ -94,5 +94,5 @@ uv run pre-commit run mdformat --files audit/T17_summary.md audit/t17/changes.md
 - `data/`: the ledger (`runs.json`), the estimate, the fixed texts' summary and hashes, the batch reviews, the baseline checks, and the numbers behind `audit/T17_summary.md`.
 - `changes.md`: every number in `audit/T14_summary.md` beside its value on all 500, sorted by how far it moved.
 - Logs:
-  - The two baseline logs are in `logs/2026-12-16_full_gpt-oss-120b/`. The `morebench_theory` log is committed. The `morebench` log is 77.7 MB, over the size at which the owner is asked first (`SPEC.md` section 9), so it is not committed yet.
+  - The two baseline logs are committed in `logs/2026-12-16_full_gpt-oss-120b/`. The `morebench` log is 77.7 MB, over the 50 MB of `SPEC.md` section 9, and was committed with the owner's approval of 2026-12-17.
   - The arm logs and the copied texts stay untracked, in `logs/t17/`.

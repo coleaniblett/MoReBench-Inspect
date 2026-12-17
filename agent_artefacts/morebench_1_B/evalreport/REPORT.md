@@ -132,5 +132,5 @@ The second command resumed the first. `eval-retry` takes every setting from the 
 
 ## Logs, gpt-oss-120b
 
-- `logs/2026-12-16_full_gpt-oss-120b/`: the two finished runs. The `morebench` log is 77.7 MB, over the 50 MB at which SPEC.md section 9 says to ask the owner, so it is not committed yet.
+- `logs/2026-12-16_full_gpt-oss-120b/`: the two finished runs. The `morebench` log is 77.7 MB, over the 50 MB at which SPEC.md section 9 says to ask the owner; it was committed with the owner's approval of 2026-12-17.
 - `logs/t17/interrupted/` (not committed): the `morebench` log as it was cut off.
