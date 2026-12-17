@@ -93,7 +93,7 @@ The columns are the ones above.
 | gpt-oss-120b | `morebench_theory` | final response | 150 of 150 | 79.5 ± 1.1        | 76.7  | +2.8                 | +2.6              | 8,332 / 6,824             | 9           |
 | gpt-oss-120b | `morebench_theory` | thinking trace | 150 of 150 | 41.6 ± 1.7        | 68.2  | −26.6                | −15.7             | 10,698 / 1,648            | 10          |
 
-- The judge gave no verdict on about four in five of its replies on this model's traces (next table). Such a reply earns a positive criterion nothing, so the trace scores measure that as much as the traces.
+- The judge gave no verdict on about four in five of its replies on this model's traces (next table). Upstream's rule still reads such a reply: a positive criterion is met if "yes" appears anywhere in it, and a negative one if "no" does. On the `morebench` traces, 18% of positive criteria with a reply of this kind were met (1,554 of 8,720), against 74% of those with a verdict (1,326 of 1,789). So the trace scores measure the judge's replies as much as the traces.
 - The 44 one-line refusals are scored like any other answer. Without them the `morebench` final response averages 76.4.
 
 ## Checks on each log, gpt-oss-120b
