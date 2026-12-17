@@ -65,3 +65,36 @@ Model list and endpoints read from OpenRouter on 2026-12-14, unauthenticated (`/
 - DeepSeek-R1-0528: the same happened once, in `morebench_theory` (2,256 reasoning tokens, no text). Its other unscored judgements are three judge failures on one criterion each.
 - Every other model reply, in every log, ended with stop reason `stop`.
 - The console output, status file and DONE marker of each full run were kept out of the repo: the log headers hold the times and the ledger holds the spend.
+
+# T17 notes: gpt-oss-120b at the defaults
+
+Run on 2026-12-16 and 2026-12-17 (Pacific time), branch `t17/audit-at-defaults`, cut from `t14/audit-runs` after merging `main` into it. T17 ran T14's audit arms on all 500 public scenarios, and its baseline is the gpt-oss-120b run reported in [REPORT.md](REPORT.md). Only the baseline is covered here. The arms are in `audit/T17_summary.md`, and the commands for everything are in `audit/t17/README.md`.
+
+## T17 setting
+
+- The port's defaults: high reasoning effort for the model and the judge, 10,500 tokens, the default judge, the original prompts, no provider pinned. Added: `--temperature 1.0 --top-p 0.95` and `-T scorer=both`. No reasoning-effort flag and no `--model-role` flag.
+- Eval version 1-B, Inspect 0.3.290. No file under `src/` or `tests/`, no default, no prompt and no version was changed.
+
+## T17 preflight
+
+- gpt-oss-120b was listed on OpenRouter at $0.09 in and $0.36 out per million tokens.
+- Smoke runs: every arm and both baselines on 3 scenarios each, 21 runs. The settings recorded in every log matched the plan.
+- The estimate for the whole task was $96.80 as billed, at 1.15 times list price. That ratio comes from the smoke runs: the key's billed usage over the tokens' list cost. The estimates were $11.54 for the `morebench` baseline and $6.93 for `morebench_theory`.
+- The cap was $90 in the brief. The owner raised it to $110 after the estimate and to $125 during the run.
+
+## T17 runs
+
+- Both baselines ran at 30 connections, and the arms at 60.
+- **The `morebench` baseline was cut off once**, at 23:40 on 2026-12-16 with 154 of 500 scenarios finished, and resumed at 9:11 the next morning with `inspect eval-retry`. The 154 kept their scores, and the settings in the two logs are identical. An audit arm (`list`) was cut off the same way at 380 of 500, and resumed.
+- **The cause was not proven.** Both runs had been started in a way that opened a console window, and closing that window ends the run. Later runs were started with no window, and none was cut off.
+- The resumed log holds 530 sample entries for 500 scenarios. The 30 extra are the scenarios in progress when the run died: marked cancelled, unscored, and stored under the same name as the finished ones. Inspect reads the finished ones. Token totals in the header match the 500 finished samples.
+- The interrupted log is not a second run. It is not committed, and stays in the ignored `logs/t17/interrupted/`.
+- The OpenRouter key was replaced once, while an audit arm ran. Both baselines were billed to a single key each.
+
+## T17 checks
+
+- `audit/t17/check_logs.py` makes the counts of step 5 above. Run on T15's Gemini 2.5 Flash-Lite theory log, it gives the counts in T15's table.
+- The scan reads every entry of the `.eval` zip, the 30 cancelled ones included. It searches for what step 5 lists.
+- No key, local path or user name was found in either log, apart from the public git remote. Two patterns matched, and every match was read or tested: 72 "drive paths" are a colon before an escaped line break, as in "Option B:", and the email-like strings are addresses the model wrote, mostly invented phishing contacts.
+- In `morebench_theory` one final response reached the 10,500-token limit and was scored as it stood. No reply was empty.
+- `uv run python audit/t17/run.py replication` prints the rows of the REPORT.md tables from the logs.

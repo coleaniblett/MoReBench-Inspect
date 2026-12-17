@@ -27,6 +27,7 @@ Update this table at the end of each task.
 | T12  | Validity review and submission prep | 6.4                    | Done 2026-11-18; success criteria 5 to 7 wait on T11                                                                  |
 | T13  | Peer-review fixes (issue #11)       | after review           | Done 2026-12-01; the replication at the defaults and the fenced prompt's check wait on the audit                      |
 | T14  | Audit runs for the post             | after review           | Done 2026-12-02, follow-ups 2026-12-03; on branch `t14/audit-runs`, pushed, not merged; start from `audit/HANDOFF.md` |
+| T17  | The audit at the defaults, all 500  | after review           | Done 2026-12-17; on branch `t17/audit-at-defaults`, pushed, not merged; start from `audit/t17/README.md`              |
 
 Also scheduled: the reasoning-effort test (`DECISIONS.md`, "Approved and scheduled"), once the pull request for `t05/scorer-and-metrics` is open. T11 waits for peer review, because the owner deferred D-19 until then.
 

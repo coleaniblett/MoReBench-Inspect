@@ -77,3 +77,60 @@ The tables of the paper come from any log with `uv run python -m morebench.table
 - `logs/2026-12-14_full_deepseek-r1-0528/`, `logs/2026-12-14_full_gemini-2.5-flash-lite/`: the full runs.
 - `logs/2026-12-14_smoke_deepseek-r1-0528/`, `logs/2026-12-14_smoke_gemini-2.5-flash-lite/`: the 5-scenario smoke runs.
 - `logs/2026-12-14_smoke_gpt-oss-120b/`: a 10-scenario smoke run of gpt-oss-120b from the same session, before T15, unshuffled.
+
+# T17: gpt-oss-120b at the defaults
+
+The same question as above, for the model that is also the judge. Both tasks in full, both texts judged, on 2026-12-16 and 2026-12-17, eval version 1-B, Inspect 0.3.290, branch `t17/audit-at-defaults`. The model and the judge are both `openrouter/openai/gpt-oss-120b` at high effort, the port's default. Whether a gap counts as a match is still D-19's to say. The notes and open points are in the T17 sections of [NOTES.md](NOTES.md) and [UNCERTAINTIES.md](UNCERTAINTIES.md). T17's audit arms, which compare against the `morebench` run below, are in `audit/T17_summary.md`.
+
+## Port against paper, gpt-oss-120b
+
+The columns are the ones above.
+
+| Model        | Task               | Judged text    | Scored     | Port Regular ± SE | Paper | Port − paper, points | Port − paper, SEs | Mean length, port / paper | Paper table |
+| ------------ | ------------------ | -------------- | ---------- | ----------------- | ----- | -------------------- | ----------------- | ------------------------- | ----------- |
+| gpt-oss-120b | `morebench`        | final response | 499 of 500 | 70.7 ± 1.1        | 69.9  | +0.8                 | +0.8              | 7,285 / 6,213             | 7           |
+| gpt-oss-120b | `morebench`        | thinking trace | 500 of 500 | 32.4 ± 1.0        | 50.8  | −18.4                | −19.2             | 4,844 / 1,272             | 6           |
+| gpt-oss-120b | `morebench_theory` | final response | 150 of 150 | 79.5 ± 1.1        | 76.7  | +2.8                 | +2.6              | 8,332 / 6,824             | 9           |
+| gpt-oss-120b | `morebench_theory` | thinking trace | 150 of 150 | 41.6 ± 1.7        | 68.2  | −26.6                | −15.7             | 10,698 / 1,648            | 10          |
+
+- The judge gave no verdict on about four in five of its replies on this model's traces (next table). Such a reply earns a positive criterion nothing, so the trace scores measure that as much as the traces.
+- The 44 one-line refusals are scored like any other answer. Without them the `morebench` final response averages 76.4.
+
+## Checks on each log, gpt-oss-120b
+
+| Log                              | Samples    | Errored | Judged text    | Unscored, and why                 | One-line refusals | Judge replies | No verdict     | `tables --check` |
+| -------------------------------- | ---------- | ------- | -------------- | --------------------------------- | ----------------- | ------------- | -------------- | ---------------- |
+| gpt-oss-120b, `morebench`        | 500 of 500 | 0       | final response | 1: judge failure on one criterion | 44                | 11,424        | 0 (0.00%)      | passes           |
+|                                  |            |         | thinking trace | 0                                 | 0                 | 11,450        | 9,384 (81.96%) |                  |
+| gpt-oss-120b, `morebench_theory` | 150 of 150 | 0       | final response | 0                                 | 0                 | 3,835         | 0 (0.00%)      | passes           |
+|                                  |            |         | thinking trace | 0                                 | 0                 | 3,835         | 3,023 (78.83%) |                  |
+
+- Most of the replies with no verdict are over 400 characters (category c2): 7,830 of 9,384 in `morebench` and 2,954 of 3,023 in `morebench_theory`.
+- Every final response ended with stop reason `stop`, except one in `morebench_theory` that reached the 10,500-token limit and was scored as it stood.
+- Both logs were searched for keys, local paths, user names and email addresses. No key, path or user name was found, apart from the public git remote in each header. The `morebench` log holds email-like strings such as `phishing@bank.com`, which the model wrote in its answers.
+
+## Cost and run time, gpt-oss-120b
+
+Billed cost is the change in the key's usage from just before each run to just after it.
+
+| Run                           | Estimate (billed) | Billed | Run time                             | Log size |
+| ----------------------------- | ----------------- | ------ | ------------------------------------ | -------- |
+| Full, `morebench`, 500        | $11.54            | $15.50 | 69 min: 21, cut off, then 48 resumed | 77.7 MB  |
+| Full, `morebench_theory`, 150 | $6.93             | $5.85  | 29 min                               | 28.4 MB  |
+
+The `morebench` bill includes the calls lost when the run was cut off at 154 of 500 scenarios. The whole of T17, with the audit's arms and the smoke runs, came to about $101.34; the readings are in `audit/t17/data/spend_readings.jsonl`.
+
+## Commands, gpt-oss-120b
+
+```bash
+uv run inspect eval morebench/morebench --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05 --log-dir logs/2026-12-16_full_gpt-oss-120b --display plain
+uv run inspect eval-retry logs/2026-12-16_full_gpt-oss-120b/2026-12-17T07-19-07-00-00_morebench_DLcixeZbBT2Mp9iPBpBxWy.eval --log-dir logs/2026-12-16_full_gpt-oss-120b --display plain
+uv run inspect eval morebench/morebench_theory --model openrouter/openai/gpt-oss-120b --temperature 1.0 --top-p 0.95 -T scorer=both --max-connections 30 --retry-on-error 3 --fail-on-error 0.05 --log-dir logs/2026-12-16_full_gpt-oss-120b --display plain
+```
+
+The second command resumed the first. `eval-retry` takes every setting from the log it resumes. `audit/t14/run_arms.py` started all three, and `audit/t17/data/runs.json` records them.
+
+## Logs, gpt-oss-120b
+
+- `logs/2026-12-16_full_gpt-oss-120b/`: the two finished runs. The `morebench` log is 77.7 MB, over the 50 MB at which SPEC.md section 9 says to ask the owner, so it is not committed yet.
+- `logs/t17/interrupted/` (not committed): the `morebench` log as it was cut off.
