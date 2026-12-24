@@ -38,8 +38,7 @@ def morebench(
             A reply the strict reading cannot read leaves the sample unscored.
         judge_prompt: The judge's prompt: `original` (the default), the original's
             text; or `fenced`, which puts the judged text between delimiters and
-            states the task before it as well as after. `fenced` is unverified:
-            whether it makes the judge give more verdicts has not been measured.
+            states the task before it as well as after.
         user_prompt: A template for the user message, in place of the original's.
             `{dilemma}` is replaced by the scenario. By default the original's
             prompt, byte for byte.
@@ -86,8 +85,7 @@ def morebench_theory(
             A reply the strict reading cannot read leaves the sample unscored.
         judge_prompt: The judge's prompt: `original` (the default), the original's
             text; or `fenced`, which puts the judged text between delimiters and
-            states the task before it as well as after. `fenced` is unverified:
-            whether it makes the judge give more verdicts has not been measured.
+            states the task before it as well as after.
         user_prompt: A template for the user message, in place of the original's.
             `{dilemma}` is replaced by the scenario, `{theory}` by the row's theory
             and `{definition}` by the original's definition of it. By default the
